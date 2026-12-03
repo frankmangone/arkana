@@ -27,7 +27,7 @@ export function AuthButton({ profileLabel }: AuthButtonProps) {
   const { user, loading, logout } = useAuth();
 
   if (loading) {
-    return null;
+    return <span aria-hidden="true" className="inline-block h-9 w-24" />;
   }
 
   if (user) {
