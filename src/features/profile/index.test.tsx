@@ -18,9 +18,10 @@ vi.mock("@/lib/api/hooks/usePosts", () => ({
   useBookmarks: (params: unknown) => mockUseBookmarks(params),
 }));
 
-vi.mock("@/components/ui/post-card", () => ({
-  PostCard: ({ post }: { post: PostPreview }) => (
-    <article data-testid="post-card">{post.title}</article>
+vi.mock("@/components/ui/tinted-thumbnail", () => ({
+  TintedThumbnail: ({ src, alt }: { src: string; alt: string }) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={alt} />
   ),
 }));
 
@@ -34,6 +35,7 @@ function makePost(slug: string, title: string): PostPreview {
     description: "",
     author: { name: "Someone", slug: "someone" },
     tags: [],
+    readingTime: "8 min",
   };
 }
 
@@ -109,8 +111,10 @@ describe("ProfilePage - logged in", () => {
     });
     renderProfile();
 
-    const cards = screen.getAllByTestId("post-card").map((c) => c.textContent);
-    expect(cards).toEqual(["Gamma", "Alpha"]);
+    const titles = screen
+      .getAllByRole("heading", { level: 2 })
+      .map((h) => h.textContent);
+    expect(titles).toEqual(["Gamma", "Alpha"]);
 
     const tab = screen.getByRole("tab", { name: /Bookmarks/ });
     expect(within(tab).getByText("2")).toBeTruthy();
@@ -127,9 +131,9 @@ describe("ProfilePage - logged in", () => {
     });
     renderProfile();
 
-    expect(screen.getAllByTestId("post-card").map((c) => c.textContent)).toEqual([
-      "Beta",
-    ]);
+    expect(
+      screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)
+    ).toEqual(["Beta"]);
     const tab = screen.getByRole("tab", { name: /Bookmarks/ });
     expect(within(tab).getByText("1")).toBeTruthy();
   });
@@ -138,6 +142,49 @@ describe("ProfilePage - logged in", () => {
     mockUseBookmarks.mockReturnValue({ data: [], isLoading: false });
     renderProfile();
     expect(screen.getByText("No bookmarks yet")).toBeTruthy();
-    expect(screen.queryByTestId("post-card")).toBeNull();
+    expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
+  });
+
+  it("links each row to its article in the current language", () => {
+    mockUseBookmarks.mockReturnValue({
+      data: [{ path: "series/alpha", created_at: "2026-12-01T00:00:00Z" }],
+      isLoading: false,
+    });
+    renderProfile();
+    const link = screen.getByRole("link", { name: /Alpha/ });
+    expect(link.getAttribute("href")).toBe("/en/blog/series/alpha");
+  });
+
+  it("shows date, reading time and author on one line, and no description or tags", () => {
+    mockUseBookmarks.mockReturnValue({
+      data: [{ path: "series/alpha", created_at: "2026-12-01T00:00:00Z" }],
+      isLoading: false,
+    });
+    renderProfile();
+    expect(screen.getByText(/January 1, 2026.*8 min.*Someone/)).toBeTruthy();
+  });
+
+  it("leaves reading time out of the meta line when the article has none", () => {
+    mockUseBookmarks.mockReturnValue({
+      data: [{ path: "series/alpha", created_at: "2026-12-01T00:00:00Z" }],
+      isLoading: false,
+    });
+    render(
+      <ProfilePage
+        lang="en"
+        dictionary={enDictionary}
+        posts={[{ ...posts[0], readingTime: "" }]}
+      />
+    );
+    expect(screen.getByText("January 1, 2026 · Someone")).toBeTruthy();
+  });
+
+  it("marks the thumbnail as decorative since the title sits right next to it", () => {
+    mockUseBookmarks.mockReturnValue({
+      data: [{ path: "series/alpha", created_at: "2026-12-01T00:00:00Z" }],
+      isLoading: false,
+    });
+    const { container } = renderProfile();
+    expect(container.querySelector("main img, img")?.getAttribute("alt")).toBe("");
   });
 });
