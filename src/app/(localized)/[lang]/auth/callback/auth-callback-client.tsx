@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useGoogleAuth } from "@/lib/api";
 import { extractOAuthCode } from "@/lib/auth/google-oauth";
 import { resumePendingIntent } from "@/lib/auth/pending-intent";
+import { getDictionary } from "@/lib/dictionaries";
 import { toast } from "sonner";
 
 export function AuthCallbackClient() {
@@ -47,11 +48,15 @@ export function AuthCallbackClient() {
           redirectUri: redirectUri,
         });
 
-        toast.success("Signed in successfully!");
+        const dictionary = await getDictionary(lang);
+        toast.success(dictionary.auth.signedIn);
 
         // Redirect to the pending intent's return path (or home), replaying
         // any pending action.
-        const targetUrl = await resumePendingIntent(queryClient, `/${lang}`);
+        const targetUrl = await resumePendingIntent(queryClient, `/${lang}`, {
+          bookmarked: dictionary.blog.bookmarked,
+          actionFailed: dictionary.auth.actionFailed,
+        });
         router.push(targetUrl);
         router.refresh();
         // eslint-disable-next-line @typescript-eslint/no-explicit-any

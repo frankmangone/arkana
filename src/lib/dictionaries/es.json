@@ -253,7 +253,9 @@
         "passwordsDontMatch": "Las contraseñas no coinciden"
       }
     },
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "signedIn": "¡Sesión iniciada con éxito!",
+    "actionFailed": "No pudimos completar esa acción. Inténtalo de nuevo."
   },
   "faq": {
     "title": "Preguntas Frecuentes",

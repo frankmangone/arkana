@@ -18,6 +18,12 @@ export type PendingAction<T extends PendingActionType = PendingActionType> = {
   payload: PendingActionPayloadMap[T];
 };
 
+/** Toast text for the actions replayed after login, already translated. */
+export type PendingActionMessages = {
+  bookmarked: string;
+  actionFailed: string;
+};
+
 export type PendingIntent<T extends PendingActionType = PendingActionType> = {
   returnTo: string;
   action?: PendingAction<T>;

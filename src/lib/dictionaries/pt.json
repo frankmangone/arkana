@@ -253,7 +253,9 @@
         "passwordsDontMatch": "As senhas não coincidem"
       }
     },
-    "signOut": "Sair"
+    "signOut": "Sair",
+    "signedIn": "Login realizado com sucesso!",
+    "actionFailed": "Não foi possível concluir essa ação. Tente novamente."
   },
   "faq": {
     "title": "Perguntas Frequentes",

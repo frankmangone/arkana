@@ -6,9 +6,16 @@ import {
   toggleLike,
   toggleRead,
 } from "@/lib/api/services/posts";
-import { PendingActionType, type PendingActionPayloadMap } from "./pending-action-types";
+import {
+  PendingActionType,
+  type PendingActionMessages,
+  type PendingActionPayloadMap,
+} from "./pending-action-types";
 
-export function createPendingActionRegistry(queryClient: QueryClient) {
+export function createPendingActionRegistry(
+  queryClient: QueryClient,
+  messages: Pick<PendingActionMessages, "bookmarked">
+) {
   return {
     [PendingActionType.Like]: async (
       payload: PendingActionPayloadMap[typeof PendingActionType.Like]
@@ -31,7 +38,7 @@ export function createPendingActionRegistry(queryClient: QueryClient) {
       const bookmarks = await getBookmarks();
       if (!bookmarks.some((item) => item.path === payload.path)) {
         await toggleBookmark(payload.path);
-        toast.success("Saved to your bookmarks");
+        toast.success(messages.bookmarked);
       }
       queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
     },
