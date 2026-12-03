@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { BookOpen, Clock, Layers, List } from "lucide-react";
+import { BookOpen, Clock, Layers } from "lucide-react";
 import { ReadingListItem } from "@/lib/reading-lists";
 import { Badge } from "@/components/ui/badge";
-import { TintedThumbnail } from "@/components/ui/tinted-thumbnail";
+import { CoverBackdrop } from "@/components/ui/cover-backdrop";
 import type { Dictionary } from "@/lib/dictionaries";
-import { withLocalePath, withSiteUrl } from "@/lib/site-config";
+import { withLocalePath } from "@/lib/site-config";
 import { ReadingProgress } from "./reading-progress";
 
 interface ReadingList {
@@ -29,35 +29,23 @@ export function ReadingListCard(props: ReadingListCardProps) {
   const articleCount = list.items.length;
 
   return (
-    <div className="group flex h-full flex-col overflow-hidden rounded-md border border-rule transition-colors hover:border-rule-strong">
+    <div className="group relative flex h-full flex-col overflow-hidden rounded-md border border-rule transition-colors hover:border-rule-strong">
       <Link
         href={withLocalePath(lang, `reading-lists/${list.slug}`)}
-        className="flex h-full flex-col"
+        className="relative flex h-full min-h-56 flex-col"
       >
-        <div className="relative hidden h-48 shrink-0 overflow-hidden border-b border-rule md:block">
-          {list.coverImage ? (
-            <TintedThumbnail
-              src={withSiteUrl(list.coverImage)}
-              alt={list.title}
-              sizes="(min-width: 1024px) 33vw, 50vw"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center text-ink-faint">
-              <List className="h-10 w-10" />
-            </div>
-          )}
+        <CoverBackdrop src={list.coverImage} variant="full" />
 
-          {list.ongoing && (
-            <Badge
-              variant="outline"
-              className="absolute right-3 top-3 bg-surface-page/80 backdrop-blur-sm"
-            >
-              {dictionary.readingLists.ongoing}
-            </Badge>
-          )}
-        </div>
+        {list.ongoing && (
+          <Badge
+            variant="outline"
+            className="absolute right-3 top-3 z-10 bg-surface-page/80 backdrop-blur-sm"
+          >
+            {dictionary.readingLists.ongoing}
+          </Badge>
+        )}
 
-        <div className="flex flex-1 flex-col p-5">
+        <div className="relative flex flex-1 flex-col p-5 pt-12">
           <h2 className="mb-2 text-xl font-semibold tracking-tight text-ink-heading transition-colors group-hover:text-primary-800">
             {list.title}
           </h2>
