@@ -44,8 +44,15 @@
     "signInPrompt": "Entre para ver seu perfil",
     "sections": "Seções do perfil",
     "bookmarks": "Favoritos",
+    "readingLists": "Listas de leitura",
     "noBookmarks": "Você ainda não tem favoritos",
-    "noBookmarksDescription": "Toque no ícone de favorito em qualquer artigo para salvá-lo aqui."
+    "noBookmarksDescription": "Toque no ícone de favorito em qualquer artigo para salvá-lo aqui.",
+    "inProgress": "Em andamento",
+    "completed": "Concluídas",
+    "readOf": "{read} / {total} lidos",
+    "next": "Próximo",
+    "noInProgress": "Nada em andamento ainda",
+    "noInProgressDescription": "Termine um artigo de qualquer lista de leitura e ele aparecerá aqui com o seu progresso."
   },
   "blog": {
     "title": "Blog",

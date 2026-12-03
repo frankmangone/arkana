@@ -44,8 +44,15 @@
     "signInPrompt": "Sign in to see your profile",
     "sections": "Profile sections",
     "bookmarks": "Bookmarks",
+    "readingLists": "Reading lists",
     "noBookmarks": "No bookmarks yet",
-    "noBookmarksDescription": "Tap the bookmark icon on any article to save it here."
+    "noBookmarksDescription": "Tap the bookmark icon on any article to save it here.",
+    "inProgress": "In progress",
+    "completed": "Completed",
+    "readOf": "{read} / {total} read",
+    "next": "Next",
+    "noInProgress": "Nothing in progress yet",
+    "noInProgressDescription": "Finish an article in any reading list and it will show up here with your progress."
   },
   "blog": {
     "title": "Blog",

@@ -44,8 +44,15 @@
     "signInPrompt": "Inicia sesión para ver tu perfil",
     "sections": "Secciones del perfil",
     "bookmarks": "Marcadores",
+    "readingLists": "Listas de lectura",
     "noBookmarks": "Aún no tienes marcadores",
-    "noBookmarksDescription": "Toca el icono de marcador en cualquier artículo para guardarlo aquí."
+    "noBookmarksDescription": "Toca el icono de marcador en cualquier artículo para guardarlo aquí.",
+    "inProgress": "En progreso",
+    "completed": "Completadas",
+    "readOf": "{read} / {total} leídos",
+    "next": "Siguiente",
+    "noInProgress": "Aún no tienes nada en progreso",
+    "noInProgressDescription": "Termina un artículo de cualquier lista de lectura y aparecerá aquí con tu progreso."
   },
   "blog": {
     "title": "Blog",
