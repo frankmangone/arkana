@@ -2,36 +2,67 @@
 
 import { useMemo, useState } from "react";
 import { useAuth } from "@/components/providers/auth-provider";
-import { useBookmarks } from "@/lib/api/hooks/usePosts";
+import { useBookmarks, useReadStatuses } from "@/lib/api/hooks/usePosts";
 import { useRequireAuth } from "@/lib/auth/use-require-auth";
 import type { Dictionary } from "@/lib/dictionaries";
 import type { PostPreview } from "@/lib/posts";
 import { BookmarksTab } from "./components/bookmarks-tab";
 import { ProfileSidebar, type ProfileTab } from "./components/profile-sidebar";
+import { ReadingListsTab } from "./components/reading-lists-tab";
+import { computeListProgress, type ProfileReadingList } from "./list-progress";
 
 interface ProfilePageProps {
   lang: string;
   dictionary: Dictionary;
   posts: PostPreview[];
+  readingLists: ProfileReadingList[];
 }
 
 export function ProfilePage(props: ProfilePageProps) {
-  const { lang, dictionary, posts } = props;
+  const { lang, dictionary, posts, readingLists } = props;
   const { user, loading } = useAuth();
   const requireAuth = useRequireAuth();
-  const [activeTab, setActiveTab] = useState<ProfileTab>("bookmarks");
+  const [activeTab, setActiveTab] = useState<ProfileTab>("lists");
 
   const { data: bookmarks, isLoading } = useBookmarks({ enabled: !!user });
 
+  // One request for the articles of every list; a post can sit in more than one list.
+  const articlePaths = useMemo(
+    () => [
+      ...new Set(
+        readingLists.flatMap((list) => list.items.map((item) => item.postPath))
+      ),
+    ],
+    [readingLists]
+  );
+  const { data: readStatuses, isLoading: statusesLoading } = useReadStatuses({
+    paths: articlePaths,
+    enabled: !!user,
+  });
+
+  const startedLists = useMemo(
+    () =>
+      readingLists
+        .map((list) => computeListProgress(list, readStatuses ?? {}))
+        .filter((progress) => progress.readCount > 0),
+    [readingLists, readStatuses]
+  );
+
+  const postsBySlug = useMemo(
+    () => new Map(posts.map((post) => [post.slug, post])),
+    [posts]
+  );
+
   // A bookmark is stored by slug, so one without an article in this language
   // (removed, hidden, or not translated) simply has nothing to show.
-  const bookmarkedPosts = useMemo(() => {
-    const postsBySlug = new Map(posts.map((post) => [post.slug, post]));
-    return (bookmarks ?? []).flatMap((bookmark) => {
-      const post = postsBySlug.get(bookmark.path);
-      return post ? [post] : [];
-    });
-  }, [bookmarks, posts]);
+  const bookmarkedPosts = useMemo(
+    () =>
+      (bookmarks ?? []).flatMap((bookmark) => {
+        const post = postsBySlug.get(bookmark.path);
+        return post ? [post] : [];
+      }),
+    [bookmarks, postsBySlug]
+  );
 
   if (loading) {
     return null;
@@ -58,8 +89,18 @@ export function ProfilePage(props: ProfilePageProps) {
         dictionary={dictionary}
         activeTab={activeTab}
         onSelectTab={setActiveTab}
+        listCount={startedLists.length}
         bookmarkCount={bookmarkedPosts.length}
       />
+      {activeTab === "lists" && (
+        <ReadingListsTab
+          lang={lang}
+          dictionary={dictionary}
+          started={startedLists}
+          isLoading={statusesLoading}
+          titleFor={(postPath) => postsBySlug.get(postPath)?.title}
+        />
+      )}
       {activeTab === "bookmarks" && (
         <BookmarksTab
           lang={lang}

@@ -5,7 +5,7 @@ import type { User } from "@/lib/api/types/user";
 import type { Dictionary } from "@/lib/dictionaries";
 import { cn } from "@/lib/utils";
 
-export type ProfileTab = "bookmarks";
+export type ProfileTab = "lists" | "bookmarks";
 
 interface ProfileSidebarProps {
   user: User;
@@ -13,12 +13,20 @@ interface ProfileSidebarProps {
   dictionary: Dictionary;
   activeTab: ProfileTab;
   onSelectTab: (tab: ProfileTab) => void;
+  listCount: number;
   bookmarkCount: number;
 }
 
 export function ProfileSidebar(props: ProfileSidebarProps) {
-  const { user, lang, dictionary, activeTab, onSelectTab, bookmarkCount } =
-    props;
+  const {
+    user,
+    lang,
+    dictionary,
+    activeTab,
+    onSelectTab,
+    listCount,
+    bookmarkCount,
+  } = props;
 
   const displayName = user.username || user.email;
   const memberSince = new Date(user.created_at).toLocaleDateString(lang, {
@@ -27,6 +35,11 @@ export function ProfileSidebar(props: ProfileSidebarProps) {
   });
 
   const tabs: { id: ProfileTab; label: string; count: number }[] = [
+    {
+      id: "lists",
+      label: dictionary.profile.readingLists,
+      count: listCount,
+    },
     {
       id: "bookmarks",
       label: dictionary.profile.bookmarks,
