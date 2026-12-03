@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { User, Clock } from "lucide-react";
-import { ArrowUpRight } from "lucide-react";
+import { User, Clock, Bookmark, ArrowUpRight } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { PostPreview } from "@/lib/posts";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/providers/auth-provider";
+import { useBookmarks } from "@/lib/api/hooks/usePosts";
+import { useDictionary } from "@/lib/hooks/use-dictionary";
 import { TagList } from "./tag-list";
 import { TintedThumbnail } from "./tinted-thumbnail";
 import { withLocalePath, resolveThumbnailUrl } from "@/lib/site-config";
@@ -29,6 +31,10 @@ export function PostCard(props: PostCardProps) {
     clampDescription = true,
   } = props;
   const router = useRouter();
+  const { user } = useAuth();
+  const { data: bookmarks } = useBookmarks({ enabled: !!user });
+  const dictionary = useDictionary(lang);
+  const bookmarked = bookmarks?.some((b) => b.path === post.slug) ?? false;
   const url = overrideUrl ?? withLocalePath(lang, `blog/${post.slug}`);
 
   const handleAuthorClick = (e: React.MouseEvent) => {
@@ -70,7 +76,16 @@ export function PostCard(props: PostCardProps) {
             <h2 className="mb-2 text-xl font-semibold tracking-tight text-ink-heading transition-colors group-hover:text-primary-800">
               {post.title}
             </h2>
-            <ArrowUpRight className="mt-1 h-5 w-5 shrink-0 text-primary-800 opacity-0 transition-opacity group-hover:opacity-100" />
+            {bookmarked ? (
+              <Bookmark
+                role="img"
+                aria-label={dictionary?.blog.bookmarkedLabel}
+                className="mt-1 h-5 w-5 shrink-0 text-primary-800"
+                fill="currentColor"
+              />
+            ) : (
+              <ArrowUpRight className="mt-1 h-5 w-5 shrink-0 text-primary-800 opacity-0 transition-opacity group-hover:opacity-100" />
+            )}
           </div>
           <p
             className={`mb-4 text-sm text-ink-muted ${clampDescription ? "line-clamp-2" : ""}`}

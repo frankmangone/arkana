@@ -72,6 +72,7 @@
     "markedAsRead": "Marked as read",
     "markedAsUnread": "Marked as unread",
     "bookmarked": "Saved to your bookmarks",
+    "bookmarkedLabel": "Bookmarked",
     "bookmarkRemoved": "Removed from your bookmarks",
     "error": "Error",
     "errorSavingPost": "There was an error saving this post",

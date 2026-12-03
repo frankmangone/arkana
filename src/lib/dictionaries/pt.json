@@ -72,6 +72,7 @@
     "markedAsRead": "Marcado como lido",
     "markedAsUnread": "Marcado como não lido",
     "bookmarked": "Salvo nos seus favoritos",
+    "bookmarkedLabel": "Salvo nos favoritos",
     "bookmarkRemoved": "Removido dos seus favoritos",
     "error": "Erro",
     "errorSavingPost": "Houve um erro ao salvar esta postagem",
