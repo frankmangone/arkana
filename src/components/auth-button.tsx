@@ -18,16 +18,22 @@ import { withLocalePath } from "@/lib/site-config";
 
 interface AuthButtonProps {
   profileLabel: string;
+  signInLabel: string;
+  signOutLabel: string;
 }
 
-export function AuthButton({ profileLabel }: AuthButtonProps) {
+export function AuthButton({
+  profileLabel,
+  signInLabel,
+  signOutLabel,
+}: AuthButtonProps) {
   const params = useParams();
   const pathname = usePathname();
   const lang = (params?.lang as string) || "en";
   const { user, loading, logout } = useAuth();
 
   if (loading) {
-    return null;
+    return <span aria-hidden="true" className="inline-block h-9 w-24" />;
   }
 
   if (user) {
@@ -79,7 +85,7 @@ export function AuthButton({ profileLabel }: AuthButtonProps) {
               logout();
             }}
           >
-            Sign out
+            {signOutLabel}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -93,7 +99,7 @@ export function AuthButton({ profileLabel }: AuthButtonProps) {
       className="eyebrow inline-flex cursor-pointer items-center gap-1.5 px-4 py-2 transition-colors hover:text-ink-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <User className="h-4 w-4" />
-      Sign in
+      {signInLabel}
     </Link>
   );
 }

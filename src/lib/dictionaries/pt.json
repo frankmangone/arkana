@@ -72,6 +72,16 @@
     "markedAsRead": "Marcado como lido",
     "markedAsUnread": "Marcado como não lido",
     "bookmarked": "Salvo nos seus favoritos",
+    "actions": {
+      "like": "Curtir",
+      "unlike": "Remover curtida",
+      "comment": "Comentar no artigo",
+      "bookmark": "Salvar artigo",
+      "removeBookmark": "Remover dos favoritos",
+      "markRead": "Marcar como lido",
+      "markUnread": "Marcar como não lido"
+    },
+    "bookmarkedLabel": "Salvo nos favoritos",
     "bookmarkRemoved": "Removido dos seus favoritos",
     "error": "Erro",
     "errorSavingPost": "Houve um erro ao salvar esta postagem",
@@ -260,6 +270,8 @@
         "passwordsDontMatch": "As senhas não coincidem"
       }
     },
+    "signIn": "Entrar",
+    "authFailed": "Falha na autenticação. Tente novamente.",
     "signOut": "Sair",
     "signedIn": "Login realizado com sucesso!",
     "actionFailed": "Não foi possível concluir essa ação. Tente novamente."

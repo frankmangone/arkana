@@ -26,13 +26,14 @@ export function AuthCallbackClient() {
 
     const handleAuthCallback = async () => {
       hasProcessed.current = true;
+      const dictionary = await getDictionary(lang);
 
       try {
         // Extract code from URL
         const oauthData = extractOAuthCode();
 
         if (!oauthData) {
-          toast.error("Failed to authenticate. Please try again.");
+          toast.error(dictionary.auth.authFailed);
           router.push(`/${lang}/login`);
           return;
         }
@@ -48,7 +49,6 @@ export function AuthCallbackClient() {
           redirectUri: redirectUri,
         });
 
-        const dictionary = await getDictionary(lang);
         toast.success(dictionary.auth.signedIn);
 
         // Redirect to the pending intent's return path (or home), replaying
@@ -63,8 +63,7 @@ export function AuthCallbackClient() {
       } catch (error: any) {
         console.error("Auth callback error:", error);
         const errorMessage =
-          error?.response?.data?.error ||
-          "Authentication failed. Please try again.";
+          error?.response?.data?.error || dictionary.auth.authFailed;
         toast.error(errorMessage);
         router.push(`/${lang}/login`);
       } finally {

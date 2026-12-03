@@ -22,6 +22,8 @@ interface MobileMenuProps {
     readingLists: string;
     survey: string;
     profile: string;
+    signIn: string;
+    signOut: string;
   };
 }
 
@@ -94,7 +96,7 @@ export function MobileMenu({ lang, labels }: MobileMenuProps) {
                     logout();
                   }}
                 >
-                  Sign out
+                  {labels.signOut}
                 </DropdownMenuItem>
               </>
             ) : (
@@ -104,7 +106,7 @@ export function MobileMenu({ lang, labels }: MobileMenuProps) {
                   className="w-full cursor-pointer py-3 text-base"
                 >
                   <User className="h-4 w-4" />
-                  Sign in
+                  {labels.signIn}
                 </Link>
               </DropdownMenuItem>
             )}
