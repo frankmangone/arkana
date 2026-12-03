@@ -71,8 +71,9 @@ export function AuthButton({
           <DropdownMenuItem asChild>
             <Link
               href={withLocalePath(lang, "profile")}
-              className="w-full cursor-pointer py-3 text-base"
+              className="flex w-full cursor-pointer items-center gap-2 py-3 text-base"
             >
+              <User className="h-4 w-4" />
               {profileLabel}
             </Link>
           </DropdownMenuItem>
