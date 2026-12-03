@@ -1,9 +1,27 @@
 import type { ReadingList, ReadingListItem } from "@/lib/reading-lists";
 
 /** The slice of a reading list the profile needs, small enough to ship to the client. */
-export type ProfileReadingList = Pick<ReadingList, "slug" | "title" | "coverImage"> & {
+export type ProfileReadingList = Pick<
+  ReadingList,
+  "slug" | "title" | "coverImage"
+> & {
   items: Pick<ReadingListItem, "slug" | "postPath">[];
 };
+
+/** Trims full reading lists down to what the client needs for progress. */
+export function toProfileReadingLists(
+  lists: ReadingList[]
+): ProfileReadingList[] {
+  return lists.map((list) => ({
+    slug: list.slug,
+    title: list.title,
+    coverImage: list.coverImage,
+    items: list.items.map((item) => ({
+      slug: item.slug,
+      postPath: item.postPath,
+    })),
+  }));
+}
 
 export interface ListProgress {
   list: ProfileReadingList;
@@ -19,7 +37,9 @@ export function computeListProgress(
   readStatuses: Record<string, boolean>
 ): ListProgress {
   const total = list.items.length;
-  const readCount = list.items.filter((item) => readStatuses[item.postPath]).length;
+  const readCount = list.items.filter(
+    (item) => readStatuses[item.postPath]
+  ).length;
   const next = list.items.find((item) => !readStatuses[item.postPath]) ?? null;
 
   return { list, readCount, total, next, complete: total > 0 && next === null };
