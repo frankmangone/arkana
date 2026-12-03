@@ -12,6 +12,11 @@ vi.mock("@/lib/api/services/posts", () => ({
   getBookmarks: () => mockGetBookmarks(),
 }));
 
+const mockToastSuccess = vi.fn();
+vi.mock("sonner", () => ({
+  toast: { success: (message: string) => mockToastSuccess(message) },
+}));
+
 import { createPendingActionRegistry } from "./pending-action-registry";
 import { PendingActionType } from "./pending-action-types";
 
@@ -28,6 +33,7 @@ describe("createPendingActionRegistry", () => {
     mockToggleBookmark.mockResolvedValue({ bookmarked: true });
     mockGetBookmarks.mockReset();
     mockGetBookmarks.mockResolvedValue([]);
+    mockToastSuccess.mockReset();
   });
 
   it("like handler calls toggleLike with the payload path", async () => {
@@ -83,5 +89,29 @@ describe("createPendingActionRegistry", () => {
     const registry = createPendingActionRegistry(queryClient);
     await registry[PendingActionType.Bookmark]({ path: "blog/my-post" });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["bookmarks"] });
+  });
+
+  it("bookmark handler confirms with a toast when it saved the bookmark", async () => {
+    const registry = createPendingActionRegistry(queryClient);
+    await registry[PendingActionType.Bookmark]({ path: "blog/my-post" });
+    expect(mockToastSuccess).toHaveBeenCalledWith("Saved to your bookmarks");
+  });
+
+  it("bookmark handler stays quiet when the post was already bookmarked", async () => {
+    mockGetBookmarks.mockResolvedValue([
+      { path: "blog/my-post", created_at: "2026-12-01T00:00:00Z" },
+    ]);
+    const registry = createPendingActionRegistry(queryClient);
+    await registry[PendingActionType.Bookmark]({ path: "blog/my-post" });
+    expect(mockToastSuccess).not.toHaveBeenCalled();
+  });
+
+  it("bookmark handler does not announce a bookmark that failed to save", async () => {
+    mockToggleBookmark.mockRejectedValue(new Error("boom"));
+    const registry = createPendingActionRegistry(queryClient);
+    await expect(
+      registry[PendingActionType.Bookmark]({ path: "blog/my-post" })
+    ).rejects.toThrow("boom");
+    expect(mockToastSuccess).not.toHaveBeenCalled();
   });
 });
