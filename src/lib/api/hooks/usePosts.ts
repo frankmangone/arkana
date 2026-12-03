@@ -6,6 +6,7 @@ import {
   getReadStatuses,
   toggleBookmark,
   getBookmarks,
+  getRecentReads,
   getComments,
   createComment,
   PostInfoResponse,
@@ -13,6 +14,7 @@ import {
   ToggleReadResponse,
   ToggleBookmarkResponse,
   BookmarkedPost,
+  RecentRead,
   CommentsResponse,
   CommentResponse,
 } from "../services/posts";
@@ -79,6 +81,7 @@ export function useToggleRead() {
       // reading-list read-status widgets, regardless of their paths array.
       queryClient.invalidateQueries({ queryKey: ["postInfo", variables.path] });
       queryClient.invalidateQueries({ queryKey: ["readStatuses"] });
+      queryClient.invalidateQueries({ queryKey: ["recentReads"] });
     },
   });
 }
@@ -98,6 +101,23 @@ export function useReadStatuses({ paths, enabled = true }: UseReadStatusesParams
     queryKey: ["readStatuses", paths],
     queryFn: () => getReadStatuses(paths),
     enabled: enabled && paths.length > 0,
+  });
+}
+
+interface UseRecentReadsParams {
+  /** Set to false for guests - skips the fetch entirely. Defaults to true. */
+  enabled?: boolean;
+}
+
+/**
+ * Hook to fetch every post the user has read, with when (most recent first).
+ * Requires auth - callers should pass `enabled: !!user`.
+ */
+export function useRecentReads({ enabled = true }: UseRecentReadsParams = {}) {
+  return useQuery<RecentRead[], Error>({
+    queryKey: ["recentReads"],
+    queryFn: getRecentReads,
+    enabled,
   });
 }
 

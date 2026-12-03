@@ -5,6 +5,9 @@
       "name": "Frank Mangone",
       "bio": "I'm a software developer and writer passionate about web technologies, design systems, and creating user-friendly experiences."
     },
+    "continueReading": {
+      "title": "Continue reading"
+    },
     "featuredPosts": {
       "title": "Featured Post",
       "viewAll": "View all posts"

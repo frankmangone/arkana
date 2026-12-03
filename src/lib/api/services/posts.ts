@@ -82,6 +82,19 @@ export interface ToggleBookmarkResponse {
   bookmarked: boolean;
 }
 
+export interface RecentRead {
+  path: string;
+  created_at: string;
+}
+
+/**
+ * Every post the user has marked as read, most recently read first.
+ */
+export async function getRecentReads(): Promise<RecentRead[]> {
+  const response = await apiClient.get<RecentRead[]>("/api/posts/reads/recent");
+  return response.data;
+}
+
 export interface BookmarkedPost {
   path: string;
   created_at: string;
