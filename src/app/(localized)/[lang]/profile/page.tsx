@@ -18,6 +18,7 @@ export default async function Page({ params }: PageProps) {
   const readingLists = getAllReadingLists(lang).map((list) => ({
     slug: list.slug,
     title: list.title,
+    coverImage: list.coverImage,
     items: list.items.map((item) => ({
       slug: item.slug,
       postPath: item.postPath,

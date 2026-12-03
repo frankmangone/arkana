@@ -52,6 +52,7 @@ const readingLists: ProfileReadingList[] = [
   {
     slug: "crypto",
     title: "Cryptography 101",
+    coverImage: "/covers/crypto.png",
     items: [
       { slug: "a1", postPath: "series/alpha" },
       { slug: "b1", postPath: "series/beta" },
@@ -211,6 +212,27 @@ describe("ProfilePage - logged in", () => {
       renderProfile();
       expect(screen.queryByRole("heading", { name: "In progress" })).toBeNull();
       expect(screen.getByRole("heading", { name: "Completed" })).toBeTruthy();
+    });
+
+    it("shows the list cover as a decorative backdrop when it has one", () => {
+      mockUseReadStatuses.mockReturnValue({
+        data: { "series/alpha": true },
+        isLoading: false,
+      });
+      const { container } = renderProfile();
+      const cover = container.querySelector("img");
+      expect(cover?.getAttribute("src")).toContain("/covers/crypto.png");
+      expect(cover?.getAttribute("alt")).toBe("");
+    });
+
+    it("shows no cover for a started list without one", () => {
+      mockUseReadStatuses.mockReturnValue({
+        data: { "series/delta": true },
+        isLoading: false,
+      });
+      const { container } = renderProfile();
+      expect(screen.getByText("Understanding AI")).toBeTruthy();
+      expect(container.querySelector("img")).toBeNull();
     });
 
     it("links the list title to the list itself", () => {
