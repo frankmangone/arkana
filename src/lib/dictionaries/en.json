@@ -253,7 +253,9 @@
         "passwordsDontMatch": "Passwords don't match"
       }
     },
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "signedIn": "Signed in successfully!",
+    "actionFailed": "Couldn't complete that action - try again."
   },
   "faq": {
     "title": "Frequently Asked Questions",

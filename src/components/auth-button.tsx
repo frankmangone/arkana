@@ -16,7 +16,11 @@ import { trackEvent, EVENTS } from "@/lib/analytics";
 import { setPendingIntent } from "@/lib/auth/pending-intent";
 import { withLocalePath } from "@/lib/site-config";
 
-export function AuthButton() {
+interface AuthButtonProps {
+  profileLabel: string;
+}
+
+export function AuthButton({ profileLabel }: AuthButtonProps) {
   const params = useParams();
   const pathname = usePathname();
   const lang = (params?.lang as string) || "en";
@@ -63,7 +67,7 @@ export function AuthButton() {
               href={withLocalePath(lang, "profile")}
               className="w-full cursor-pointer py-3 text-base"
             >
-              Profile
+              {profileLabel}
             </Link>
           </DropdownMenuItem>
           <SubscribeMenuItem />

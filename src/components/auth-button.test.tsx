@@ -13,6 +13,10 @@ vi.mock("@/components/providers/auth-provider", () => ({
   useAuth: () => mockUseAuth(),
 }));
 
+vi.mock("@/components/subscribe-menu-item", () => ({
+  SubscribeMenuItem: () => null,
+}));
+
 import { AuthButton } from "./auth-button";
 
 const STORAGE_KEY = "arkana_pending_intent";
@@ -26,10 +30,32 @@ describe("AuthButton - logged out", () => {
   });
 
   it("stores a pending intent with the current path when Sign in is clicked", () => {
-    render(<AuthButton />);
+    render(<AuthButton profileLabel="Perfil" />);
     fireEvent.click(screen.getByText("Sign in"));
     const stored = JSON.parse(sessionStorage.getItem(STORAGE_KEY) as string);
     expect(stored.returnTo).toBe("/en/blog/my-post");
     expect(stored.action).toBeUndefined();
+  });
+});
+
+describe("AuthButton - logged in", () => {
+  beforeEach(() => {
+    mockUseParams.mockReturnValue({ lang: "es" });
+    mockUsePathname.mockReturnValue("/es/blog/my-post");
+    mockUseAuth.mockReturnValue({
+      user: { id: 7, email: "frank@example.com", username: "frank", avatar_url: null },
+      loading: false,
+      logout: vi.fn(),
+    });
+  });
+
+  it("links to the profile page in the current language, with the given label", () => {
+    render(<AuthButton profileLabel="Perfil" />);
+    fireEvent.pointerDown(screen.getByRole("button", { name: /frank/i }), {
+      button: 0,
+      ctrlKey: false,
+    });
+    const link = screen.getByRole("menuitem", { name: "Perfil" });
+    expect(link.getAttribute("href")).toBe("/es/profile");
   });
 });

@@ -74,7 +74,7 @@ export const Navbar = async (props: NavbarProps) => {
 
           {/* On mobile the sign-in / account actions live in the hamburger */}
           <div className="hidden md:block">
-            <AuthButton />
+            <AuthButton profileLabel={dict.profile.title} />
           </div>
 
           <div className="md:hidden">
@@ -84,6 +84,7 @@ export const Navbar = async (props: NavbarProps) => {
                 blog: dict.blog.title,
                 readingLists: dict.readingLists.list.title,
                 survey: dict.blog.survey,
+                profile: dict.profile.title,
               }}
             />
           </div>

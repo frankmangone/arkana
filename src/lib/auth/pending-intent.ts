@@ -1,6 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import type { PendingActionType, PendingIntent } from "./pending-action-types";
+import type {
+  PendingActionMessages,
+  PendingActionType,
+  PendingIntent,
+} from "./pending-action-types";
 import { createPendingActionRegistry } from "./pending-action-registry";
 
 const STORAGE_KEY = "arkana_pending_intent";
@@ -34,15 +38,16 @@ export function consumePendingIntent(
 export async function resumePendingIntent(
   queryClient: QueryClient,
   fallbackReturnTo: string,
+  messages: PendingActionMessages,
   now: number = Date.now()
 ): Promise<string> {
   const intent = consumePendingIntent(now);
   if (intent?.action) {
     try {
-      const registry = createPendingActionRegistry(queryClient);
+      const registry = createPendingActionRegistry(queryClient, messages);
       await registry[intent.action.type](intent.action.payload);
     } catch {
-      toast.error("Couldn't complete that action - try again.");
+      toast.error(messages.actionFailed);
     }
   }
   return intent?.returnTo ?? fallbackReturnTo;

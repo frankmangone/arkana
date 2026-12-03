@@ -21,6 +21,7 @@ interface MobileMenuProps {
     blog: string;
     readingLists: string;
     survey: string;
+    profile: string;
   };
 }
 
@@ -81,7 +82,7 @@ export function MobileMenu({ lang, labels }: MobileMenuProps) {
                     href={withLocalePath(lang, "profile")}
                     className="w-full cursor-pointer py-3 text-base"
                   >
-                    Profile
+                    {labels.profile}
                   </Link>
                 </DropdownMenuItem>
                 <SubscribeMenuItem />
