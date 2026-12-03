@@ -6,6 +6,8 @@ import { useAuth } from "@/components/providers/auth-provider";
 import {
   useLike,
   useToggleRead,
+  useToggleBookmark,
+  useBookmarks,
   usePostInfo,
   useComments,
 } from "@/lib/api/hooks/usePosts";
@@ -15,6 +17,7 @@ import { useRequireAuth } from "@/lib/auth/use-require-auth";
 import { PendingActionType } from "@/lib/auth/pending-action-types";
 import { LikeButton } from "./like-button";
 import { ReadButton } from "./read-button";
+import { BookmarkButton } from "./bookmark-button";
 import { CommentButton } from "./comment-button";
 
 interface PostActionsProps {
@@ -32,6 +35,7 @@ export function PostActions({ className = "gap-2", path }: PostActionsProps) {
   const requireAuth = useRequireAuth();
   const likeMutation = useLike();
   const readMutation = useToggleRead();
+  const bookmarkMutation = useToggleBookmark();
 
   const { data: postInfo } = usePostInfo({
     path,
@@ -39,6 +43,9 @@ export function PostActions({ className = "gap-2", path }: PostActionsProps) {
   });
 
   const { data: commentsData } = useComments({ path });
+
+  const { data: bookmarks } = useBookmarks({ enabled: !!user });
+  const bookmarked = !!bookmarks?.some((item) => item.path === path);
 
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
@@ -86,6 +93,24 @@ export function PostActions({ className = "gap-2", path }: PostActionsProps) {
     }
   };
 
+  const handleBookmark = async () => {
+    if (!user) {
+      requireAuth({ type: PendingActionType.Bookmark, payload: { path } });
+      return;
+    }
+
+    try {
+      const response = await bookmarkMutation.mutateAsync({ path });
+      toast.success(
+        response.bookmarked
+          ? dictionary?.blog.bookmarked || "Saved to your bookmarks"
+          : dictionary?.blog.bookmarkRemoved || "Removed from your bookmarks"
+      );
+    } catch {
+      toast.error(dictionary?.blog.error || "Error");
+    }
+  };
+
   const likeButtonProps = {
     liked,
     likeCount,
@@ -105,6 +130,11 @@ export function PostActions({ className = "gap-2", path }: PostActionsProps) {
     <div className={`flex items-center ${className}`}>
       <LikeButton {...likeButtonProps} />
       <CommentButton commentCount={commentCount} />
+      <BookmarkButton
+        bookmarked={bookmarked}
+        handleBookmark={handleBookmark}
+        disabled={bookmarkMutation.isPending}
+      />
       <ReadButton {...readButtonProps} />
     </div>
   );

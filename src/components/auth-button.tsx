@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { trackEvent, EVENTS } from "@/lib/analytics";
 import { setPendingIntent } from "@/lib/auth/pending-intent";
+import { withLocalePath } from "@/lib/site-config";
 
 export function AuthButton() {
   const params = useParams();
@@ -57,6 +58,14 @@ export function AuthButton() {
             </span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link
+              href={withLocalePath(lang, "profile")}
+              className="w-full cursor-pointer py-3 text-base"
+            >
+              Profile
+            </Link>
+          </DropdownMenuItem>
           <SubscribeMenuItem />
           <DropdownMenuSeparator />
           <DropdownMenuItem

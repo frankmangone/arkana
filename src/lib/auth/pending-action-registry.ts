@@ -1,5 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { toggleLike, toggleRead } from "@/lib/api/services/posts";
+import {
+  getBookmarks,
+  toggleBookmark,
+  toggleLike,
+  toggleRead,
+} from "@/lib/api/services/posts";
 import { PendingActionType, type PendingActionPayloadMap } from "./pending-action-types";
 
 export function createPendingActionRegistry(queryClient: QueryClient) {
@@ -16,6 +21,17 @@ export function createPendingActionRegistry(queryClient: QueryClient) {
       await toggleRead(payload.path);
       queryClient.invalidateQueries({ queryKey: ["postInfo", payload.path] });
       queryClient.invalidateQueries({ queryKey: ["readStatuses"] });
+    },
+    [PendingActionType.Bookmark]: async (
+      payload: PendingActionPayloadMap[typeof PendingActionType.Bookmark]
+    ): Promise<void> => {
+      // The guest who clicked saw "not bookmarked", but after login the
+      // account may already have it bookmarked - toggling blindly would remove it.
+      const bookmarks = await getBookmarks();
+      if (!bookmarks.some((item) => item.path === payload.path)) {
+        await toggleBookmark(payload.path);
+      }
+      queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
     },
   } satisfies {
     [K in PendingActionType]: (payload: PendingActionPayloadMap[K]) => Promise<void>;

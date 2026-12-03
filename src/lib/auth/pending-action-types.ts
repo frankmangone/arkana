@@ -1,6 +1,7 @@
 export const PendingActionType = {
   Like: "like",
   MarkAsRead: "mark_as_read",
+  Bookmark: "bookmark",
 } as const;
 
 export type PendingActionType =
@@ -9,6 +10,7 @@ export type PendingActionType =
 export type PendingActionPayloadMap = {
   [PendingActionType.Like]: { path: string };
   [PendingActionType.MarkAsRead]: { path: string };
+  [PendingActionType.Bookmark]: { path: string };
 };
 
 export type PendingAction<T extends PendingActionType = PendingActionType> = {
