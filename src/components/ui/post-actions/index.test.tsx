@@ -35,15 +35,18 @@ vi.mock("@/lib/api/hooks/usePosts", () => ({
   useComments: () => ({ data: undefined }),
 }));
 
+const mockUseDictionary = vi.fn();
 vi.mock("@/lib/hooks/use-dictionary", () => ({
-  useDictionary: () => undefined,
+  useDictionary: () => mockUseDictionary(),
 }));
 
 import { PostActions } from "./index";
+import esDictionary from "@/lib/dictionaries/es.json";
 import { PendingActionType } from "@/lib/auth/pending-action-types";
 
 describe("PostActions - logged out", () => {
   beforeEach(() => {
+    mockUseDictionary.mockReturnValue(undefined);
     mockUseParams.mockReturnValue({ lang: "en" });
     mockUseRouter.mockReturnValue({ push: vi.fn() });
     mockUseAuth.mockReturnValue({ user: null });
@@ -95,6 +98,7 @@ describe("PostActions - logged out", () => {
 
 describe("PostActions - logged in", () => {
   beforeEach(() => {
+    mockUseDictionary.mockReturnValue(undefined);
     mockUseParams.mockReturnValue({ lang: "en" });
     mockUseRouter.mockReturnValue({ push: vi.fn() });
     mockUseAuth.mockReturnValue({ user: { id: 7 } });
@@ -137,5 +141,41 @@ describe("PostActions - logged in", () => {
     });
     renderPostActions();
     expect(screen.getByLabelText("Bookmark post")).toBeTruthy();
+  });
+});
+
+describe("PostActions - translated labels", () => {
+  beforeEach(() => {
+    mockUseParams.mockReturnValue({ lang: "es" });
+    mockUseRouter.mockReturnValue({ push: vi.fn() });
+    mockUseAuth.mockReturnValue({ user: null });
+    mockUseBookmarks.mockReturnValue({ data: undefined });
+    mockUseDictionary.mockReturnValue(esDictionary);
+  });
+
+  it("labels every action in the page language", () => {
+    const a = esDictionary.blog.actions;
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <PostActions path="blog/my-post" />
+      </QueryClientProvider>
+    );
+    expect(screen.getByLabelText(a.like)).toBeTruthy();
+    expect(screen.getByLabelText(a.comment)).toBeTruthy();
+    expect(screen.getByLabelText(a.bookmark)).toBeTruthy();
+    expect(screen.getByLabelText(a.markRead)).toBeTruthy();
+  });
+
+  it("uses the translated removal label for a bookmarked post", () => {
+    mockUseAuth.mockReturnValue({ user: { id: 7 } });
+    mockUseBookmarks.mockReturnValue({
+      data: [{ path: "blog/my-post", created_at: "2026-12-01T00:00:00Z" }],
+    });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <PostActions path="blog/my-post" />
+      </QueryClientProvider>
+    );
+    expect(screen.getByLabelText(esDictionary.blog.actions.removeBookmark)).toBeTruthy();
   });
 });

@@ -5,11 +5,14 @@ interface BookmarkButtonProps {
   bookmarked: boolean;
   handleBookmark: () => void;
   disabled: boolean;
+  bookmarkLabel: string;
+  removeLabel: string;
 }
 
 export function BookmarkButton(props: BookmarkButtonProps) {
-  const { bookmarked, handleBookmark, disabled } = props;
-  const label = bookmarked ? "Remove bookmark" : "Bookmark post";
+  const { bookmarked, handleBookmark, disabled, bookmarkLabel, removeLabel } =
+    props;
+  const label = bookmarked ? removeLabel : bookmarkLabel;
 
   return (
     <Button

@@ -72,6 +72,15 @@
     "markedAsRead": "Marked as read",
     "markedAsUnread": "Marked as unread",
     "bookmarked": "Saved to your bookmarks",
+    "actions": {
+      "like": "Like post",
+      "unlike": "Unlike post",
+      "comment": "Comment on post",
+      "bookmark": "Bookmark post",
+      "removeBookmark": "Remove bookmark",
+      "markRead": "Mark post as read",
+      "markUnread": "Mark post as unread"
+    },
     "bookmarkedLabel": "Bookmarked",
     "bookmarkRemoved": "Removed from your bookmarks",
     "error": "Error",
@@ -261,6 +270,8 @@
         "passwordsDontMatch": "Passwords don't match"
       }
     },
+    "signIn": "Sign in",
+    "authFailed": "Authentication failed. Please try again.",
     "signOut": "Sign out",
     "signedIn": "Signed in successfully!",
     "actionFailed": "Couldn't complete that action - try again."

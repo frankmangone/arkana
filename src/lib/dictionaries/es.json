@@ -72,6 +72,15 @@
     "markedAsRead": "Marcado como leído",
     "markedAsUnread": "Marcado como no leído",
     "bookmarked": "Guardado en tus marcadores",
+    "actions": {
+      "like": "Me gusta",
+      "unlike": "Quitar me gusta",
+      "comment": "Comentar el artículo",
+      "bookmark": "Guardar artículo",
+      "removeBookmark": "Quitar de marcadores",
+      "markRead": "Marcar como leído",
+      "markUnread": "Marcar como no leído"
+    },
     "bookmarkedLabel": "Guardado en marcadores",
     "bookmarkRemoved": "Eliminado de tus marcadores",
     "error": "Error",
@@ -261,6 +270,8 @@
         "passwordsDontMatch": "Las contraseñas no coinciden"
       }
     },
+    "signIn": "Iniciar sesión",
+    "authFailed": "No se pudo autenticar. Inténtalo de nuevo.",
     "signOut": "Cerrar sesión",
     "signedIn": "¡Sesión iniciada con éxito!",
     "actionFailed": "No pudimos completar esa acción. Inténtalo de nuevo."

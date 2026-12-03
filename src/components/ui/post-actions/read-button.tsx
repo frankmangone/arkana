@@ -12,10 +12,14 @@ interface ReadButtonProps {
     Error,
     UseToggleReadParams
   >;
+  markReadLabel: string;
+  markUnreadLabel: string;
 }
 
 export function ReadButton(props: ReadButtonProps) {
-  const { read, handleRead, readMutation } = props;
+  const { read, handleRead, readMutation, markReadLabel, markUnreadLabel } =
+    props;
+  const label = read ? markUnreadLabel : markReadLabel;
   const Icon = read ? BookOpenCheck : BookOpen;
 
   return (
@@ -26,8 +30,8 @@ export function ReadButton(props: ReadButtonProps) {
           ? "text-primary-700 hover:text-primary-900"
           : "text-white/70 hover:text-white"
       }`}
-      aria-label={read ? "Mark post as unread" : "Mark post as read"}
-      title={read ? "Mark post as unread" : "Mark post as read"}
+      aria-label={label}
+      title={label}
       onClick={handleRead}
       disabled={readMutation.isPending}
     >

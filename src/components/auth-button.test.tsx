@@ -30,8 +30,8 @@ describe("AuthButton - logged out", () => {
   });
 
   it("stores a pending intent with the current path when Sign in is clicked", () => {
-    render(<AuthButton profileLabel="Perfil" />);
-    fireEvent.click(screen.getByText("Sign in"));
+    render(<AuthButton profileLabel="Perfil" signInLabel="Entrar" signOutLabel="Salir" />);
+    fireEvent.click(screen.getByText("Entrar"));
     const stored = JSON.parse(sessionStorage.getItem(STORAGE_KEY) as string);
     expect(stored.returnTo).toBe("/en/blog/my-post");
     expect(stored.action).toBeUndefined();
@@ -50,12 +50,41 @@ describe("AuthButton - logged in", () => {
   });
 
   it("links to the profile page in the current language, with the given label", () => {
-    render(<AuthButton profileLabel="Perfil" />);
+    render(<AuthButton profileLabel="Perfil" signInLabel="Entrar" signOutLabel="Salir" />);
     fireEvent.pointerDown(screen.getByRole("button", { name: /frank/i }), {
       button: 0,
       ctrlKey: false,
     });
     const link = screen.getByRole("menuitem", { name: "Perfil" });
     expect(link.getAttribute("href")).toBe("/es/profile");
+  });
+});
+
+describe("AuthButton - labels", () => {
+  beforeEach(() => {
+    mockUseParams.mockReturnValue({ lang: "es" });
+    mockUsePathname.mockReturnValue("/es");
+  });
+
+  it("shows the given sign-in label to a guest", () => {
+    mockUseAuth.mockReturnValue({ user: null, loading: false, logout: vi.fn() });
+    render(<AuthButton profileLabel="Perfil" signInLabel="Entrar" signOutLabel="Salir" />);
+    expect(screen.getByText("Entrar")).toBeTruthy();
+    expect(screen.queryByText("Sign in")).toBeNull();
+  });
+
+  it("shows the given sign-out label in the account menu", () => {
+    mockUseAuth.mockReturnValue({
+      user: { id: 7, email: "frank@example.com", username: "frank", avatar_url: null },
+      loading: false,
+      logout: vi.fn(),
+    });
+    render(<AuthButton profileLabel="Perfil" signInLabel="Entrar" signOutLabel="Salir" />);
+    fireEvent.pointerDown(screen.getByRole("button", { name: /frank/i }), {
+      button: 0,
+      ctrlKey: false,
+    });
+    expect(screen.getByRole("menuitem", { name: "Salir" })).toBeTruthy();
+    expect(screen.queryByText("Sign out")).toBeNull();
   });
 });

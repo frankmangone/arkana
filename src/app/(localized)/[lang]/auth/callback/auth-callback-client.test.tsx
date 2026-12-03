@@ -9,13 +9,14 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({ lang: "en" }),
 }));
 
+const mockExtractOAuthCode = vi.fn();
 const mockMutateAsync = vi.fn();
 vi.mock("@/lib/api", () => ({
   useGoogleAuth: () => ({ mutateAsync: mockMutateAsync }),
 }));
 
 vi.mock("@/lib/auth/google-oauth", () => ({
-  extractOAuthCode: () => ({ code: "abc123" }),
+  extractOAuthCode: () => mockExtractOAuthCode(),
 }));
 
 const mockUseQueryClient = vi.fn();
@@ -32,7 +33,11 @@ vi.mock("@/lib/auth/pending-intent", () => ({
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const dictionary = {
-  auth: { signedIn: "Sesión iniciada", actionFailed: "No se pudo completar" },
+  auth: {
+    signedIn: "Sesión iniciada",
+    actionFailed: "No se pudo completar",
+    authFailed: "No se pudo autenticar",
+  },
   blog: { bookmarked: "Guardado" },
 };
 vi.mock("@/lib/dictionaries", () => ({
@@ -43,6 +48,7 @@ import { AuthCallbackClient } from "./auth-callback-client";
 
 describe("AuthCallbackClient", () => {
   beforeEach(() => {
+    mockExtractOAuthCode.mockReturnValue({ code: "abc123" });
     mockMutateAsync.mockResolvedValue(undefined);
     mockUseQueryClient.mockReturnValue({});
     mockResumePendingIntent.mockResolvedValue("/en/blog/my-post");
@@ -72,5 +78,20 @@ describe("AuthCallbackClient", () => {
       bookmarked: dictionary.blog.bookmarked,
       actionFailed: dictionary.auth.actionFailed,
     });
+  });
+
+  it("tells the user in their language when the redirect carries no code", async () => {
+    mockExtractOAuthCode.mockReturnValue(null);
+    render(<AuthCallbackClient />);
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/en/login"));
+    expect(toast.error).toHaveBeenCalledWith(dictionary.auth.authFailed);
+  });
+
+  it("falls back to the translated message when the server gives no error text", async () => {
+    mockMutateAsync.mockRejectedValue(new Error("boom"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<AuthCallbackClient />);
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/en/login"));
+    expect(toast.error).toHaveBeenCalledWith(dictionary.auth.authFailed);
   });
 });

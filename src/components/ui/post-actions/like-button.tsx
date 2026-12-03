@@ -9,10 +9,14 @@ interface LikeButtonProps {
   likeCount: number;
   handleLike: () => void;
   likeMutation: UseMutationResult<ToggleLikeResponse, Error, UseLikeParams>;
+  likeLabel: string;
+  unlikeLabel: string;
 }
 
 export function LikeButton(props: LikeButtonProps) {
-  const { liked, likeCount, handleLike, likeMutation } = props;
+  const { liked, likeCount, handleLike, likeMutation, likeLabel, unlikeLabel } =
+    props;
+  const label = liked ? unlikeLabel : likeLabel;
 
   return (
     <Button
@@ -22,8 +26,8 @@ export function LikeButton(props: LikeButtonProps) {
           ? "text-primary-700 hover:text-primary-900"
           : "text-white/70 hover:text-white"
       }`}
-      aria-label={liked ? "Unlike post" : "Like post"}
-      title={liked ? "Unlike post" : "Like post"}
+      aria-label={label}
+      title={label}
       onClick={handleLike}
       disabled={likeMutation.isPending}
     >

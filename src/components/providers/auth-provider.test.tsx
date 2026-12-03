@@ -31,7 +31,11 @@ const user = {
 function Tree() {
   return (
     <AuthProvider>
-      <AuthButton profileLabel="Profile" />
+      <AuthButton
+        profileLabel="Profile"
+        signInLabel="Sign in"
+        signOutLabel="Sign out"
+      />
     </AuthProvider>
   );
 }

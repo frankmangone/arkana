@@ -111,17 +111,23 @@ export function PostActions({ className = "gap-2", path }: PostActionsProps) {
     }
   };
 
+  const actions = dictionary?.blog.actions;
+
   const likeButtonProps = {
     liked,
     likeCount,
     handleLike,
     likeMutation,
+    likeLabel: actions?.like ?? "Like post",
+    unlikeLabel: actions?.unlike ?? "Unlike post",
   };
 
   const readButtonProps = {
     read,
     handleRead,
     readMutation,
+    markReadLabel: actions?.markRead ?? "Mark post as read",
+    markUnreadLabel: actions?.markUnread ?? "Mark post as unread",
   };
 
   const commentCount = commentsData?.comments?.length || 0;
@@ -129,11 +135,16 @@ export function PostActions({ className = "gap-2", path }: PostActionsProps) {
   return (
     <div className={`flex items-center ${className}`}>
       <LikeButton {...likeButtonProps} />
-      <CommentButton commentCount={commentCount} />
+      <CommentButton
+        commentCount={commentCount}
+        label={actions?.comment ?? "Comment on post"}
+      />
       <BookmarkButton
         bookmarked={bookmarked}
         handleBookmark={handleBookmark}
         disabled={bookmarkMutation.isPending}
+        bookmarkLabel={actions?.bookmark ?? "Bookmark post"}
+        removeLabel={actions?.removeBookmark ?? "Remove bookmark"}
       />
       <ReadButton {...readButtonProps} />
     </div>
