@@ -183,8 +183,10 @@ describe("ProfilePage - logged in", () => {
       expect(bar.getAttribute("aria-valuenow")).toBe("1");
       expect(bar.getAttribute("aria-valuemax")).toBe("3");
 
-      const next = screen.getByRole("link", { name: /Beta/ });
+      const next = screen.getByRole("link", { name: "Beta" });
       expect(next.getAttribute("href")).toBe("/en/reading-lists/crypto/b1");
+      // Label and link share one line, with only the article as the link.
+      expect(next.parentElement?.textContent).toMatch(/^Next:\s*Beta$/);
     });
 
     it("groups unfinished lists under In progress", () => {
@@ -247,7 +249,7 @@ describe("ProfilePage - logged in", () => {
       expect(screen.getByText("3 / 3 read")).toBeTruthy();
       expect(screen.getByText("1 / 2 read")).toBeTruthy();
       // Only the unfinished list offers a next article.
-      expect(screen.getAllByText("Next")).toHaveLength(1);
+      expect(screen.getAllByText("Next:")).toHaveLength(1);
     });
 
     it("counts every started list on the tab", () => {

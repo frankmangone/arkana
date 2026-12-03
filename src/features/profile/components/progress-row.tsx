@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries";
 import { withLocalePath } from "@/lib/site-config";
 import type { ListProgress } from "../list-progress";
@@ -44,22 +44,24 @@ export function ProgressRow(props: ProgressRowProps) {
         className="mt-3 h-1.5 overflow-hidden rounded-full bg-primary-50"
       >
         <div
-          className="h-full rounded-full bg-primary-700"
+          className="h-full rounded-full bg-primary-700/60"
           style={{ width: `${total > 0 ? (readCount / total) * 100 : 0}%` }}
         />
       </div>
 
       {next && (
-        <Link
-          href={withLocalePath(lang, `reading-lists/${list.slug}/${next.slug}`)}
-          className="group mt-3 flex items-center gap-2 text-sm"
-        >
-          <span className="eyebrow">{dictionary.profile.next}</span>
-          <span className="truncate text-ink-body transition-colors group-hover:text-primary-800">
+        <p className="mt-3 flex items-baseline gap-1.5 text-sm text-ink-muted">
+          <span>{dictionary.profile.next}:</span>
+          <Link
+            href={withLocalePath(
+              lang,
+              `reading-lists/${list.slug}/${next.slug}`
+            )}
+            className="truncate text-primary-800 underline-offset-4 transition-colors hover:text-primary-900 hover:underline"
+          >
             {titleFor(next.postPath) ?? next.slug}
-          </span>
-          <ArrowUpRight className="h-4 w-4 shrink-0 text-primary-700" />
-        </Link>
+          </Link>
+        </p>
       )}
     </div>
   );
