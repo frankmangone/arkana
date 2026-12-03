@@ -58,6 +58,16 @@ describe("AuthButton - logged in", () => {
     const link = screen.getByRole("menuitem", { name: "Perfil" });
     expect(link.getAttribute("href")).toBe("/es/profile");
   });
+
+  it("gives the profile item an icon, like the other menu items", () => {
+    render(<AuthButton profileLabel="Perfil" signInLabel="Entrar" signOutLabel="Salir" />);
+    fireEvent.pointerDown(screen.getByRole("button", { name: /frank/i }), {
+      button: 0,
+      ctrlKey: false,
+    });
+    const link = screen.getByRole("menuitem", { name: "Perfil" });
+    expect(link.querySelector("svg")).not.toBeNull();
+  });
 });
 
 describe("AuthButton - labels", () => {

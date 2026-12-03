@@ -35,7 +35,7 @@ export function ProgressRow(props: ProgressRowProps) {
           />
         </div>
       )}
-      <div className="relative">
+      <div className="relative pr-4">
         <div className="flex items-baseline justify-between gap-4">
           <Link
             href={withLocalePath(lang, `reading-lists/${list.slug}`)}
