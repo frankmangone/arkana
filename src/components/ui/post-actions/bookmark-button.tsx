@@ -1,5 +1,5 @@
 import { Button } from "../button";
-import BookmarkIcon from "./bookmark-icon";
+import { Bookmark } from "lucide-react";
 
 interface BookmarkButtonProps {
   bookmarked: boolean;
@@ -24,7 +24,11 @@ export function BookmarkButton(props: BookmarkButtonProps) {
       onClick={handleBookmark}
       disabled={disabled}
     >
-      <BookmarkIcon size={20} filled={bookmarked} color="text-current" />
+      <Bookmark
+        className="!size-5"
+        fill={bookmarked ? "currentColor" : "none"}
+        strokeWidth={2}
+      />
     </Button>
   );
 }
