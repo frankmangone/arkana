@@ -4,11 +4,15 @@ import {
   toggleLike,
   toggleRead,
   getReadStatuses,
+  toggleBookmark,
+  getBookmarks,
   getComments,
   createComment,
   PostInfoResponse,
   ToggleLikeResponse,
   ToggleReadResponse,
+  ToggleBookmarkResponse,
+  BookmarkedPost,
   CommentsResponse,
   CommentResponse,
 } from "../services/posts";
@@ -94,6 +98,77 @@ export function useReadStatuses({ paths, enabled = true }: UseReadStatusesParams
     queryKey: ["readStatuses", paths],
     queryFn: () => getReadStatuses(paths),
     enabled: enabled && paths.length > 0,
+  });
+}
+
+// ============ Bookmarks ============
+
+interface UseBookmarksParams {
+  /** Set to false for guests - skips the fetch entirely. Defaults to true. */
+  enabled?: boolean;
+}
+
+/**
+ * Hook to fetch the user's bookmarked posts (most recent first). One shared
+ * list backs both the bookmark buttons and the profile page. Requires auth -
+ * callers should pass `enabled: !!user`.
+ */
+export function useBookmarks({ enabled = true }: UseBookmarksParams = {}) {
+  return useQuery<BookmarkedPost[], Error>({
+    queryKey: ["bookmarks"],
+    queryFn: getBookmarks,
+    enabled,
+  });
+}
+
+export interface UseToggleBookmarkParams {
+  path: string;
+}
+
+interface ToggleBookmarkContext {
+  previous: BookmarkedPost[] | undefined;
+}
+
+/**
+ * Hook to toggle a bookmark on a post. Updates the cached bookmark list
+ * optimistically and rolls back if the request fails.
+ */
+export function useToggleBookmark() {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    ToggleBookmarkResponse,
+    Error,
+    UseToggleBookmarkParams,
+    ToggleBookmarkContext
+  >({
+    mutationFn: async ({ path }) => {
+      return toggleBookmark(path);
+    },
+    onMutate: async ({ path }) => {
+      await queryClient.cancelQueries({ queryKey: ["bookmarks"] });
+      const previous = queryClient.getQueryData<BookmarkedPost[]>(["bookmarks"]);
+
+      queryClient.setQueryData<BookmarkedPost[]>(["bookmarks"], (current = []) =>
+        current.some((item) => item.path === path)
+          ? current.filter((item) => item.path !== path)
+          : [{ path, created_at: new Date().toISOString() }, ...current]
+      );
+
+      return { previous };
+    },
+    onError: (_error, _variables, context) => {
+      queryClient.setQueryData(["bookmarks"], context?.previous);
+    },
+    onSuccess: (response, variables) => {
+      const event = response.bookmarked
+        ? EVENTS.POST_BOOKMARKED
+        : EVENTS.POST_UNBOOKMARKED;
+      trackEvent(event, { path: variables.path });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
+    },
   });
 }
 

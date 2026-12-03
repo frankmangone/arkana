@@ -76,6 +76,14 @@ export function MobileMenu({ lang, labels }: MobileMenuProps) {
                   </span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link
+                    href={withLocalePath(lang, "profile")}
+                    className="w-full cursor-pointer py-3 text-base"
+                  >
+                    Profile
+                  </Link>
+                </DropdownMenuItem>
                 <SubscribeMenuItem />
                 <DropdownMenuSeparator />
                 <DropdownMenuItem

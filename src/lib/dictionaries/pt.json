@@ -38,6 +38,15 @@
     "searching": "Buscando artigos...",
     "noResults": "Nenhum artigo encontrado para \"{term}\""
   },
+  "profile": {
+    "title": "Perfil",
+    "memberSince": "Membro desde {date}",
+    "signInPrompt": "Entre para ver seu perfil",
+    "sections": "Seções do perfil",
+    "bookmarks": "Favoritos",
+    "noBookmarks": "Você ainda não tem favoritos",
+    "noBookmarksDescription": "Toque no ícone de favorito em qualquer artigo para salvá-lo aqui."
+  },
   "blog": {
     "title": "Blog",
     "readingTime": "de leitura",
@@ -55,6 +64,8 @@
     "addedToReadingList": "Adicionada à sua lista de leitura",
     "markedAsRead": "Marcado como lido",
     "markedAsUnread": "Marcado como não lido",
+    "bookmarked": "Salvo nos seus favoritos",
+    "bookmarkRemoved": "Removido dos seus favoritos",
     "error": "Erro",
     "errorSavingPost": "Houve um erro ao salvar esta postagem",
     "linkCopied": "Link copiado!",

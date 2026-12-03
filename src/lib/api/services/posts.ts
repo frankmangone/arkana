@@ -78,6 +78,37 @@ export async function getReadStatuses(
   return response.data;
 }
 
+export interface ToggleBookmarkResponse {
+  bookmarked: boolean;
+}
+
+export interface BookmarkedPost {
+  path: string;
+  created_at: string;
+}
+
+/**
+ * Toggle a bookmark on a post. Bearer token is sent automatically by the axios interceptor.
+ *
+ * @param path - The post path identifier
+ */
+export async function toggleBookmark(
+  path: string
+): Promise<ToggleBookmarkResponse> {
+  const response = await apiClient.post<ToggleBookmarkResponse>(
+    `/api/posts/${path}/bookmark`
+  );
+  return response.data;
+}
+
+/**
+ * Get the authenticated user's bookmarked posts, most recent first.
+ */
+export async function getBookmarks(): Promise<BookmarkedPost[]> {
+  const response = await apiClient.get<BookmarkedPost[]>("/api/posts/bookmarks");
+  return response.data;
+}
+
 // ============ Comments ============
 
 export interface CommentResponse {

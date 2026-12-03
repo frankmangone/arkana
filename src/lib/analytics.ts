@@ -25,6 +25,8 @@ export const EVENTS = {
   POST_UNLIKED: "post_unliked",
   POST_READ: "post_read",
   POST_UNREAD: "post_unread",
+  POST_BOOKMARKED: "post_bookmarked",
+  POST_UNBOOKMARKED: "post_unbookmarked",
   COMMENT_CREATED: "comment_created",
   WALLET_CONNECTED: "wallet_connected",
   WALLET_DISCONNECTED: "wallet_disconnected",

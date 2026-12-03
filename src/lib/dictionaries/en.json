@@ -38,6 +38,15 @@
     "searching": "Searching articles...",
     "noResults": "No articles found for \"{term}\""
   },
+  "profile": {
+    "title": "Profile",
+    "memberSince": "Member since {date}",
+    "signInPrompt": "Sign in to see your profile",
+    "sections": "Profile sections",
+    "bookmarks": "Bookmarks",
+    "noBookmarks": "No bookmarks yet",
+    "noBookmarksDescription": "Tap the bookmark icon on any article to save it here."
+  },
   "blog": {
     "title": "Blog",
     "readingTime": "read",
@@ -55,6 +64,8 @@
     "addedToReadingList": "Added to your reading list",
     "markedAsRead": "Marked as read",
     "markedAsUnread": "Marked as unread",
+    "bookmarked": "Saved to your bookmarks",
+    "bookmarkRemoved": "Removed from your bookmarks",
     "error": "Error",
     "errorSavingPost": "There was an error saving this post",
     "linkCopied": "Link copied!",

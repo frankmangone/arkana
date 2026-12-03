@@ -1,14 +1,30 @@
 import { Button } from "../button";
 import BookmarkIcon from "./bookmark-icon";
 
-export function BookmarkButton() {
+interface BookmarkButtonProps {
+  bookmarked: boolean;
+  handleBookmark: () => void;
+  disabled: boolean;
+}
+
+export function BookmarkButton(props: BookmarkButtonProps) {
+  const { bookmarked, handleBookmark, disabled } = props;
+  const label = bookmarked ? "Remove bookmark" : "Bookmark post";
+
   return (
     <Button
       variant="ghost"
-      className="h-auto min-h-10 !px-4 !py-2 rounded-[4px] cursor-pointer bg-transparent border border-rule text-ink-muted hover:!border-primary-700 hover:text-primary-800 flex items-center gap-2"
-      aria-label="Bookmark post"
+      className={`h-auto !px-2.5 !py-2 rounded-[4px] cursor-pointer bg-transparent hover:bg-black/10 flex items-center gap-1.5 ${
+        bookmarked
+          ? "text-primary-700 hover:text-primary-900"
+          : "text-white/70 hover:text-white"
+      }`}
+      aria-label={label}
+      title={label}
+      onClick={handleBookmark}
+      disabled={disabled}
     >
-      <BookmarkIcon size={16} filled={true} />
+      <BookmarkIcon size={20} filled={bookmarked} color="text-current" />
     </Button>
   );
 }
