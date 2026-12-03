@@ -8,6 +8,11 @@ vi.mock("next/navigation", () => ({
   usePathname: () => mockUsePathname(),
 }));
 
+const mockOpenSignIn = vi.fn();
+vi.mock("@/components/providers/sign-in-provider", () => ({
+  useSignIn: () => ({ openSignIn: mockOpenSignIn }),
+}));
+
 const mockUseAuth = vi.fn();
 vi.mock("@/components/providers/auth-provider", () => ({
   useAuth: () => mockUseAuth(),
@@ -35,6 +40,15 @@ describe("AuthButton - logged out", () => {
     const stored = JSON.parse(sessionStorage.getItem(STORAGE_KEY) as string);
     expect(stored.returnTo).toBe("/en/blog/my-post");
     expect(stored.action).toBeUndefined();
+  });
+
+  it("opens the sign-in dialog rather than navigating to the login page", () => {
+    mockOpenSignIn.mockReset();
+    render(<AuthButton profileLabel="Perfil" signInLabel="Entrar" signOutLabel="Salir" />);
+    const trigger = screen.getByRole("button", { name: "Entrar" });
+    expect(trigger.getAttribute("href")).toBeNull();
+    fireEvent.click(trigger);
+    expect(mockOpenSignIn).toHaveBeenCalledTimes(1);
   });
 });
 

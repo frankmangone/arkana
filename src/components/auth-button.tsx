@@ -13,6 +13,7 @@ import { User } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { trackEvent, EVENTS } from "@/lib/analytics";
+import { useSignIn } from "@/components/providers/sign-in-provider";
 import { setPendingIntent } from "@/lib/auth/pending-intent";
 import { withLocalePath } from "@/lib/site-config";
 
@@ -31,6 +32,7 @@ export function AuthButton({
   const pathname = usePathname();
   const lang = (params?.lang as string) || "en";
   const { user, loading, logout } = useAuth();
+  const { openSignIn } = useSignIn();
 
   if (loading) {
     return <span aria-hidden="true" className="inline-block h-9 w-24" />;
@@ -94,13 +96,16 @@ export function AuthButton({
   }
 
   return (
-    <Link
-      href={`/${lang}/login`}
-      onClick={() => setPendingIntent({ returnTo: pathname })}
+    <button
+      type="button"
+      onClick={() => {
+        setPendingIntent({ returnTo: pathname });
+        openSignIn();
+      }}
       className="eyebrow inline-flex cursor-pointer items-center gap-1.5 px-4 py-2 transition-colors hover:text-ink-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <User className="h-4 w-4" />
       {signInLabel}
-    </Link>
+    </button>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, User } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useSignIn } from "@/components/providers/sign-in-provider";
+import { setPendingIntent } from "@/lib/auth/pending-intent";
 import { trackEvent, EVENTS } from "@/lib/analytics";
 import { withLocalePath } from "@/lib/site-config";
 import { SubscribeMenuItem } from "@/components/subscribe-menu-item";
@@ -33,6 +36,8 @@ interface MobileMenuProps {
  */
 export function MobileMenu({ lang, labels }: MobileMenuProps) {
   const { user, loading, logout } = useAuth();
+  const { openSignIn } = useSignIn();
+  const pathname = usePathname();
 
   return (
     <DropdownMenu>
@@ -101,14 +106,15 @@ export function MobileMenu({ lang, labels }: MobileMenuProps) {
                 </DropdownMenuItem>
               </>
             ) : (
-              <DropdownMenuItem asChild>
-                <Link
-                  href={`/${lang}/login`}
-                  className="w-full cursor-pointer py-3 text-base"
-                >
-                  <User className="h-4 w-4" />
-                  {labels.signIn}
-                </Link>
+              <DropdownMenuItem
+                className="cursor-pointer gap-2 py-3 text-base"
+                onSelect={() => {
+                  setPendingIntent({ returnTo: pathname });
+                  openSignIn();
+                }}
+              >
+                <User className="h-4 w-4" />
+                {labels.signIn}
               </DropdownMenuItem>
             )}
           </>

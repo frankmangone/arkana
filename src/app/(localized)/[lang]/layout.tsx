@@ -6,6 +6,7 @@ import "katex/dist/katex.min.css";
 import "prismjs/themes/prism-tomorrow.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider } from "@/components/providers/auth-provider";
+import { SignInProvider } from "@/components/providers/sign-in-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { WalletProvider } from "@/components/providers/wallet-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -223,9 +224,11 @@ export default async function RootLayout({
           <QueryProvider>
             <WalletProvider>
               <AuthProvider>
-                {children}
-                <Toaster />
-                <SubscribePromptModal />
+                <SignInProvider>
+                  {children}
+                  <Toaster />
+                  <SubscribePromptModal />
+                </SignInProvider>
               </AuthProvider>
             </WalletProvider>
           </QueryProvider>
