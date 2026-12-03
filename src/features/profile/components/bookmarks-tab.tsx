@@ -2,9 +2,9 @@
 
 import { EmptyState } from "@/components/empty-state";
 import { ArkanaSpinner } from "@/components/ui/arkana-spinner";
-import { PostCard } from "@/components/ui/post-card";
 import type { Dictionary } from "@/lib/dictionaries";
 import type { PostPreview } from "@/lib/posts";
+import { BookmarkRow } from "./bookmark-row";
 
 interface BookmarksTabProps {
   lang: string;
@@ -19,7 +19,7 @@ export function BookmarksTab(props: BookmarksTabProps) {
   return (
     <div role="tabpanel">
       <div className="eyebrow mb-3.5">{dictionary.profile.bookmarks}</div>
-      <div className="mb-6 h-px bg-rule" />
+      <div className="h-px bg-rule" />
 
       {isLoading ? (
         <div className="flex justify-center py-12">
@@ -31,9 +31,9 @@ export function BookmarksTab(props: BookmarksTabProps) {
           description={dictionary.profile.noBookmarksDescription}
         />
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="divide-y divide-rule">
           {posts.map((post) => (
-            <PostCard key={post.slug} post={post} lang={lang} />
+            <BookmarkRow key={post.slug} post={post} lang={lang} />
           ))}
         </div>
       )}
