@@ -1,4 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import {
   getBookmarks,
   toggleBookmark,
@@ -30,6 +31,7 @@ export function createPendingActionRegistry(queryClient: QueryClient) {
       const bookmarks = await getBookmarks();
       if (!bookmarks.some((item) => item.path === payload.path)) {
         await toggleBookmark(payload.path);
+        toast.success("Saved to your bookmarks");
       }
       queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
     },
