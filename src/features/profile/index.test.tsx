@@ -52,6 +52,7 @@ const readingLists: ProfileReadingList[] = [
   {
     slug: "crypto",
     title: "Cryptography 101",
+    coverImage: "/covers/crypto.png",
     items: [
       { slug: "a1", postPath: "series/alpha" },
       { slug: "b1", postPath: "series/beta" },
@@ -183,8 +184,10 @@ describe("ProfilePage - logged in", () => {
       expect(bar.getAttribute("aria-valuenow")).toBe("1");
       expect(bar.getAttribute("aria-valuemax")).toBe("3");
 
-      const next = screen.getByRole("link", { name: /Beta/ });
+      const next = screen.getByRole("link", { name: "Beta" });
       expect(next.getAttribute("href")).toBe("/en/reading-lists/crypto/b1");
+      // Label and link share one line, with only the article as the link.
+      expect(next.parentElement?.textContent).toMatch(/^Next:\s*Beta$/);
     });
 
     it("groups unfinished lists under In progress", () => {
@@ -209,6 +212,27 @@ describe("ProfilePage - logged in", () => {
       renderProfile();
       expect(screen.queryByRole("heading", { name: "In progress" })).toBeNull();
       expect(screen.getByRole("heading", { name: "Completed" })).toBeTruthy();
+    });
+
+    it("shows the list cover as a decorative backdrop when it has one", () => {
+      mockUseReadStatuses.mockReturnValue({
+        data: { "series/alpha": true },
+        isLoading: false,
+      });
+      const { container } = renderProfile();
+      const cover = container.querySelector("img");
+      expect(cover?.getAttribute("src")).toContain("/covers/crypto.png");
+      expect(cover?.getAttribute("alt")).toBe("");
+    });
+
+    it("shows no cover for a started list without one", () => {
+      mockUseReadStatuses.mockReturnValue({
+        data: { "series/delta": true },
+        isLoading: false,
+      });
+      const { container } = renderProfile();
+      expect(screen.getByText("Understanding AI")).toBeTruthy();
+      expect(container.querySelector("img")).toBeNull();
     });
 
     it("links the list title to the list itself", () => {
@@ -247,7 +271,7 @@ describe("ProfilePage - logged in", () => {
       expect(screen.getByText("3 / 3 read")).toBeTruthy();
       expect(screen.getByText("1 / 2 read")).toBeTruthy();
       // Only the unfinished list offers a next article.
-      expect(screen.getAllByText("Next")).toHaveLength(1);
+      expect(screen.getAllByText("Next:")).toHaveLength(1);
     });
 
     it("counts every started list on the tab", () => {

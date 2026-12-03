@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries";
-import { withLocalePath } from "@/lib/site-config";
+import { TintedThumbnail } from "@/components/ui/tinted-thumbnail";
+import { withLocalePath, withSiteUrl } from "@/lib/site-config";
 import type { ListProgress } from "../list-progress";
 
 interface ProgressRowProps {
@@ -21,46 +22,64 @@ export function ProgressRow(props: ProgressRowProps) {
     .replace("{total}", String(total));
 
   return (
-    <div className="py-5">
-      <div className="flex items-baseline justify-between gap-4">
-        <Link
-          href={withLocalePath(lang, `reading-lists/${list.slug}`)}
-          className="text-base font-semibold tracking-tight text-ink-heading transition-colors hover:text-primary-800"
-        >
-          {list.title}
-        </Link>
-        <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-ink-faint">
-          {complete && <CheckCircle2 className="h-3.5 w-3.5 text-primary-700" />}
-          {count}
-        </span>
-      </div>
-
-      <div
-        role="progressbar"
-        aria-label={list.title}
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={readCount}
-        className="mt-3 h-1.5 overflow-hidden rounded-full bg-primary-50"
-      >
+    <div className="relative overflow-hidden py-5">
+      {list.coverImage && (
         <div
-          className="h-full rounded-full bg-primary-700"
-          style={{ width: `${total > 0 ? (readCount / total) * 100 : 0}%` }}
-        />
-      </div>
-
-      {next && (
-        <Link
-          href={withLocalePath(lang, `reading-lists/${list.slug}/${next.slug}`)}
-          className="group mt-3 flex items-center gap-2 text-sm"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-3/5 opacity-40 [mask-image:linear-gradient(to_right,transparent,black)]"
         >
-          <span className="eyebrow">{dictionary.profile.next}</span>
-          <span className="truncate text-ink-body transition-colors group-hover:text-primary-800">
-            {titleFor(next.postPath) ?? next.slug}
-          </span>
-          <ArrowUpRight className="h-4 w-4 shrink-0 text-primary-700" />
-        </Link>
+          <TintedThumbnail
+            src={withSiteUrl(list.coverImage)}
+            alt=""
+            sizes="30vw"
+          />
+        </div>
       )}
+      <div className="relative">
+        <div className="flex items-baseline justify-between gap-4">
+          <Link
+            href={withLocalePath(lang, `reading-lists/${list.slug}`)}
+            className="text-base font-semibold tracking-tight text-ink-heading transition-colors hover:text-primary-800"
+          >
+            {list.title}
+          </Link>
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-ink-faint">
+            {complete && (
+              <CheckCircle2 className="h-3.5 w-3.5 text-primary-700" />
+            )}
+            {count}
+          </span>
+        </div>
+
+        <div
+          role="progressbar"
+          aria-label={list.title}
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={readCount}
+          className="mt-3 h-1.5 overflow-hidden rounded-full bg-primary-50"
+        >
+          <div
+            className="h-full rounded-full bg-primary-700/60"
+            style={{ width: `${total > 0 ? (readCount / total) * 100 : 0}%` }}
+          />
+        </div>
+
+        {next && (
+          <p className="mt-3 flex items-baseline gap-1.5 text-sm text-ink-muted">
+            <span>{dictionary.profile.next}:</span>
+            <Link
+              href={withLocalePath(
+                lang,
+                `reading-lists/${list.slug}/${next.slug}`
+              )}
+              className="truncate text-primary-800 underline-offset-4 transition-colors hover:text-primary-900 hover:underline"
+            >
+              {titleFor(next.postPath) ?? next.slug}
+            </Link>
+          </p>
+        )}
+      </div>
     </div>
   );
 }

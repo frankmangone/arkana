@@ -1,7 +1,7 @@
 import type { ReadingList, ReadingListItem } from "@/lib/reading-lists";
 
 /** The slice of a reading list the profile needs, small enough to ship to the client. */
-export type ProfileReadingList = Pick<ReadingList, "slug" | "title"> & {
+export type ProfileReadingList = Pick<ReadingList, "slug" | "title" | "coverImage"> & {
   items: Pick<ReadingListItem, "slug" | "postPath">[];
 };
 
