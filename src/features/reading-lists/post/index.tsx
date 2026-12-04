@@ -7,6 +7,7 @@ import { Post } from "@/lib/types";
 import { getWriter } from "@/lib/writers";
 import { getReadingList } from "@/lib/reading-lists";
 import { Navigation } from "./components/navigation";
+import { ListFunnelTracker } from "./components/list-funnel-tracker";
 import BuyMeCoffeeWidget from "@/components/ui/buy-me-coffee";
 import { getDictionary } from "@/lib/dictionaries";
 import { CommentSection } from "@/components/ui/comments";
@@ -75,6 +76,13 @@ export async function ReadingListPostPage(props: ReadingListPostPageProps) {
         path={slug}
         recapLabel={keyConceptsRecapLabel(post, dict.keyConcepts.recap)}
       />
+      {readingList && (
+        <ListFunnelTracker
+          list={readingList.slug}
+          paths={readingList.items.map((item) => item.postPath)}
+          path={slug}
+        />
+      )}
       <Navigation lang={lang} id={id} prevItem={prevItem} nextItem={nextItem} />
       {writer.walletAddress &&
         writer.walletAddress !==

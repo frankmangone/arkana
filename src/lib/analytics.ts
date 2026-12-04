@@ -38,4 +38,6 @@ export const EVENTS = {
   SUBSCRIPTION_CONFIRMED: "subscription_confirmed",
   SUBSCRIPTION_UNSUBSCRIBED: "subscription_unsubscribed",
   UNSUBSCRIBE_AUTHENTICATED: "unsubscribe_authenticated",
+  LIST_STARTED: "list_started",
+  LIST_COMPLETED: "list_completed",
 } as const;
