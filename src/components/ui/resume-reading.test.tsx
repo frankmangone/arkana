@@ -7,7 +7,6 @@ import {
 import { ResumeReading } from "./resume-reading";
 
 const VIEWPORT = 1000;
-const LINE = 250; // a quarter of the way down the screen
 const BLOCKS = 10;
 const BLOCK_HEIGHT = 300; // the body is 3000px: 2000px can be scrolled through
 const LABEL = "Resume where you left off";
