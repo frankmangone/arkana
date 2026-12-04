@@ -1,4 +1,4 @@
-import { LoginForm } from "@/features/auth/login/components/login-form";
+import { SignInPanel } from "@/features/auth/login/components/sign-in-panel";
 import type { AuthDictionary } from "@/lib/dictionaries";
 
 interface LoginPageProps {
@@ -9,5 +9,9 @@ interface LoginPageProps {
 export function LoginPage(props: LoginPageProps) {
   const { lang, dictionary } = props;
 
-  return <LoginForm lang={lang} dictionary={dictionary} />;
+  return (
+    <div className="mb-28 w-full px-4">
+      <SignInPanel lang={lang} dictionary={dictionary} />
+    </div>
+  );
 }

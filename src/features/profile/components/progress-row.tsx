@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries";
-import { TintedThumbnail } from "@/components/ui/tinted-thumbnail";
-import { withLocalePath, withSiteUrl } from "@/lib/site-config";
+import { CoverBackdrop } from "@/components/ui/cover-backdrop";
+import { withLocalePath } from "@/lib/site-config";
 import type { ListProgress } from "../list-progress";
 
 interface ProgressRowProps {
@@ -11,10 +11,12 @@ interface ProgressRowProps {
   dictionary: Dictionary;
   /** Title of an article by its post path, for the "next" link. */
   titleFor: (postPath: string) => string | undefined;
+  /** Styles the row's own box (border, padding), so the backdrop reaches its edges. */
+  className?: string;
 }
 
 export function ProgressRow(props: ProgressRowProps) {
-  const { progress, lang, dictionary, titleFor } = props;
+  const { progress, lang, dictionary, titleFor, className } = props;
   const { list, readCount, total, next, complete } = progress;
 
   const count = dictionary.profile.readOf
@@ -22,19 +24,8 @@ export function ProgressRow(props: ProgressRowProps) {
     .replace("{total}", String(total));
 
   return (
-    <div className="relative overflow-hidden py-5">
-      {list.coverImage && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-3/5 opacity-40 [mask-image:linear-gradient(to_right,transparent,black)]"
-        >
-          <TintedThumbnail
-            src={withSiteUrl(list.coverImage)}
-            alt=""
-            sizes="30vw"
-          />
-        </div>
-      )}
+    <div className={`relative overflow-hidden py-5 ${className ?? ""}`}>
+      <CoverBackdrop src={list.coverImage} />
       <div className="relative pr-4">
         <div className="flex items-baseline justify-between gap-4">
           <Link

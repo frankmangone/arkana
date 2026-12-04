@@ -35,14 +35,13 @@ export function ContinueReadingCard(props: ContinueReadingCardProps) {
       <p className="eyebrow mb-4 font-semibold text-ink-faint">
         {dictionary.home.continueReading.title}
       </p>
-      <div className="rounded-md border border-rule px-5">
-        <ProgressRow
-          progress={progress}
-          lang={lang}
-          dictionary={dictionary}
-          titleFor={(postPath) => titles[postPath]}
-        />
-      </div>
+      <ProgressRow
+        progress={progress}
+        lang={lang}
+        dictionary={dictionary}
+        titleFor={(postPath) => titles[postPath]}
+        className="rounded-md border border-rule px-5"
+      />
     </section>
   );
 }

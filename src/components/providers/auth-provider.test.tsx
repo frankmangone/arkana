@@ -14,6 +14,10 @@ vi.mock("@/lib/api", () => ({
   useLogout: () => ({ mutate: vi.fn() }),
 }));
 
+vi.mock("@/components/providers/sign-in-provider", () => ({
+  useSignIn: () => ({ openSignIn: vi.fn() }),
+}));
+
 vi.mock("@/components/subscribe-menu-item", () => ({
   SubscribeMenuItem: () => null,
 }));
@@ -82,7 +86,7 @@ describe("AuthProvider hydration", () => {
   it("renders no guest link in the server HTML, since the server cannot know who is signed in", () => {
     mockUseCurrentUser.mockReturnValue({ data: undefined, isLoading: false });
     const html = renderToString(<Tree />);
-    expect(html).not.toContain("/en/login");
+    expect(html).not.toContain("Sign in");
   });
 
   it("does not mismatch when a guest hydrates server HTML", async () => {
@@ -90,14 +94,14 @@ describe("AuthProvider hydration", () => {
     expect(errors).toEqual([]);
   });
 
-  it("shows the Sign in link to a guest once mounted", async () => {
+  it("shows the Sign in button to a guest once mounted", async () => {
     await hydrateAs({ data: undefined, isLoading: false });
-    expect(container.querySelector('a[href="/en/login"]')).not.toBeNull();
+    expect(container.textContent).toContain("Sign in");
   });
 
   it("shows the account button once a logged-in user has loaded", async () => {
     await hydrateAs({ data: user, isLoading: false });
     expect(container.textContent).toContain("frank");
-    expect(container.querySelector('a[href="/en/login"]')).toBeNull();
+    expect(container.textContent).not.toContain("Sign in");
   });
 });

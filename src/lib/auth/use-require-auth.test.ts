@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook } from "@testing-library/react";
 
-const mockPush = vi.fn();
+const mockOpenSignIn = vi.fn();
 const mockUsePathname = vi.fn();
-const mockUseParams = vi.fn();
 vi.mock("next/navigation", () => ({
   usePathname: () => mockUsePathname(),
-  useParams: () => mockUseParams(),
-  useRouter: () => ({ push: mockPush }),
+}));
+vi.mock("@/components/providers/sign-in-provider", () => ({
+  useSignIn: () => ({ openSignIn: mockOpenSignIn }),
 }));
 
 import { useRequireAuth } from "./use-require-auth";
@@ -18,18 +18,17 @@ const STORAGE_KEY = "arkana_pending_intent";
 describe("useRequireAuth", () => {
   beforeEach(() => {
     sessionStorage.clear();
-    mockPush.mockReset();
+    mockOpenSignIn.mockReset();
     mockUsePathname.mockReturnValue("/en/blog/my-post");
-    mockUseParams.mockReturnValue({ lang: "en" });
   });
 
-  it("stores an intent with no action and navigates to the localized login page", () => {
+  it("stores an intent with no action and opens the sign-in dialog instead of navigating", () => {
     const { result } = renderHook(() => useRequireAuth());
     result.current();
     const stored = JSON.parse(sessionStorage.getItem(STORAGE_KEY) as string);
     expect(stored.returnTo).toBe("/en/blog/my-post");
     expect(stored.action).toBeUndefined();
-    expect(mockPush).toHaveBeenCalledWith("/en/login");
+    expect(mockOpenSignIn).toHaveBeenCalledTimes(1);
   });
 
   it("stores an intent with the given action", () => {
@@ -43,12 +42,5 @@ describe("useRequireAuth", () => {
       type: PendingActionType.Like,
       payload: { path: "blog/my-post" },
     });
-  });
-
-  it("falls back to lang 'en' when no lang param is present", () => {
-    mockUseParams.mockReturnValue({});
-    const { result } = renderHook(() => useRequireAuth());
-    result.current();
-    expect(mockPush).toHaveBeenCalledWith("/en/login");
   });
 });
