@@ -1,8 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
-import { useAuth } from "@/components/providers/auth-provider";
-import { useReadStatuses } from "@/lib/api";
+import { useReadMap } from "@/lib/reads/use-reads";
 import { ModuleSection } from "./module-section";
 
 export interface StepData {
@@ -39,13 +38,9 @@ export function JourneyStepper({
   readLabel,
   takeQuizLabel,
 }: JourneyStepperProps) {
-  const { user } = useAuth();
   const allSlugs = modules.flatMap((module) => module.steps.map((step) => step.postPath));
 
-  const { data: readStatuses } = useReadStatuses({
-    paths: allSlugs,
-    enabled: !!user,
-  });
+  const readStatuses = useReadMap(allSlugs);
 
   return (
     <div className="flex flex-col">
@@ -60,7 +55,7 @@ export function JourneyStepper({
             moduleLabel={moduleLabel}
             readLabel={readLabel}
             takeQuizLabel={takeQuizLabel}
-            readStatuses={user ? readStatuses : undefined}
+            readStatuses={readStatuses}
           />
         </Fragment>
       ))}

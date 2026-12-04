@@ -38,6 +38,7 @@ export function SignInPanel(props: SignInPanelProps) {
         <DescriptionComponent className="text-sm text-ink-body">
           {dictionary.login.description}
         </DescriptionComponent>
+        <p className="text-xs text-ink-muted">{dictionary.login.benefit}</p>
       </div>
 
       <GoogleLogin lang={lang} />

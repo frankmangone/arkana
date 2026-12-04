@@ -244,6 +244,7 @@
       "title": "Sign In",
       "connectWallet": "Welcome Back",
       "description": "Sign in with Google to continue",
+      "benefit": "Keep your reading progress across devices",
       "connectMetaMask": "Connect with MetaMask",
       "connectPolkadot": "Connect with Polkadot",
       "connecting": "Connecting...",

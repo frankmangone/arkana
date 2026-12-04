@@ -1,8 +1,7 @@
 "use client";
 
 import { CheckCircle2 } from "lucide-react";
-import { useAuth } from "@/components/providers/auth-provider";
-import { useReadStatuses } from "@/lib/api";
+import { useReadMap } from "@/lib/reads/use-reads";
 
 interface ReadingProgressProps {
   slugs: string[];
@@ -11,14 +10,9 @@ interface ReadingProgressProps {
 
 export function ReadingProgress(props: ReadingProgressProps) {
   const { slugs, readLabel } = props;
-  const { user } = useAuth();
+  const readStatuses = useReadMap(slugs);
 
-  const { data: readStatuses } = useReadStatuses({
-    paths: slugs,
-    enabled: !!user,
-  });
-
-  if (!user || !readStatuses) {
+  if (!readStatuses) {
     return null;
   }
 

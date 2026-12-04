@@ -244,6 +244,7 @@
       "title": "Iniciar Sesión",
       "connectWallet": "Bienvenido de nuevo",
       "description": "Inicia sesión con Google para continuar",
+      "benefit": "Conserva tu progreso de lectura en todos tus dispositivos",
       "connectMetaMask": "Conectar con MetaMask",
       "connectPolkadot": "Conectar con Polkadot",
       "connecting": "Conectando...",

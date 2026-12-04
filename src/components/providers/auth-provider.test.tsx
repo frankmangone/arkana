@@ -18,6 +18,10 @@ vi.mock("@/components/providers/sign-in-provider", () => ({
   useSignIn: () => ({ openSignIn: vi.fn() }),
 }));
 
+vi.mock("@/lib/reads/use-sync-guest-reads", () => ({
+  useSyncGuestReads: vi.fn(),
+}));
+
 vi.mock("@/components/subscribe-menu-item", () => ({
   SubscribeMenuItem: () => null,
 }));

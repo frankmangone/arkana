@@ -13,6 +13,8 @@ import {
 } from "@/lib/api/hooks/usePosts";
 import { useParams } from "next/navigation";
 import { useDictionary } from "@/lib/hooks/use-dictionary";
+import { markGuestRead, unmarkGuestRead } from "@/lib/reads/guest-reads";
+import { useGuestReads } from "@/lib/reads/use-reads";
 import { useRequireAuth } from "@/lib/auth/use-require-auth";
 import { PendingActionType } from "@/lib/auth/pending-action-types";
 import { LikeButton } from "./like-button";
@@ -49,13 +51,16 @@ export function PostActions({ className = "gap-2", path }: PostActionsProps) {
 
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
-  const [read, setRead] = useState(false);
+  const [accountRead, setAccountRead] = useState(false);
+  const guestRead = useGuestReads().some((item) => item.path === path);
+  // A guest's read lives in this browser until they sign in.
+  const read = user ? accountRead : guestRead;
 
   useEffect(() => {
     if (postInfo) {
       setLiked(postInfo.liked);
       setLikeCount(postInfo.like_count);
-      setRead(postInfo.read);
+      setAccountRead(postInfo.read);
     }
   }, [postInfo]);
 
@@ -76,13 +81,22 @@ export function PostActions({ className = "gap-2", path }: PostActionsProps) {
 
   const handleRead = async () => {
     if (!user) {
-      requireAuth({ type: PendingActionType.MarkAsRead, payload: { path } });
+      if (guestRead) {
+        unmarkGuestRead(path);
+      } else {
+        markGuestRead(path);
+      }
+      toast.success(
+        guestRead
+          ? dictionary?.blog.markedAsUnread || "Marked as unread"
+          : dictionary?.blog.markedAsRead || "Marked as read"
+      );
       return;
     }
 
     try {
       const response = await readMutation.mutateAsync({ path, read });
-      setRead(response.read);
+      setAccountRead(response.read);
       toast.success(
         response.read
           ? dictionary?.blog.markedAsRead || "Marked as read"
