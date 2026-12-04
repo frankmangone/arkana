@@ -3,6 +3,7 @@
 import { EmptyState } from "@/components/empty-state";
 import { ArkanaSpinner } from "@/components/ui/arkana-spinner";
 import type { Dictionary } from "@/lib/dictionaries";
+import { useReadingPositions } from "@/lib/reads/use-reading-positions";
 import type { ListProgress } from "../list-progress";
 import { ProgressRow } from "./progress-row";
 
@@ -17,6 +18,7 @@ interface ReadingListsTabProps {
 
 export function ReadingListsTab(props: ReadingListsTabProps) {
   const { lang, dictionary, started, isLoading, titleFor } = props;
+  const positions = useReadingPositions();
 
   const inProgress = started.filter((progress) => !progress.complete);
   const completed = started.filter((progress) => progress.complete);
@@ -33,6 +35,7 @@ export function ReadingListsTab(props: ReadingListsTabProps) {
             lang={lang}
             dictionary={dictionary}
             titleFor={titleFor}
+            resume={!!progress.next && progress.next.postPath in positions}
           />
         ))}
       </div>
