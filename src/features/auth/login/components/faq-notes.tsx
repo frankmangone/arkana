@@ -10,7 +10,7 @@ export function FAQNotes(props: FAQNotesProps) {
   const { lang, dictionary } = props;
 
   return (
-    <span className="text-sm text-ink-muted block text-center mt-6">
+    <span className="text-sm text-ink-muted block text-center">
       <Link
         href={`/${lang}/faq`}
         className="text-primary-800 hover:text-primary-900 transition-colors"

@@ -22,22 +22,23 @@ export function SignInPanel(props: SignInPanelProps) {
   } = props;
 
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-col items-center">
+    <div className="relative z-10 flex w-full flex-col items-center gap-8">
       <Image
         src="/logo.svg"
         alt="Arkana"
         width={56}
         height={56}
-        className="mb-6 h-14 w-14"
+        className="h-14 w-14"
       />
 
-      <TitleComponent className="mb-2 text-center text-2xl font-semibold tracking-tight text-ink-heading">
-        {dictionary.login.connectWallet}
-      </TitleComponent>
-
-      <DescriptionComponent className="mb-8 text-center text-sm text-ink-muted">
-        {dictionary.login.description}
-      </DescriptionComponent>
+      <div className="flex flex-col gap-2 text-center">
+        <TitleComponent className="text-2xl font-semibold leading-none tracking-tight text-ink-heading">
+          {dictionary.login.connectWallet}
+        </TitleComponent>
+        <DescriptionComponent className="text-sm text-ink-body">
+          {dictionary.login.description}
+        </DescriptionComponent>
+      </div>
 
       <GoogleLogin lang={lang} />
 

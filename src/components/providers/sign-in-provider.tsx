@@ -8,6 +8,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { SignInWash } from "@/features/auth/login/components/sign-in-wash";
 import { SignInPanel } from "@/features/auth/login/components/sign-in-panel";
 import { useDictionary } from "@/lib/hooks/use-dictionary";
 
@@ -37,7 +38,8 @@ export function SignInProvider({ children }: { children: React.ReactNode }) {
     <SignInContext.Provider value={value}>
       {children}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-sm px-8 py-10 sm:max-w-sm">
+        <DialogContent className="overflow-hidden p-11">
+          <SignInWash />
           {dictionary && (
             <SignInPanel
               lang={lang}

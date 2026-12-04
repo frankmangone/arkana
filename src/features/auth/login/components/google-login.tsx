@@ -23,7 +23,7 @@ export function GoogleLogin({ lang }: GoogleLoginProps) {
     <Button
       type="button"
       onClick={handleLogin}
-      className="w-full cursor-pointer mb-4 h-12 border-rule-strong text-ink-heading hover:bg-white/5 hover:text-ink-heading"
+      className="h-12 w-full cursor-pointer border-white/40 text-white hover:border-white/70 hover:bg-white/10 hover:text-white"
       size="lg"
       variant="outline"
     >
