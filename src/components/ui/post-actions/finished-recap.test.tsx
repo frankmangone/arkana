@@ -42,6 +42,8 @@ describe("FinishedRecap", () => {
       />
     );
     expect(html).toContain("Article finished!");
+    expect(html).toContain('role="status"');
+    expect(html).not.toContain('class="invisible"');
     expect(html).toContain("<button");
     expect(html).toContain("A quick refresher?");
   });
@@ -54,7 +56,12 @@ describe("FinishedRecap", () => {
         completed={false}
       />
     );
-    expect(html).not.toContain("Article finished!");
+    // An invisible copy of the mark keeps the button from shifting sideways
+    // later, so it is in the markup - but hidden from sight and from screen
+    // readers, and not announced.
+    expect(html).not.toContain('role="status"');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('class="invisible"');
     expect(html).toContain("<button");
     expect(html).toContain("A quick refresher?");
   });
