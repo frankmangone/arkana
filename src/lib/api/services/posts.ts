@@ -95,6 +95,25 @@ export async function getRecentReads(): Promise<RecentRead[]> {
   return response.data;
 }
 
+export interface ImportedRead {
+  path: string;
+  read_at: string;
+}
+
+/**
+ * Record reads made before signing in. Idempotent: reads the account already
+ * has are left alone. Returns how many were new.
+ */
+export async function importReads(
+  reads: ImportedRead[]
+): Promise<{ imported: number }> {
+  const response = await apiClient.post<{ imported: number }>(
+    "/api/posts/reads/import",
+    { reads }
+  );
+  return response.data;
+}
+
 export interface BookmarkedPost {
   path: string;
   created_at: string;

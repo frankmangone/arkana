@@ -16,7 +16,7 @@ interface ModuleSectionProps {
   moduleLabel: string;
   readLabel: string;
   takeQuizLabel: string;
-  /** Per-slug read status for the logged-in user. Undefined for guests - no progress shown. */
+  /** Per-slug read status for the reader (account or this browser). Undefined until known - no progress shown. */
   readStatuses?: Record<string, boolean>;
 }
 

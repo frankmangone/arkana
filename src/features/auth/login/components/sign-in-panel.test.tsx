@@ -20,6 +20,12 @@ describe("SignInPanel", () => {
     ).toBeTruthy();
   });
 
+  it("gives a concrete reason to sign in", () => {
+    render(<SignInPanel lang="en" dictionary={enDictionary.auth} />);
+    expect(screen.getByText(enDictionary.auth.login.benefit)).toBeTruthy();
+    expect(enDictionary.auth.login.benefit).toMatch(/progress/i);
+  });
+
   it("has no glyph canvas", () => {
     const { container } = render(
       <SignInPanel lang="en" dictionary={enDictionary.auth} />

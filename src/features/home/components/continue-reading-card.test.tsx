@@ -3,14 +3,9 @@ import { render, screen } from "@testing-library/react";
 import enDictionary from "@/lib/dictionaries/en.json";
 import type { ProfileReadingList } from "@/features/profile/list-progress";
 
-const mockUseAuth = vi.fn();
-vi.mock("@/components/providers/auth-provider", () => ({
-  useAuth: () => mockUseAuth(),
-}));
-
-const mockUseRecentReads = vi.fn();
-vi.mock("@/lib/api/hooks/usePosts", () => ({
-  useRecentReads: (params: unknown) => mockUseRecentReads(params),
+const mockUseAllReads = vi.fn();
+vi.mock("@/lib/reads/use-reads", () => ({
+  useAllReads: () => mockUseAllReads(),
 }));
 
 vi.mock("@/components/ui/tinted-thumbnail", () => ({
@@ -44,10 +39,9 @@ function renderCard() {
 
 describe("ContinueReadingCard", () => {
   beforeEach(() => {
-    mockUseAuth.mockReturnValue({ user: { id: 7 }, loading: false });
-    mockUseRecentReads.mockReturnValue({
-      data: [{ path: "series/alpha", created_at: "2026-12-03T10:00:00Z" }],
-    });
+    mockUseAllReads.mockReturnValue([
+      { path: "series/alpha", created_at: "2026-12-03T10:00:00Z" },
+    ]);
   });
 
   it("offers the next unread article of the list in progress", () => {
@@ -59,27 +53,23 @@ describe("ContinueReadingCard", () => {
     expect(next.getAttribute("href")).toBe("/en/reading-lists/crypto/b1");
   });
 
-  it("renders nothing for a guest, and does not fetch", () => {
-    mockUseAuth.mockReturnValue({ user: null, loading: false });
-    mockUseRecentReads.mockReturnValue({ data: undefined });
+  it("renders nothing when nothing has been read yet", () => {
+    mockUseAllReads.mockReturnValue([]);
     const { container } = renderCard();
     expect(container.firstChild).toBeNull();
-    expect(mockUseRecentReads).toHaveBeenCalledWith({ enabled: false });
   });
 
   it("renders nothing while the reads are loading", () => {
-    mockUseRecentReads.mockReturnValue({ data: undefined });
+    mockUseAllReads.mockReturnValue(undefined);
     const { container } = renderCard();
     expect(container.firstChild).toBeNull();
   });
 
   it("renders nothing when there is nothing left to continue", () => {
-    mockUseRecentReads.mockReturnValue({
-      data: [
-        { path: "series/alpha", created_at: "2026-12-03T10:00:00Z" },
-        { path: "series/beta", created_at: "2026-12-03T11:00:00Z" },
-      ],
-    });
+    mockUseAllReads.mockReturnValue([
+      { path: "series/alpha", created_at: "2026-12-03T10:00:00Z" },
+      { path: "series/beta", created_at: "2026-12-03T11:00:00Z" },
+    ]);
     const { container } = renderCard();
     expect(container.firstChild).toBeNull();
   });

@@ -43,9 +43,11 @@ vi.mock("@/lib/hooks/use-dictionary", () => ({
 import { PostActions } from "./index";
 import esDictionary from "@/lib/dictionaries/es.json";
 import { PendingActionType } from "@/lib/auth/pending-action-types";
+import { markGuestRead, readGuestReads } from "@/lib/reads/guest-reads";
 
 describe("PostActions - logged out", () => {
   beforeEach(() => {
+    localStorage.clear();
     mockUseDictionary.mockReturnValue(undefined);
     mockUseParams.mockReturnValue({ lang: "en" });
     mockUseRouter.mockReturnValue({ push: vi.fn() });
@@ -72,13 +74,26 @@ describe("PostActions - logged out", () => {
     });
   });
 
-  it("requires auth with a mark-as-read action when the read toggle is clicked while logged out", () => {
+  it("marks the post read in this browser, without asking to sign in, when the read toggle is clicked while logged out", () => {
     renderPostActions();
     fireEvent.click(screen.getByLabelText("Mark post as read"));
-    expect(mockRequireAuth).toHaveBeenCalledWith({
-      type: PendingActionType.MarkAsRead,
-      payload: { path: "blog/my-post" },
-    });
+    expect(mockRequireAuth).not.toHaveBeenCalled();
+    expect(readGuestReads().map((r) => r.path)).toEqual(["blog/my-post"]);
+    expect(screen.getByLabelText("Mark post as unread")).toBeTruthy();
+  });
+
+  it("unmarks a post the guest already read", () => {
+    markGuestRead("blog/my-post");
+    renderPostActions();
+    fireEvent.click(screen.getByLabelText("Mark post as unread"));
+    expect(readGuestReads()).toEqual([]);
+    expect(screen.getByLabelText("Mark post as read")).toBeTruthy();
+  });
+
+  it("does not treat a different post as read", () => {
+    markGuestRead("blog/other-post");
+    renderPostActions();
+    expect(screen.getByLabelText("Mark post as read")).toBeTruthy();
   });
 
   it("requires auth with a bookmark action when Bookmark is clicked while logged out", () => {

@@ -1,10 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
-import { useAuth } from "@/components/providers/auth-provider";
 import { ProgressRow } from "@/features/profile/components/progress-row";
 import type { ProfileReadingList } from "@/features/profile/list-progress";
-import { useRecentReads } from "@/lib/api/hooks/usePosts";
+import { useAllReads } from "@/lib/reads/use-reads";
 import type { Dictionary } from "@/lib/dictionaries";
 import { pickContinueReading } from "../continue-reading";
 
@@ -18,12 +17,11 @@ interface ContinueReadingCardProps {
 
 export function ContinueReadingCard(props: ContinueReadingCardProps) {
   const { lang, dictionary, readingLists, titles } = props;
-  const { user } = useAuth();
-  const { data: reads } = useRecentReads({ enabled: !!user });
+  const reads = useAllReads();
 
   const progress = useMemo(
-    () => (user && reads ? pickContinueReading(readingLists, reads) : null),
-    [user, reads, readingLists]
+    () => (reads ? pickContinueReading(readingLists, reads) : null),
+    [reads, readingLists]
   );
 
   if (!progress) {

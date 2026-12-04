@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/components/providers/auth-provider";
 import { usePostInfo, useToggleRead } from "@/lib/api/hooks/usePosts";
+import { markGuestRead } from "@/lib/reads/guest-reads";
 import { useDictionary } from "@/lib/hooks/use-dictionary";
 import { CompletionAnimation } from "./completion-animation";
 import { FinishedRecap } from "./finished-recap";
@@ -20,9 +21,9 @@ interface ReadTrackerProps {
 
 /**
  * Sentinel placed right after the article body. Once it scrolls into view
- * (fires once per mount) it shows a completion animation for everyone,
- * guest or logged in, and - only when logged in and not already read -
- * silently marks the post as read in the background.
+ * (fires once per mount) it shows a completion animation for everyone, and
+ * silently marks the post as read in the background: on the account when
+ * logged in (and not already read), in this browser for a guest.
  */
 export function ReadTracker({ path, recapLabel }: ReadTrackerProps) {
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -51,6 +52,10 @@ export function ReadTracker({ path, recapLabel }: ReadTrackerProps) {
         // it once we've confirmed (via a resolved query) the post is unread.
         if (user && postInfo && !postInfo.read) {
           readMutation.mutate({ path, read: false });
+        }
+        // A guest's read is kept in this browser until they sign in.
+        if (!user) {
+          markGuestRead(path);
         }
       },
       { threshold: 0 }
