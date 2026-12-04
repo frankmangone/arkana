@@ -7,6 +7,7 @@ import { NotFoundInLanguage } from "@/components/not-found-in-language";
 import { getWriter } from "@/lib/writers";
 import { PostContent } from "@/components/ui/post-content";
 import { ReadingProgress } from "@/components/ui/reading-progress";
+import { ResumeReading } from "@/components/ui/resume-reading";
 import BuyMeCoffeeWidget from "@/components/ui/buy-me-coffee";
 import { CommentSection } from "@/components/ui/comments";
 import { ReadTracker } from "@/components/ui/post-actions/read-tracker";
@@ -112,6 +113,7 @@ export async function PostPage(props: PostPageProps) {
       />
       {header}
       <ReadingProgress />
+      <ResumeReading path={slug} label={dict.blog.resumeReading} />
       <PostContent
         post={post}
         quizDictionary={dict.quiz}

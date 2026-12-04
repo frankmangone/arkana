@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { bodyProgress } from "@/lib/reads/scroll-progress";
 
 interface ReadingProgressProps {
   /** Element whose read-through the bar tracks. */
@@ -26,10 +27,10 @@ export function ReadingProgress({
 
     const update = () => {
       frame = 0;
-      const rect = target.getBoundingClientRect();
-      const readable = rect.height - window.innerHeight;
-      const progress =
-        readable > 0 ? Math.min(1, Math.max(0, -rect.top / readable)) : 1;
+      const progress = bodyProgress(
+        target.getBoundingClientRect(),
+        window.innerHeight
+      );
       bar.style.transform = `scaleX(${progress})`;
     };
 

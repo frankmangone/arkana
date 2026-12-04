@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { ProgressRow } from "@/features/profile/components/progress-row";
 import type { ProfileReadingList } from "@/features/profile/list-progress";
 import { useAllReads } from "@/lib/reads/use-reads";
+import { useReadingPositions } from "@/lib/reads/use-reading-positions";
 import type { Dictionary } from "@/lib/dictionaries";
 import { pickContinueReading } from "../continue-reading";
 
@@ -18,6 +19,7 @@ interface ContinueReadingCardProps {
 export function ContinueReadingCard(props: ContinueReadingCardProps) {
   const { lang, dictionary, readingLists, titles } = props;
   const reads = useAllReads();
+  const positions = useReadingPositions();
 
   const progress = useMemo(
     () => (reads ? pickContinueReading(readingLists, reads) : null),
@@ -38,6 +40,7 @@ export function ContinueReadingCard(props: ContinueReadingCardProps) {
         lang={lang}
         dictionary={dictionary}
         titleFor={(postPath) => titles[postPath]}
+        resume={!!progress.next && progress.next.postPath in positions}
         className="rounded-md border border-rule px-5"
       />
     </section>

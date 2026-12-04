@@ -54,6 +54,7 @@
     "completed": "Concluídas",
     "readOf": "{read} / {total} lidos",
     "next": "Próximo",
+    "resume": "Retomar",
     "noInProgress": "Nada em andamento ainda",
     "noInProgressDescription": "Termine um artigo de qualquer lista de leitura e ele aparecerá aqui com o seu progresso."
   },
@@ -104,7 +105,8 @@
     "author": "Autor",
     "readingTimeLabel": "Tempo de leitura",
     "alsoOn": "Também em",
-    "articleFinished": "Artigo terminado!"
+    "articleFinished": "Artigo terminado!",
+    "resumeReading": "Retomar de onde parou"
   },
   "readingLists": {
     "article": "artigo",

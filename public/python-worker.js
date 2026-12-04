@@ -66,12 +66,14 @@ plt.rcParams.update({
     "patch.edgecolor": _t["bg"],
 })
 
-# Article code can say color="teal" / color="magenta" and get the site's quiz
-# colors (the standard CSS names stay valid; they just resolve to the theme).
+# Article code can say color="teal" / color="magenta" / color="purple" and get
+# the site's colors (the standard CSS names stay valid; they just resolve to
+# the theme).
 import matplotlib.colors as mcolors
 _names = mcolors.get_named_colors_mapping()
 _names["teal"] = _t["teal"]
 _names["magenta"] = _t["magenta"]
+_names["purple"] = _t["purple"]
 
 # Figures are collected after every run, so plt.show() has nothing to do.
 plt.show = lambda *args, **kwargs: None

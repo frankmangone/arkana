@@ -27,6 +27,8 @@ interface PlotTheme {
   /** Quiz "correct" and "incorrect" colors, also registered as the matplotlib names "teal" and "magenta". */
   teal: string;
   magenta: string;
+  /** The site's primary violet, registered as the matplotlib name "purple". */
+  purple: string;
   series: string[];
 }
 
@@ -72,6 +74,7 @@ function readPlotTheme(): PlotTheme {
   // and "incorrect" magenta, next to primary.
   const teal = color("--teal-600", "#3bc8f7");
   const magenta = color("--magenta-600", "#f73bd1");
+  const purple = color("--primary-700", "#986cef");
 
   return {
     bg,
@@ -80,8 +83,9 @@ function readPlotTheme(): PlotTheme {
     rule: color("--rule", "#3a3350"),
     teal,
     magenta,
+    purple,
     series: [
-      color("--primary-700", "#986cef"),
+      purple,
       teal,
       magenta,
       color("--secondary-700", "#d46bff"),
