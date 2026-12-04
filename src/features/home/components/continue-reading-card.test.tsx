@@ -12,6 +12,7 @@ vi.mock("@/components/ui/tinted-thumbnail", () => ({
   TintedThumbnail: () => null,
 }));
 
+import { saveReadingPosition } from "@/lib/reads/reading-positions";
 import { ContinueReadingCard } from "./continue-reading-card";
 
 const lists: ProfileReadingList[] = [
@@ -39,6 +40,7 @@ function renderCard() {
 
 describe("ContinueReadingCard", () => {
   beforeEach(() => {
+    localStorage.clear();
     mockUseAllReads.mockReturnValue([
       { path: "series/alpha", created_at: "2026-12-03T10:00:00Z" },
     ]);
@@ -72,5 +74,21 @@ describe("ContinueReadingCard", () => {
     ]);
     const { container } = renderCard();
     expect(container.firstChild).toBeNull();
+  });
+
+  it("offers to resume the next article when it was left partway", () => {
+    saveReadingPosition("series/beta", { block: 3, offset: 0.2 });
+    renderCard();
+    expect(screen.getByText("Resume:")).toBeTruthy();
+    expect(screen.queryByText("Next:")).toBeNull();
+    const link = screen.getByRole("link", { name: "Beta" });
+    expect(link.getAttribute("href")).toBe("/en/reading-lists/crypto/b1");
+  });
+
+  it("ignores a partly read article that is not the list's next one", () => {
+    saveReadingPosition("series/other", { block: 3, offset: 0.2 });
+    renderCard();
+    expect(screen.getByText("Next:")).toBeTruthy();
+    expect(screen.queryByText("Resume:")).toBeNull();
   });
 });

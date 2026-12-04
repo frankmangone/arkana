@@ -13,10 +13,15 @@ interface ProgressRowProps {
   titleFor: (postPath: string) => string | undefined;
   /** Styles the row's own box (border, padding), so the backdrop reaches its edges. */
   className?: string;
+  /**
+   * The reader left the next article partway. The row then offers to resume
+   * it instead of just pointing to it.
+   */
+  resume?: boolean;
 }
 
 export function ProgressRow(props: ProgressRowProps) {
-  const { progress, lang, dictionary, titleFor, className } = props;
+  const { progress, lang, dictionary, titleFor, className, resume } = props;
   const { list, readCount, total, next, complete } = progress;
 
   const count = dictionary.profile.readOf
@@ -58,7 +63,10 @@ export function ProgressRow(props: ProgressRowProps) {
 
         {next && (
           <p className="mt-3 flex items-baseline gap-1.5 text-sm text-ink-muted">
-            <span>{dictionary.profile.next}:</span>
+            <span>
+              {resume ? dictionary.profile.resume : dictionary.profile.next}
+              :
+            </span>
             <Link
               href={withLocalePath(
                 lang,

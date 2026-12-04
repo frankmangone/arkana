@@ -54,6 +54,7 @@
     "completed": "Completed",
     "readOf": "{read} / {total} read",
     "next": "Next",
+    "resume": "Resume",
     "noInProgress": "Nothing in progress yet",
     "noInProgressDescription": "Finish an article in any reading list and it will show up here with your progress."
   },
@@ -104,7 +105,8 @@
     "author": "Author",
     "readingTimeLabel": "Reading Time",
     "alsoOn": "Also On",
-    "articleFinished": "Article finished!"
+    "articleFinished": "Article finished!",
+    "resumeReading": "Resume where you left off"
   },
   "readingLists": {
     "article": "article",

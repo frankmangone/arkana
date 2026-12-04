@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { PostContent } from "@/components/ui/post-content";
 import { ReadingProgress } from "@/components/ui/reading-progress";
+import { ResumeReading } from "@/components/ui/resume-reading";
 import { PostHeader } from "@/components/ui/post-header";
 import { Post } from "@/lib/types";
 import { getWriter } from "@/lib/writers";
@@ -68,6 +69,7 @@ export async function ReadingListPostPage(props: ReadingListPostPageProps) {
         ]}
       />
       <ReadingProgress />
+      <ResumeReading path={slug} label={dict.blog.resumeReading} />
       <PostContent post={post} tldrLabel={dict.keyConcepts.tldr} />
       <ReadTracker
         path={slug}
