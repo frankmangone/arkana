@@ -20,8 +20,8 @@ export async function generateMetadata({
 
   const title =
     pageNumber > 1
-      ? `Arkana | ${dict.blog.title} - Page ${pageNumber}`
-      : `Arkana | ${dict.blog.title}`;
+      ? `${dict.blog.title} - Page ${pageNumber} | Arkana`
+      : `${dict.blog.title} | Arkana`;
   const description = dict.home.recentPosts.description;
 
   return generateBaseMetadata({

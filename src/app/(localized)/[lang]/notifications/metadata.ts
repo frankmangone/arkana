@@ -17,7 +17,7 @@ export async function generateMetadata({
   return generateBaseMetadata({
     lang,
     path: "notifications",
-    title: "Arkana | Notifications",
+    title: "Notifications | Arkana",
     description: "Your notifications on Arkana.",
     type: "website",
   });

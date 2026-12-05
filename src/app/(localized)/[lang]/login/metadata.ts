@@ -19,7 +19,7 @@ export async function generateMetadata({
   return generateBaseMetadata({
     lang,
     path: "login",
-    title: `Arkana | ${dict.auth.login.title}`,
+    title: `${dict.auth.login.title} | Arkana`,
     description: dict.auth.login.description,
     ogTitle: dict.auth.login.title,
     type: "website",
