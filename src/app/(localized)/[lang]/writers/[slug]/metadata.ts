@@ -32,7 +32,7 @@ export async function generateMetadata({
   return generateBaseMetadata({
     lang,
     path: `writers/${slug}`,
-    title: `Arkana | ${writerName}`,
+    title: `${writerName} | Arkana`,
     description,
     ogTitle: writerName,
     type: "website",

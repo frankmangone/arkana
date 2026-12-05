@@ -27,7 +27,7 @@ export async function generateMetadata({
   return generateBaseMetadata({
     lang,
     path: `reading-lists/${id}`,
-    title: `Arkana | ${readingList.title}`,
+    title: `${readingList.title} | Arkana`,
     description: readingList.description,
     ogTitle: readingList.title,
     image: readingList.coverImage,

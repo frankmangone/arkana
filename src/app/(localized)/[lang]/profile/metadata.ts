@@ -18,7 +18,7 @@ export async function generateMetadata({
     ...generateBaseMetadata({
       lang,
       path: "profile",
-      title: "Arkana | Profile",
+      title: "Profile | Arkana",
       description: "Your profile on Arkana.",
       type: "website",
     }),
