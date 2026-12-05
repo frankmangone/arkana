@@ -70,26 +70,28 @@ export function KeyConceptsModal({
           event.preventDefault();
           openerRef.current?.focus();
         }}
-        // The dialog is a grid, whose single column otherwise refuses to shrink
-        // below its content's minimum width. The cards add up to more than a
-        // phone screen, which pushed everything off-centre. minmax(0, 1fr)
-        // pins the column to the dialog's width.
+        // Never taller than the screen: the dialog is centred, so any excess
+        // would fall off both ends where it can't be scrolled to. It's a flex
+        // column so the cards are what gives way, keeping the key and the
+        // close button in view.
         // On a phone it spans the whole screen, with no gutter, so the cards
         // slide in from the screen's edge instead of being cut short of it.
-        className="max-w-full grid-cols-[minmax(0,1fr)] border-0 bg-transparent p-0 shadow-none sm:max-w-2xl"
+        className="flex max-h-dvh max-w-full flex-col border-0 bg-transparent px-0 py-3 shadow-none short:gap-2 sm:max-w-2xl"
       >
         {/* The deck has its own visible heading; these are for screen readers. */}
         <DialogTitle className="sr-only">{label}</DialogTitle>
         <DialogDescription className="sr-only">{label}</DialogDescription>
         {/* The backdrop is always dark, so the deck always uses the dark
             palette, whatever the page's theme. */}
-        <div className="dark min-w-0 text-ink-body">{deck}</div>
+        <div className="dark flex min-h-0 min-w-0 flex-col text-ink-body">
+          {deck}
+        </div>
         {/* An outline button, like the one that opened the modal, centred
             below the deck. */}
         <DialogClose
           className={cn(
             badgeVariants(),
-            "mx-auto mt-4 cursor-pointer border-white/40 px-6 py-2.5 text-xs text-white hover:border-white hover:bg-white/10"
+            "mx-auto mt-4 shrink-0 cursor-pointer short:mt-0 border-white/40 px-6 py-2.5 text-xs text-white hover:border-white hover:bg-white/10"
           )}
         >
           {closeLabel}

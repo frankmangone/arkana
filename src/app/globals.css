@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Screens too short for roomy layouts, such as most phones. */
+@custom-variant short (@media (max-height: 760px));
 
 @theme inline {
   --color-background: var(--background);

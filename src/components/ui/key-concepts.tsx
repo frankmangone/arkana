@@ -169,11 +169,11 @@ export function KeyConcepts({ title, cards, dictionary }: KeyConceptsProps) {
       aria-label={heading}
       tabIndex={0}
       onKeyDown={onKeyDown}
-      className="not-prose min-w-0 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-8 focus-visible:ring-offset-surface-page"
+      className="not-prose flex min-h-0 min-w-0 flex-col rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-8 focus-visible:ring-offset-surface-page"
     >
-      <header className="mb-8 flex flex-col items-center gap-5 text-center">
+      <header className="mb-8 flex flex-col items-center gap-5 text-center short:mb-4 short:gap-2">
         {/* Two sigils side by side, shaped like a key. */}
-        <KeySigils className="h-12 w-24" />
+        <KeySigils className="h-12 w-24 short:h-8 short:w-16" />
         <p className="text-lg font-semibold uppercase tracking-[0.22em] text-white sm:text-xl">
           {heading}
         </p>
@@ -181,7 +181,7 @@ export function KeyConcepts({ title, cards, dictionary }: KeyConceptsProps) {
 
       <div
         ref={viewportRef}
-        className="overflow-hidden"
+        className="flex min-h-0 overflow-hidden"
         style={
           narrow
             ? undefined
@@ -213,7 +213,7 @@ export function KeyConcepts({ title, cards, dictionary }: KeyConceptsProps) {
               );
             }
           }}
-          className="flex w-full touch-pan-y select-none"
+          className="flex min-h-0 w-full touch-pan-y select-none"
         >
           {Array.from({ length: copies * total }, (_, s) => (
             <DeckCard
@@ -233,7 +233,7 @@ export function KeyConcepts({ title, cards, dictionary }: KeyConceptsProps) {
       </div>
 
       {total > 1 && (
-        <footer className="mt-6 grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-3">
+        <footer className="mt-6 grid shrink-0 grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-3 short:mt-3 short:gap-y-1">
           <ArrowButton
             label={dictionary.previous}
             onClick={previous}
@@ -246,7 +246,8 @@ export function KeyConcepts({ title, cards, dictionary }: KeyConceptsProps) {
             index={index}
             onSelect={goTo}
             label={dictionary.goTo}
-            className="justify-self-center"
+            // Wraps when a long deck has more markers than the row fits.
+            className="flex-wrap justify-center justify-self-center"
           />
           <ArrowButton
             label={dictionary.next}
@@ -306,10 +307,13 @@ function DeckCard({
         if (target?.closest("a, button")) return;
         onSelect();
       }}
-      className={cn("flex flex-none", total > 1 && "cursor-pointer")}
+      className={cn("flex min-h-0 flex-none", total > 1 && "cursor-pointer")}
     >
+      {/* Scrolls when the screen is too short for the text. touch-pan-y has
+          to be repeated here, or a sideways swipe on a scrolling card is taken
+          by the browser instead of turning the deck. */}
       <div
-        className="w-full rounded-[3px] border p-7 sm:p-10 bg-[color-mix(in_srgb,var(--primary-600)_8%,var(--surface-page))]"
+        className="w-full touch-pan-y overflow-y-auto overscroll-contain rounded-[3px] border p-7 short:p-5 sm:p-10 sm:short:p-7 bg-[color-mix(in_srgb,var(--primary-600)_8%,var(--surface-page))]"
         style={{ borderColor: ARKANA_PURPLE }}
       >
         {/* Only the card in view is readable and focusable; the neighbours are
@@ -376,7 +380,7 @@ function ArrowButton({
       onClick={onClick}
       aria-label={label}
       style={style}
-      className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-[3px] text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+      className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-[3px] text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 pointer-coarse:after:absolute pointer-coarse:after:-inset-1"
     >
       {children}
     </button>
