@@ -32,6 +32,7 @@ export function CoverBackdrop(props: CoverBackdropProps) {
       <TintedThumbnail
         src={withSiteUrl(src)}
         alt=""
+        variant="backdrop"
         sizes={variant === "full" ? "(min-width: 1024px) 33vw, 50vw" : "30vw"}
       />
     </div>

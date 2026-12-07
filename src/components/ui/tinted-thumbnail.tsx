@@ -6,10 +6,11 @@ interface TintedThumbnailProps {
   priority?: boolean;
   sizes?: string;
   imageClassName?: string;
-  // "hero" fades to black at the bottom for text legibility; "card" is a
-  // top-to-bottom vignette (barely there at top, a stronger duotone at the
-  // bottom) that clears entirely on hover - render inside a `group` ancestor.
-  variant?: "hero" | "card";
+  // "hero" fades to black at the bottom for text legibility. "card" is a faint,
+  // slightly darkened purple wash - just enough to set thumbnails apart from the heavier
+  // reading-list covers; "backdrop" is a top-to-bottom vignette for covers that already sit dimmed
+  // behind content. Both clear entirely on hover - render inside a `group` ancestor.
+  variant?: "hero" | "card" | "backdrop";
 }
 
 // Photo + primary-color multiply overlay; render inside a relative overflow-hidden container.
@@ -46,11 +47,19 @@ export function TintedThumbnail(props: TintedThumbnailProps) {
       ) : (
         <div
           className="absolute inset-0 transition-opacity duration-300 group-hover:opacity-0"
-          style={{
-            background:
-              "linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--primary-500) 55%, black) 100%)",
-            mixBlendMode: "multiply",
-          }}
+          style={
+            variant === "card"
+              ? {
+                  background:
+                    "linear-gradient(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.12)), color-mix(in srgb, var(--primary-500) 15%, white)",
+                  mixBlendMode: "multiply",
+                }
+              : {
+                  background:
+                    "linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--primary-500) 55%, black) 100%)",
+                  mixBlendMode: "multiply",
+                }
+          }
         />
       )}
     </>
