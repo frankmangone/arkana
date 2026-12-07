@@ -191,6 +191,7 @@
     "multiChoiceHint": "Elige todas las que correspondan.",
     "sequencingHint": "Arrastra para reordenar, o usa las flechas.",
     "rangeHint": "Arrastra el control para tu estimación.",
+    "numberHint": "Escribe tu respuesta.",
     "bucketSortHint": "Toca un elemento y luego un grupo para clasificarlo.",
     "fillBlankHint": "Toca una palabra para completar el siguiente espacio, o toca un espacio completado para borrarlo.",
     "difficulty": {
@@ -203,6 +204,7 @@
       "multi_choice": "Opción Múltiple",
       "matching": "Relacionar",
       "range": "Estimación",
+      "range_number": "Calcular",
       "sequencing": "Secuencia",
       "bucket_sort": "Clasificar",
       "fill_blank": "Completar el Espacio"

@@ -191,6 +191,7 @@
     "multiChoiceHint": "Escolha todas as que se aplicam.",
     "sequencingHint": "Arraste para reordenar, ou use as setas.",
     "rangeHint": "Arraste o controle até sua estimativa.",
+    "numberHint": "Digite sua resposta.",
     "bucketSortHint": "Toque em um item e depois em um grupo para classificá-lo.",
     "fillBlankHint": "Toque em uma palavra para preencher a próxima lacuna, ou toque em uma lacuna preenchida para limpá-la.",
     "difficulty": {
@@ -203,6 +204,7 @@
       "multi_choice": "Múltipla Escolha",
       "matching": "Relacionar",
       "range": "Estimativa",
+      "range_number": "Calcular",
       "sequencing": "Sequência",
       "bucket_sort": "Classificar",
       "fill_blank": "Complete a Lacuna"
