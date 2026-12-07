@@ -58,6 +58,12 @@ export interface RangeItem {
   max: number;
   step: number;
   unit?: string;
+  /**
+   * How the value gets entered. "slider" (the default) suits estimates;
+   * "number" swaps the slider for a typed input, for answers that are
+   * computed exactly rather than eyeballed.
+   */
+  input?: "slider" | "number";
 }
 
 export interface RangeQuestion extends QuestionBase {

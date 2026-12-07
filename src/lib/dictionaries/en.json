@@ -191,6 +191,7 @@
     "multiChoiceHint": "Choose all that apply.",
     "sequencingHint": "Drag to reorder, or use the arrows.",
     "rangeHint": "Drag the slider to your estimate.",
+    "numberHint": "Type your answer.",
     "bucketSortHint": "Tap an item, then tap a bucket to sort it.",
     "fillBlankHint": "Tap a word to fill the next blank, or tap a filled blank to clear it.",
     "difficulty": {
@@ -203,6 +204,7 @@
       "multi_choice": "Multiple Choice",
       "matching": "Matching",
       "range": "Estimate",
+      "range_number": "Calculate",
       "sequencing": "Sequence",
       "bucket_sort": "Sort",
       "fill_blank": "Fill in the Blank"
