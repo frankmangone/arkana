@@ -31,7 +31,7 @@ export function ProgressRow(props: ProgressRowProps) {
   return (
     <div className={`relative overflow-hidden py-5 ${className ?? ""}`}>
       <CoverBackdrop src={list.coverImage} />
-      <div className="relative pr-4">
+      <div className="relative">
         <div className="flex items-baseline justify-between gap-4">
           <Link
             href={withLocalePath(lang, `reading-lists/${list.slug}`)}
@@ -39,7 +39,7 @@ export function ProgressRow(props: ProgressRowProps) {
           >
             {list.title}
           </Link>
-          <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-ink-faint">
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium tabular-nums text-ink-body">
             {complete && (
               <CheckCircle2 className="h-3.5 w-3.5 text-primary-700" />
             )}
@@ -53,12 +53,17 @@ export function ProgressRow(props: ProgressRowProps) {
           aria-valuemin={0}
           aria-valuemax={total}
           aria-valuenow={readCount}
-          className="mt-3 h-1.5 overflow-hidden rounded-full bg-primary-50"
+          className="mt-3 flex h-1 gap-[3px]"
         >
-          <div
-            className="h-full rounded-full bg-primary-700/60"
-            style={{ width: `${total > 0 ? (readCount / total) * 100 : 0}%` }}
-          />
+          {/* One segment per article, so the bar reads as "articles done" rather than a loading meter. */}
+          {Array.from({ length: total }, (_, index) => (
+            <div
+              key={index}
+              className={`h-full flex-1 rounded-full ${
+                index < readCount ? "bg-primary-700" : "bg-rule-strong"
+              }`}
+            />
+          ))}
         </div>
 
         {next && (
