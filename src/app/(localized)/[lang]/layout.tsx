@@ -11,7 +11,7 @@ import { QueryProvider } from "@/components/providers/query-provider";
 import { WalletProvider } from "@/components/providers/wallet-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { SubscribePromptModal } from "@/components/ui/subscribe-prompt-modal";
-import Script from "next/script";
+import { AnalyticsScript } from "@/components/analytics-script";
 import { SITE_URL, withSiteUrl } from "@/lib/site-config";
 
 const spaceGrotesk = Space_Grotesk({
@@ -234,9 +234,7 @@ export default async function RootLayout({
           </QueryProvider>
         </ThemeProvider>
       </body>
-      {process.env.NEXT_PUBLIC_DEV_MODE !== "true" && (
-        <Script src="https://scripts.simpleanalyticscdn.com/latest.js" />
-      )}
+      <AnalyticsScript />
     </html>
   );
 }
