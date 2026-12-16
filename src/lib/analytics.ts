@@ -1,19 +1,19 @@
 /**
- * Simple Analytics event tracking utility.
- * Handles the case where SA script isn't loaded (dev mode).
+ * Umami event tracking utility.
+ * Handles the case where the Umami script isn't loaded (dev mode).
  */
 
 type EventMetadata = Record<string, string | number | boolean>;
 
 declare global {
   interface Window {
-    sa_event?: (event: string, metadata?: EventMetadata) => void;
+    umami?: { track: (event: string, metadata?: EventMetadata) => void };
   }
 }
 
 export function trackEvent(event: string, metadata?: EventMetadata): void {
-  if (typeof window !== "undefined" && window.sa_event) {
-    window.sa_event(event, metadata);
+  if (typeof window !== "undefined" && window.umami) {
+    window.umami.track(event, metadata);
   }
 }
 
