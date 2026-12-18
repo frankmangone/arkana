@@ -1,32 +1,79 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" class="dark">
   <head>
     <meta charset="utf-8" />
-    <title>Redirecting...</title>
-    <script>
-      // Single Page Apps for GitHub Pages
-      // MIT License
-      // https://github.com/rafgraph/spa-github-pages
-      (function (l) {
-        if (l.search[1] === "/") {
-          var decoded = l.search
-            .slice(1)
-            .split("&")
-            .map(function (s) {
-              return s.replace(/~and~/g, "&");
-            })
-            .join("?");
-          window.history.replaceState(
-            null,
-            null,
-            l.pathname.slice(0, -1) + decoded + l.hash
-          );
-        }
-      })(window.location);
-    </script>
-    <meta http-equiv="refresh" content="0;URL='/'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Page not found | Arkana</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <style>
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        text-align: center;
+        background: hsl(260, 30%, 8%);
+        color: #e1dfe4;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      .code { margin: 0 0 1rem; font-size: 0.875rem; letter-spacing: 0.2em; color: #837c94; }
+      h1 { margin: 0 0 1rem; font-size: 1.875rem; font-weight: 600; letter-spacing: -0.025em; color: #f8f5ff; }
+      p { margin: 0 0 2rem; max-width: 28rem; color: #aca6bd; line-height: 1.6; }
+      a.button {
+        padding: 0.625rem 1.25rem;
+        border: 1px solid hsl(260, 26%, 17%);
+        border-radius: 0.5rem;
+        color: #f8f5ff;
+        text-decoration: none;
+        transition: background 0.15s;
+      }
+      a.button:hover { background: hsl(260, 26%, 17%); }
+    </style>
   </head>
   <body>
-    Redirecting...
+    <div class="code">404</div>
+    <h1 id="title">Page not found</h1>
+    <p id="description">
+      The article or page you are looking for doesn't exist, or it may have moved.
+    </p>
+    <a id="button" class="button" href="/en">Back to home</a>
+    <script>
+      // This file is served by GitHub Pages for every unknown URL, so it is
+      // static: pick the language from the first path segment (/es/..., /pt/...).
+      (function () {
+        var copy = {
+          en: {
+            title: "Page not found",
+            description: "The article or page you are looking for doesn't exist, or it may have moved.",
+            button: "Back to home",
+          },
+          es: {
+            title: "Página no encontrada",
+            description: "El artículo o la página que buscas no existe, o puede que se haya movido.",
+            button: "Volver al inicio",
+          },
+          pt: {
+            title: "Página não encontrada",
+            description: "O artigo ou a página que você procura não existe, ou pode ter sido movido.",
+            button: "Voltar ao início",
+          },
+        };
+        var segment = window.location.pathname.split("/")[1];
+        var lang = copy[segment] ? segment : "en";
+        var text = copy[lang];
+        document.documentElement.lang = lang;
+        document.title = text.title + " | Arkana";
+        document.getElementById("title").textContent = text.title;
+        document.getElementById("description").textContent = text.description;
+        var button = document.getElementById("button");
+        button.textContent = text.button;
+        button.href = "/" + lang;
+      })();
+    </script>
   </body>
 </html>
