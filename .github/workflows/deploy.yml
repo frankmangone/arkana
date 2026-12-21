@@ -85,7 +85,9 @@ jobs:
       - name: Pull tags from API
         run: node scripts/pull-tags.js
 
-      - name: Sync images from the VPS
+      # Embed sources land in src/data/embeds, where `pnpm build` bundles
+      # them into public/embeds (see docs/embeds.md).
+      - name: Sync images and embeds from the VPS
         env:
           VULTR_HOST: ${{ secrets.VULTR_HOST }}
           VULTR_USER: ${{ secrets.VULTR_USER }}
@@ -99,6 +101,7 @@ jobs:
           printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts_vps
           export RSYNC_RSH="ssh -i $HOME/.ssh/vps_images -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts_vps -o StrictHostKeyChecking=yes"
           bash scripts/sync-images.sh "${VULTR_USER}@${VULTR_HOST}:/opt/images/"
+          rsync -rcz -v --exclude=.DS_Store "${VULTR_USER}@${VULTR_HOST}:/opt/embeds/" src/data/embeds/
 
       - name: Pre-calculate content hashes
         run: node scripts/calculate-hashes.js

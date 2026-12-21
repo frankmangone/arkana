@@ -51,6 +51,11 @@ Pieces: `remark-playground.ts` flags the block, `code-block.tsx` swaps it for
 - Locally, `src/data/embeds` is a symlink to `arkana-content/embeds`, like
   the other content in `src/data/` (all gitignored, as is `public/embeds/`).
   With no `src/data/embeds` folder the build skips this step.
+- In CI, arkana-content's Publish post workflow pushes `embeds/<post-path>/`
+  to `/opt/embeds` on the VPS, and the deploy workflow copies `/opt/embeds/`
+  into `src/data/embeds` before `pnpm build` (see arkana-content's
+  `docs/vps-setup.md`). Embeds are pushed one post at a time, so an embed can
+  import only from its own post's folder (and from npm packages).
 
 ### Writing an embed
 
