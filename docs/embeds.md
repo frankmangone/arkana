@@ -1,7 +1,8 @@
 # Interactive embeds
 
-Two ways to make an article interactive. Both are written in the post's
-markdown, so publishing needs no backend changes.
+Two ways to make an article interactive: runnable Python blocks, written in
+the post's markdown, and JS embeds, whose sources live next to the article in
+arkana-content.
 
 ## Runnable Python
 
@@ -29,43 +30,57 @@ print(np.pi)
 Pieces: `remark-playground.ts` flags the block, `code-block.tsx` swaps it for
 `python-playground/`, which talks to the worker through `runtime.ts`.
 
-## Embedded pages (three.js, custom visualizations, any JS)
+## Interactive embeds (three.js, custom visualizations, any JS)
 
 ```md
-<embed-frame src="/embeds/example-cube/" title="Icosahedron" height="420" />
+<interactive src="math/how-to-solve-a-rubiks-cube-with-math/base-cube" title="Rubik's cube" />
 ```
 
-- `src` must start with `/embeds/`. `height` (px, 160-1000, default 420) and
-  `title` are optional. The title shows in the card header.
-- An embed is a plain static page at `public/embeds/<name>/index.html`. It is
-  copied into the static export, so it deploys to GitHub Pages with the rest
-  of the site and is served at `https://arkana.blog/embeds/<name>/`.
-- It is shown in an iframe with `sandbox="allow-scripts"` and **no**
-  `allow-same-origin`. It can run any JavaScript but has an opaque origin: no
-  access to the site's DOM, cookies, localStorage or auth state.
+- `src` is a path under `embeds/`, without the extension. `title` is optional
+  and shows in the card header (default "Interactive").
+- Sources live in **arkana-content** at `embeds/<src>.ts` (or `.js`), next to
+  the article's images. Files inside a `lib/` folder are shared code, not
+  embeds.
+- `scripts/build-embeds.mjs` bundles them with esbuild into
+  `public/embeds/<src>.js`, which ships with the static export. Code shared by
+  several embeds (three.js, a `lib/` module) is split into
+  `public/embeds/chunks/` and downloaded once. `pnpm build` and `pnpm dev` run
+  it first; `pnpm embeds:watch` rebuilds on change while writing.
+- Packages an embed imports (three, ...) are devDependencies of this repo:
+  arkana-content has no `package.json`.
+- Locally, `src/data/embeds` is a symlink to `arkana-content/embeds`, like
+  the other content in `src/data/` (all gitignored, as is `public/embeds/`).
+  With no `src/data/embeds` folder the build skips this step.
 
 ### Writing an embed
 
-- Link `/embeds/arkana.css` for the dark palette, fonts and `.arkana-button` /
-  `.arkana-label` helpers. The sandbox can't see the site's CSS, so the tokens
-  are duplicated there (mirrors `.dark` in `src/app/globals.css`).
-- Load libraries from a CDN with a pinned version (see `example-cube`, which
-  uses three.js through an import map), or put the files next to your
-  `index.html`.
-- Because the origin is opaque, `fetch()` and `<script type="module">` of
-  same-site files are cross-origin requests and need CORS headers. Plain
-  `<script src>` and `<link>` do not. Inline or CDN-loaded code avoids the
-  question entirely.
-- To resize from inside the embed:
-  `parent.postMessage({ type: "arkana-embed:resize", height: 520 }, "*")`.
-- Respect `prefers-reduced-motion`, and give canvases `touch-action: none` if
-  they handle drags so scrolling the article isn't hijacked.
+An embed module exports `mount`:
 
-### Caveats
+```ts
+export function mount(el: HTMLElement): () => void {
+  // render into el...
+  return () => {
+    // ...and undo it: stop loops, dispose WebGL resources, remove nodes
+  };
+}
+```
 
-- `public/` lives in the public frontend repo, so an embed for an unpublished
-  article is visible there. Keep unfinished ones out of the repo until the
-  article ships.
-- The sandbox protects readers from bugs and third-party scripts. Anyone who
-  can commit to `public/embeds/` can still ship anything, same as any other
-  frontend code.
+- It renders in the page itself (no iframe), so it can use the site's CSS
+  variables (`var(--surface-overlay)`, `var(--ink-heading)`,
+  `var(--font-mono)`...) for colors and fonts. Tailwind classes won't work:
+  Tailwind only generates the classes it finds in this repo.
+- `<Interactive>` (`src/components/ui/embed/interactive.tsx`) mounts the embed
+  when it comes within a screen of the viewport and calls the cleanup once it
+  is further away, then mounts it again on the way back. State is lost in
+  between, and the cleanup must free the WebGL context
+  (`renderer.dispose(); renderer.forceContextLoss()`): browsers only allow
+  about 16 per page.
+- `el` has no fixed height: the embed decides it (the card keeps a 360px
+  placeholder until then). The fullscreen button makes `el` fill the screen,
+  so size to the container (e.g. a `ResizeObserver`), not to the window.
+- Respect `prefers-reduced-motion`, give canvases `touch-action: none` if they
+  handle drags, and don't capture the mouse wheel, or the article stops
+  scrolling.
+- A missing file, a module without `mount`, or an error thrown while mounting
+  shows "This interactive demo couldn't load." in the card and logs the error
+  to the console.

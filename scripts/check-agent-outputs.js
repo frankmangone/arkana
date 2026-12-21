@@ -17,7 +17,7 @@ const matter = require("gray-matter");
 const LEFTOVERS = [
   [/<quiz\b/, "<quiz> tag"],
   [/<video-embed\b/, "<video-embed> tag"],
-  [/<embed-frame\b/, "<embed-frame> tag"],
+  [/<interactive\b/, "<interactive> tag"],
   [/:::\s*big-quote/, ":::big-quote block"],
   [/<big-quote>/, "<big-quote> tag"],
   [/(?<!!)\[\[[^\]]+\]\]/, "wikilink"],

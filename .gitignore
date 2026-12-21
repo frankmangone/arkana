@@ -16,6 +16,10 @@ docs/superpowers
 !/public/images/logos/
 !/public/images/writers/
 
+# interactive embeds: scripts/build-embeds.mjs bundles the sources in
+# src/data/embeds (from arkana-content, ignored above) into here
+/public/embeds/
+
 # dependencies
 **/node_modules
 /.pnp

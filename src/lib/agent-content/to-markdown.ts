@@ -116,12 +116,9 @@ export function toAgentMarkdown(input: AgentMarkdownInput): string {
         /<video-embed\s+src="([^"]+)"\s*\/?>/g,
         (_, src: string) => `[Video](${src})`
       )
-      .replace(/<embed-frame\s+([^>]*?)\/?>/g, (_, attributes: string) => {
-        const attribute = (name: string) =>
-          attributes.match(new RegExp(`(?:^|\\s)${name}="([^"]*)"`))?.[1];
-        const title = attribute("title");
-        const src = attribute("src");
-        return `[Interactive demo${title ? `: ${title}` : ""}](${src ? absolute(src) : pageUrl})`;
+      .replace(/<interactive\s+([^>]*?)\/?>/g, (_, attributes: string) => {
+        const title = attributes.match(/(?:^|\s)title="([^"]*)"/)?.[1];
+        return `*Interactive demo${title ? ` (${title})` : ""}: try it on the [web version](${pageUrl}).*`;
       })
       // Links to drafts: keep the text only. (Images are skipped by the
       // lookbehind.)
