@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Box, Maximize2 } from "lucide-react";
+import { Box, Maximize2, Minimize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ArkanaSpinner } from "@/components/ui/arkana-spinner";
 import { EmbedCard } from "./embed-card";
@@ -47,8 +47,26 @@ interface InteractiveProps {
  * `mount(el)`, which renders into `el` and may return a cleanup function.
  */
 export function Interactive({ src, title }: InteractiveProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"idle" | "ready" | "error">("idle");
+  const [fullscreen, setFullscreen] = useState(false);
+
+  // Escape (or the browser's own UI) can leave fullscreen too, so follow the
+  // document instead of keeping our own flag.
+  useEffect(() => {
+    const sync = () =>
+      setFullscreen(
+        !!cardRef.current && document.fullscreenElement === cardRef.current
+      );
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (fullscreen) void document.exitFullscreen?.();
+    else void cardRef.current?.requestFullscreen?.();
+  };
 
   useEffect(() => {
     const host = hostRef.current;
@@ -119,27 +137,31 @@ export function Interactive({ src, title }: InteractiveProps) {
   }
 
   return (
+    // The whole card goes fullscreen, header included, so the button to leave
+    // it stays on screen.
     <EmbedCard
+      ref={cardRef}
       label={title || "Interactive"}
       icon={<Box />}
+      className={fullscreen ? "my-0 flex flex-col rounded-none border-0" : undefined}
       actions={
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => void hostRef.current?.requestFullscreen?.()}
-          aria-label="View embed fullscreen"
-          title="Fullscreen"
+          onClick={toggleFullscreen}
+          aria-label={fullscreen ? "Exit fullscreen" : "View embed fullscreen"}
+          title={fullscreen ? "Exit fullscreen" : "Fullscreen"}
         >
-          <Maximize2 />
+          {fullscreen ? <Minimize2 /> : <Maximize2 />}
         </Button>
       }
     >
-      <div className="relative">
+      <div className={fullscreen ? "relative flex min-h-0 flex-1 flex-col" : "relative"}>
         {/* The embed owns this element's children; React never renders into it. */}
         <div
           ref={hostRef}
           data-interactive={src}
-          className="bg-surface-page"
+          className={fullscreen ? "flex-1 bg-surface-page" : "bg-surface-page"}
           style={{ minHeight: PLACEHOLDER_HEIGHT }}
         />
         {status !== "ready" && (
