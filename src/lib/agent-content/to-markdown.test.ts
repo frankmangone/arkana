@@ -89,7 +89,7 @@ describe("toAgentMarkdown", () => {
         ":::big-quote\nFirst line\n\nSecond line\n:::",
         '<quiz src="/s/x.json" lang="en" />',
         '<video-embed src="https://youtu.be/abc" />',
-        '<embed-frame src="/embeds/foo/" height="420" title="Foo" />',
+        '<interactive src="math/a-post/foo" title="Foo" />',
       ].join("\n\n")
     );
     expect(markdown).toContain("> First line\n>\n> Second line");
@@ -98,11 +98,11 @@ describe("toAgentMarkdown", () => {
     );
     expect(markdown).toContain("[Video](https://youtu.be/abc)");
     expect(markdown).toContain(
-      "[Interactive demo: Foo](https://arkana.blog/embeds/foo/)"
+      "*Interactive demo (Foo): try it on the [web version](https://arkana.blog/en/blog/series/a-post/).*"
     );
     expect(markdown).not.toContain("<quiz");
     expect(markdown).not.toContain("<video-embed");
-    expect(markdown).not.toContain("<embed-frame");
+    expect(markdown).not.toContain("<interactive");
   });
 
   it("leaves code untouched, apart from the playground marker", () => {

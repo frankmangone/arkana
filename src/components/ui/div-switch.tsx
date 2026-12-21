@@ -2,21 +2,20 @@ import { Children, HTMLAttributes, isValidElement } from "react";
 import QuizComponent from "./quiz";
 import { KeyConcepts, KeyConceptsDictionary } from "./key-concepts";
 import { VideoEmbed } from "./video-embed";
-import { EmbedFrame } from "./embed/embed-frame";
+import { Interactive } from "./embed/interactive";
 import { QuizDictionary } from "./quiz/types";
 
 interface DivSwitchProps extends HTMLAttributes<HTMLDivElement> {
   "data-src"?: string;
   "data-lang"?: string;
   "data-title"?: string;
-  "data-height"?: string;
   quizDictionary?: QuizDictionary;
   keyConceptsDictionary?: KeyConceptsDictionary;
 }
 
 /**
  * Div - A selection layer for special div types
- * Handles quiz-embed, video-embed, embed-frame and key-concepts divs, and falls back to default div rendering
+ * Handles quiz-embed, video-embed, interactive-embed and key-concepts divs, and falls back to default div rendering
  * @param className - The class name of the div
  * @param dataSrc - The data-src attribute of the div
  * @param dataLang - The data-lang attribute of the div
@@ -29,7 +28,6 @@ export function DivSwitch({
   "data-src": dataSrc,
   "data-lang": dataLang,
   "data-title": dataTitle,
-  "data-height": dataHeight,
   quizDictionary,
   keyConceptsDictionary,
   ...props
@@ -55,9 +53,9 @@ export function DivSwitch({
     return <VideoEmbed src={dataSrc || undefined} />;
   }
 
-  // Handle embed-frame divs (sandboxed interactive embeds)
-  if (className?.includes("embed-frame")) {
-    return <EmbedFrame src={dataSrc} title={dataTitle} height={dataHeight} />;
+  // Handle interactive-embed divs (three.js scenes, visualizations, any JS)
+  if (className?.includes("interactive-embed")) {
+    return <Interactive src={dataSrc} title={dataTitle} />;
   }
 
   // Handle key-concepts divs: each child <div class="concept"> is one card
