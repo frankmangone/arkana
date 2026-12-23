@@ -3,6 +3,10 @@ import { cn } from "@/lib/utils";
 
 export type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
 
+/** The large search field used on the blog page and the homepage hero. */
+export const searchInputClassName =
+  "h-12 w-full rounded-md border-2 border-rule bg-white/5 pl-11 pr-4 text-sm text-ink-body placeholder:text-ink-faint transition-colors hover:border-rule-strong focus:border-primary-700 focus:bg-white/10 focus:outline-none [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-cancel-button]:appearance-none";
+
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, ...props }, ref) => {
     return (

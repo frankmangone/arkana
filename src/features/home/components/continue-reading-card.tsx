@@ -31,7 +31,7 @@ export function ContinueReadingCard(props: ContinueReadingCardProps) {
   }
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-8 md:px-6 md:pt-10 lg:px-8">
+    <section className="mx-auto max-w-[96rem] px-4 pt-8 md:px-6 md:pt-10 lg:px-8">
       <p className="eyebrow mb-4 font-semibold text-ink-faint">
         {dictionary.home.continueReading.title}
       </p>

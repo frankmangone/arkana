@@ -52,6 +52,24 @@ describe("ReadingListCard", () => {
     expect(container.querySelector(".h-48")).toBeNull();
   });
 
+  it("leads with the question, keeping the list name above it", () => {
+    render(
+      <ReadingListCard
+        list={list}
+        lang="en"
+        dictionary={enDictionary}
+        moduleCount={1}
+        totalReadingTime="1h"
+        question="What does it mean to learn?"
+      />
+    );
+    expect(
+      screen.getByRole("heading", { name: "What does it mean to learn?" })
+    ).toBeTruthy();
+    expect(screen.getByText("Understanding AI")).toBeTruthy();
+    expect(screen.queryByText("A slow journey")).toBeNull();
+  });
+
   it("still renders without a cover image", () => {
     renderCard({ coverImage: undefined });
     expect(screen.queryByTestId("thumb")).toBeNull();

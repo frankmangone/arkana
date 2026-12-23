@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { LoaderCircle, Search, X } from "lucide-react";
 import { PostPreview } from "@/lib/posts";
 import { PostCard } from "@/components/ui/post-card";
+import { searchInputClassName } from "@/components/ui/input";
 import { MasonryColumns } from "@/components/ui/masonry-columns";
 import { ArkanaSpinner } from "@/components/ui/arkana-spinner";
 import {
@@ -45,7 +46,14 @@ interface BlogGridProps {
 function parseTagsParam(): string[] {
   const raw = new URLSearchParams(window.location.search).get("tags");
   if (!raw) return [];
-  return [...new Set(raw.split(",").map((tag) => tag.trim()).filter(Boolean))];
+  return [
+    ...new Set(
+      raw
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter(Boolean)
+    ),
+  ];
 }
 
 function parseQueryParam(): string {
@@ -118,13 +126,17 @@ export function BlogGrid(props: BlogGridProps) {
   // a time, continuing forward from wherever this page's static slice
   // started (usually 0, but a direct /blog/page/N link starts further in).
   const [visibleCount, setVisibleCount] = useState(pagePosts.length);
-  const hasMoreLocal = !filtering && startIndex + visibleCount < allPosts.length;
+  const hasMoreLocal =
+    !filtering && startIndex + visibleCount < allPosts.length;
   const loadMoreLocal = useCallback(() => {
     setVisibleCount((count) =>
       Math.min(count + CHUNK_SIZE, allPosts.length - startIndex)
     );
   }, [allPosts.length, startIndex]);
-  const localSentinelRef = useInfiniteScrollTrigger(loadMoreLocal, hasMoreLocal);
+  const localSentinelRef = useInfiniteScrollTrigger(
+    loadMoreLocal,
+    hasMoreLocal
+  );
 
   // Filtered browsing: infinite-scroll via the backend's offset paging.
   const loadMoreSearch = useCallback(() => {
@@ -173,7 +185,7 @@ export function BlogGrid(props: BlogGridProps) {
             onChange={(event) => setTerm(event.target.value)}
             placeholder={labels.searchPlaceholder}
             aria-label={labels.searchPlaceholder}
-            className="h-12 w-full rounded-md border-2 border-rule bg-white/5 pl-11 pr-4 text-sm text-ink-body placeholder:text-ink-faint transition-colors hover:border-rule-strong focus:border-primary-700 focus:bg-white/10 focus:outline-none [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-cancel-button]:appearance-none"
+            className={searchInputClassName}
           />
         </div>
 
@@ -235,15 +247,18 @@ export function BlogGrid(props: BlogGridProps) {
             ) : (
               <EndOfFeed message={labels.endOfFeed} />
             ))}
-          {filtering && !isError && (
-            hasNextPage ? (
-              <div ref={searchSentinelRef} className="flex justify-center py-10">
+          {filtering &&
+            !isError &&
+            (hasNextPage ? (
+              <div
+                ref={searchSentinelRef}
+                className="flex justify-center py-10"
+              >
                 <ArkanaSpinner />
               </div>
             ) : (
               <EndOfFeed message={labels.endOfFeed} />
-            )
-          )}
+            ))}
         </>
       ) : (
         <div className="py-12 text-center">

@@ -9,7 +9,7 @@
       "title": "Continue reading"
     },
     "featuredPosts": {
-      "title": "Featured Post",
+      "title": "Latest article",
       "viewAll": "View all posts"
     },
     "recentPosts": {
@@ -17,29 +17,44 @@
       "description": "Explore the latest insights and tutorials from our team"
     },
     "readingLists": {
-      "title": "Reading Lists",
-      "description": "Curated collections of articles organized by topic to help guide your learning journey.",
-      "viewAll": "View reading lists"
+      "title": "What do you want to understand?",
+      "viewAll": "See all reading lists",
+      "questions": {
+        "cryptography-101": "How can two strangers share a secret in public?",
+        "blockchain-101": "How can money exist without a bank?",
+        "understanding-ai": "What does it mean for a machine to learn?",
+        "the-zk-chronicles": "How do you prove you know something without revealing it?",
+        "elliptic-curves-in-depth": "Why does so much security rest on one kind of curve?"
+      }
     },
     "intro": {
       "title": "Welcome to Arkana",
       "meetWriters": "Meet the Writers",
-      "descriptionBig": "Complex topics, made simple",
-      "descriptionSmall": "Rediscover mathematics, cryptography, computer science and more through engaging articles.",
-      "exploreReadingLists": "Explore Reading Lists",
-      "findPosts": "Find Articles"
+      "descriptionBig": "Making the arcane feel familiar",
+      "descriptionSmall": "Cryptography, blockchain, zero-knowledge and AI, explained from the first principle up.",
+      "startWithList": "Start with a reading list"
     },
     "userSurvey": {
       "title": "Help us improve Arkana",
       "description": "We're working on new ways to experience learning.\nHelp us improve by answering just a few questions.",
       "button": "Take the Survey"
+    },
+    "moreArticles": {
+      "title": "More articles",
+      "viewAll": "See all articles"
+    },
+    "newsletter": {
+      "description": "Get an email when something new is published."
     }
   },
   "search": {
     "placeholder": "Search articles...",
     "startTyping": "Start typing to search articles...",
     "searching": "Searching articles...",
-    "noResults": "No articles found for \"{term}\""
+    "noResults": "No articles found for \"{term}\"",
+    "seeAll": "See all {count} results",
+    "clear": "Clear search",
+    "unavailable": "Search is unavailable right now"
   },
   "profile": {
     "title": "Profile",

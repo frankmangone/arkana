@@ -9,7 +9,7 @@
       "title": "Sigue leyendo"
     },
     "featuredPosts": {
-      "title": "Publicación Destacada",
+      "title": "Último artículo",
       "viewAll": "Ver todas las publicaciones"
     },
     "recentPosts": {
@@ -17,29 +17,44 @@
       "description": "Explora los últimos artículos y tutoriales de nuestro equipo"
     },
     "readingLists": {
-      "title": "Listas de Lectura",
-      "description": "Colecciones seleccionadas de artículos organizados por tema para guiar tu aprendizaje.",
-      "viewAll": "Ver listas de lectura"
+      "title": "¿Qué quieres entender?",
+      "viewAll": "Ver todas las listas de lectura",
+      "questions": {
+        "cryptography-101": "¿Cómo pueden dos desconocidos compartir un secreto en público?",
+        "blockchain-101": "¿Cómo puede existir dinero sin un banco?",
+        "understanding-ai": "¿Qué significa que una máquina aprenda?",
+        "the-zk-chronicles": "¿Cómo demuestras que sabes algo sin revelarlo?",
+        "elliptic-curves-in-depth": "¿Por qué tanta seguridad descansa en un solo tipo de curva?"
+      }
     },
     "intro": {
       "title": "Bienvenido a Arkana",
-      "descriptionBig": "Temas complejos, simplificados",
-      "descriptionSmall": "Redescubre las matemáticas, la criptografía, la informática y más a través de artículos atrapantes.",
+      "descriptionBig": "Que lo arcano se vuelva familiar",
+      "descriptionSmall": "Criptografía, blockchain, conocimiento cero e IA, explicados desde los primeros principios.",
       "meetWriters": "Nuestros Escritores",
-      "exploreReadingLists": "Listas de Lectura",
-      "findPosts": "Buscar Artículos"
+      "startWithList": "Empieza con una lista de lectura"
     },
     "userSurvey": {
       "title": "Ayúdanos a mejorar Arkana",
       "description": "Estamos trabajando en nuevas formas de experimentar el aprendizaje.\nAyúdanos a mejorar respondiendo solo algunas preguntas.",
       "button": "Tomar la Encuesta"
+    },
+    "moreArticles": {
+      "title": "Más artículos",
+      "viewAll": "Ver todos los artículos"
+    },
+    "newsletter": {
+      "description": "Recibe un correo cuando publiquemos algo nuevo."
     }
   },
   "search": {
     "placeholder": "Buscar artículos...",
     "startTyping": "Comienza a escribir para buscar artículos...",
     "searching": "Buscando artículos...",
-    "noResults": "No se encontraron artículos para \"{term}\""
+    "noResults": "No se encontraron artículos para \"{term}\"",
+    "seeAll": "Ver los {count} resultados",
+    "clear": "Borrar búsqueda",
+    "unavailable": "La búsqueda no está disponible en este momento"
   },
   "profile": {
     "title": "Perfil",
