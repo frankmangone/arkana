@@ -52,7 +52,7 @@ describe("ReadingListCard", () => {
     expect(container.querySelector(".h-48")).toBeNull();
   });
 
-  it("leads with the question, keeping the list name above it", () => {
+  it("leads with the list name, with the question under it", () => {
     render(
       <ReadingListCard
         list={list}
@@ -64,9 +64,10 @@ describe("ReadingListCard", () => {
       />
     );
     expect(
-      screen.getByRole("heading", { name: "What does it mean to learn?" })
+      screen.getByRole("heading", { name: "Understanding AI" })
     ).toBeTruthy();
-    expect(screen.getByText("Understanding AI")).toBeTruthy();
+    expect(screen.getByText("What does it mean to learn?")).toBeTruthy();
+    expect(screen.getAllByRole("heading")).toHaveLength(1);
     expect(screen.queryByText("A slow journey")).toBeNull();
   });
 

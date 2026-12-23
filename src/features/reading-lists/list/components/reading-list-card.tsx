@@ -23,7 +23,7 @@ interface ReadingListCardProps {
   dictionary: Dictionary;
   moduleCount: number;
   totalReadingTime: string;
-  /** Leads the card in place of the title and description. */
+  /** Shown under the title, in place of the description. */
   question?: string;
   className?: string;
 }
@@ -39,6 +39,8 @@ export function ReadingListCard(props: ReadingListCardProps) {
     className,
   } = props;
   const articleCount = list.items.length;
+  // With a question the card sits under a section heading, one level down.
+  const Heading = question ? "h3" : "h2";
 
   return (
     <div
@@ -68,25 +70,17 @@ export function ReadingListCard(props: ReadingListCardProps) {
         )}
 
         <div className="relative flex flex-1 flex-col p-5 pt-12 [text-shadow:0_1px_3px_rgb(0_0_0/0.9),0_0_18px_rgb(0_0_0/0.7)]">
-          {question ? (
-            <>
-              <p className="mb-2 text-xs font-medium text-ink-muted">
-                {list.title}
-              </p>
-              <h3 className="mb-4 text-balance text-[1.3rem] font-semibold leading-snug tracking-tight text-ink-heading">
-                {question}
-              </h3>
-            </>
-          ) : (
-            <>
-              <h2 className="mb-2 text-xl font-semibold tracking-tight text-ink-heading">
-                {list.title}
-              </h2>
-              <p className="mb-4 line-clamp-2 text-sm text-ink-muted">
-                {list.description}
-              </p>
-            </>
-          )}
+          <Heading className="mb-2 text-xl font-semibold tracking-tight text-ink-heading">
+            {list.title}
+          </Heading>
+          <p
+            className={cn(
+              "mb-4 text-sm text-ink-muted",
+              question ? "text-balance" : "line-clamp-2"
+            )}
+          >
+            {question ?? list.description}
+          </p>
 
           <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
             <span className="inline-flex items-center">
