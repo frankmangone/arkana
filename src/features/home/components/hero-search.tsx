@@ -26,6 +26,8 @@ const PANEL_LINK_CLASSNAME =
 interface HeroSearchProps {
   lang: string;
   dictionary: Dictionary;
+  /** Paths of the published articles; other hits are not shown. */
+  publishedPaths: string[];
 }
 
 // Meilisearch wraps matched terms in <em> tags. Render them as styled spans
@@ -82,7 +84,8 @@ function EmptyResults({ message }: { message: string }) {
   );
 }
 
-export function HeroSearch({ lang, dictionary }: HeroSearchProps) {
+export function HeroSearch(props: HeroSearchProps) {
+  const { lang, dictionary, publishedPaths } = props;
   const router = useRouter();
   const [term, setTerm] = useState("");
   const [open, setOpen] = useState(false);
@@ -97,8 +100,14 @@ export function HeroSearch({ lang, dictionary }: HeroSearchProps) {
 
   const showPanel = open && term.trim().length > 0;
   const firstPage = data?.pages[0];
-  const hits = firstPage?.hits.slice(0, RESULT_LIMIT) ?? [];
-  const total = firstPage?.estimatedTotalHits ?? 0;
+  // The search index also holds hidden articles, so keep only hits that have
+  // a published page, as the blog page does.
+  const published = new Set(publishedPaths);
+  const found = firstPage?.hits ?? [];
+  const visible = found.filter((hit) => published.has(hit.path));
+  const hits = visible.slice(0, RESULT_LIMIT);
+  const total =
+    (firstPage?.estimatedTotalHits ?? 0) - (found.length - visible.length);
   // Loading spans the debounce window too, not just the fetch itself -
   // otherwise the input feels dead between the first keystroke and the
   // debounced request firing.

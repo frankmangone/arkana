@@ -24,7 +24,11 @@ export async function HomePage(props: HomePageProps) {
 
   return (
     <>
-      <IntroSection lang={lang} dictionary={dict} />
+      <IntroSection
+        lang={lang}
+        dictionary={dict}
+        publishedPaths={allPosts.map((post) => post.slug)}
+      />
       <ContinueReadingCard
         lang={lang}
         dictionary={dict}

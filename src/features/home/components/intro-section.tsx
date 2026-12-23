@@ -7,9 +7,12 @@ import { HeroSearch } from "./hero-search";
 interface IntroSectionProps {
   lang: string;
   dictionary: Dictionary;
+  publishedPaths: string[];
 }
 
-export function IntroSection({ lang, dictionary }: IntroSectionProps) {
+export function IntroSection(props: IntroSectionProps) {
+  const { lang, dictionary, publishedPaths } = props;
+
   return (
     <section className="home-hero relative">
       {/* Static glyph field spans the full hero, fading out at both edges */}
@@ -39,7 +42,11 @@ export function IntroSection({ lang, dictionary }: IntroSectionProps) {
             >
               {dictionary.home.intro.startWithList}
             </a>
-            <HeroSearch lang={lang} dictionary={dictionary} />
+            <HeroSearch
+              lang={lang}
+              dictionary={dictionary}
+              publishedPaths={publishedPaths}
+            />
           </div>
         </div>
       </div>
