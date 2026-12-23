@@ -1,5 +1,6 @@
 import { getReadingList } from "@/lib/reading-lists";
 import { MainLayout } from "@/components/layouts/main-layout";
+import { CoverBackdrop } from "@/components/ui/cover-backdrop";
 import { ReadingListPage } from "@/features/reading-lists/view";
 import { NotFoundReadingList } from "@/components/not-found-reading-list";
 
@@ -28,7 +29,10 @@ export default async function Page({ params }: ReadingListPageProps) {
   }
 
   return (
-    <MainLayout lang={lang}>
+    <MainLayout
+      lang={lang}
+      backdrop={<CoverBackdrop src={readingList.coverImage} variant="page" />}
+    >
       <ReadingListPage lang={lang} readingList={readingList} />
     </MainLayout>
   );

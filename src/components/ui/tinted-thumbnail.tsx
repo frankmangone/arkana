@@ -10,13 +10,30 @@ interface TintedThumbnailProps {
   // slightly darkened purple wash - just enough to set thumbnails apart from the heavier
   // reading-list covers; "backdrop" is a top-to-bottom vignette for covers that already sit dimmed
   // behind content. Both clear entirely on hover - render inside a `group` ancestor.
-  variant?: "hero" | "card" | "backdrop";
+  // "page" is a purple duotone for a faint, static page background.
+  variant?: "hero" | "card" | "backdrop" | "page";
 }
 
 // Photo + primary-color multiply overlay; render inside a relative overflow-hidden container.
 export function TintedThumbnail(props: TintedThumbnailProps) {
   const { src, alt, priority, sizes, imageClassName, variant = "card" } = props;
   const isHero = variant === "hero";
+
+  if (variant === "page") {
+    return (
+      <>
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          priority={priority}
+          sizes={sizes}
+          className="scale-105 object-cover grayscale contrast-110 blur-[2px]"
+        />
+        <div className="absolute inset-0 bg-primary-600 mix-blend-multiply" />
+      </>
+    );
+  }
 
   return (
     <>
