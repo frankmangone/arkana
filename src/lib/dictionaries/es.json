@@ -17,8 +17,8 @@
       "description": "Explora los últimos artículos y tutoriales de nuestro equipo"
     },
     "readingLists": {
-      "title": "¿Qué quieres entender?",
-      "viewAll": "Ver todas las listas de lectura",
+      "title": "¿Qué quieres aprender hoy?",
+      "viewAll": "Ver todas las listas",
       "questions": {
         "cryptography-101": "¿Cómo pueden dos desconocidos compartir un secreto en público?",
         "blockchain-101": "¿Cómo puede existir dinero sin un banco?",
@@ -32,7 +32,7 @@
       "descriptionBig": "Que lo arcano se vuelva familiar",
       "descriptionSmall": "Criptografía, blockchain, conocimiento cero e IA, explicados desde los primeros principios.",
       "meetWriters": "Nuestros Escritores",
-      "startWithList": "Empieza con una lista de lectura"
+      "startWithList": "Empieza una lista de lectura"
     },
     "userSurvey": {
       "title": "Ayúdanos a mejorar Arkana",
@@ -40,7 +40,6 @@
       "button": "Tomar la Encuesta"
     },
     "moreArticles": {
-      "title": "Más artículos",
       "viewAll": "Ver todos los artículos"
     },
     "newsletter": {

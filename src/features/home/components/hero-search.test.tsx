@@ -37,7 +37,13 @@ const searchBox = () =>
   screen.getByRole("searchbox", { name: enDictionary.search.placeholder });
 
 function renderSearch() {
-  return render(<HeroSearch lang="en" dictionary={enDictionary} />);
+  return render(
+    <HeroSearch
+      lang="en"
+      dictionary={enDictionary}
+      publishedPaths={["series/alpha"]}
+    />
+  );
 }
 
 describe("HeroSearch", () => {
@@ -61,6 +67,31 @@ describe("HeroSearch", () => {
         .getByRole("link", { name: "See all 7 results" })
         .getAttribute("href")
     ).toBe("/en/blog?q=merkle");
+  });
+
+  it("leaves out hits for articles that are not published", async () => {
+    mockUseSearch.mockReturnValue({
+      data: {
+        pages: [
+          {
+            hits: [
+              { ...hit, id: "2", path: "series/draft", title: "Draft" },
+              hit,
+            ],
+            estimatedTotalHits: 2,
+          },
+        ],
+      },
+      isFetching: false,
+      isError: false,
+    });
+    renderSearch();
+    await userEvent.type(searchBox(), "merkle");
+    expect(screen.queryByRole("link", { name: /Draft/ })).toBeNull();
+    expect(screen.getByRole("link", { name: /Alpha/ })).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "See all 1 results" })
+    ).toBeTruthy();
   });
 
   const allArticles = () =>
