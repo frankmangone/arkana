@@ -1,55 +1,67 @@
+import Link from "next/link";
 import { FeaturedPostCard } from "@/components/ui/featured-post-card";
-import { type MasonryBreakpoint } from "@/components/ui/masonry-columns";
-import { InfiniteMasonryFeed } from "@/components/ui/infinite-masonry-feed";
-import { PostPreview } from "@/lib/posts";
+import { PostCard } from "@/components/ui/post-card";
+import { buttonVariants } from "@/components/ui/button";
+import type { PostPreview } from "@/lib/posts";
 import type { Dictionary } from "@/lib/dictionaries";
+import { withLocalePath } from "@/lib/site-config";
+import { SectionHeading } from "./section-heading";
 
-interface LatestArticlesProps {
+interface ArticlesProps {
   lang: string;
   /** Full post archive, newest first. */
   allPosts: PostPreview[];
   dictionary: Dictionary;
 }
 
-// A 4th column only kicks in on genuinely wide monitors (2xl) - narrower than
-// that, four columns would squeeze these text-heavy cards too much.
-const HOME_GRID_BREAKPOINTS: MasonryBreakpoint[] = [
-  { minWidth: 1536, columns: 4 },
-  { minWidth: 1024, columns: 3 },
-  { minWidth: 768, columns: 2 },
-  { minWidth: 0, columns: 1 },
-];
+const MORE_COUNT = 12;
+const SECTION_CLASSNAME =
+  "mx-auto max-w-[96rem] px-4 pt-18 md:px-6 md:pt-28 lg:px-8";
 
-export function LatestArticles({
-  lang,
-  allPosts,
-  dictionary,
-}: LatestArticlesProps) {
-  const [featured, ...rest] = allPosts;
+export function LatestArticle({ lang, allPosts, dictionary }: ArticlesProps) {
+  const [latest] = allPosts;
+
+  if (!latest) return null;
 
   return (
-    <section className="pt-8 md:pt-10">
-      {/* Featured post, full width */}
-      {featured && (
-        <div className="mx-auto mb-10 max-w-6xl px-4 md:px-6 lg:px-8">
-          <p className="eyebrow mb-4 font-semibold text-ink-faint">
-            {dictionary.home.featuredPosts.title}
-          </p>
-          <FeaturedPostCard post={featured} lang={lang} variant="large" />
-        </div>
-      )}
+    <section className={SECTION_CLASSNAME}>
+      <div className="mx-auto max-w-[68rem]">
+        <SectionHeading title={dictionary.home.featuredPosts.title} />
+        <FeaturedPostCard post={latest} lang={lang} variant="large" />
+      </div>
+    </section>
+  );
+}
 
-      {/* Remaining posts, three masonry columns - reading order still goes
-          left-to-right, top-to-bottom, but each column's height is its own,
-          so columns fall out of phase with one another. Infinite-scrolls
-          through the rest of the archive 12 posts at a time. */}
-      <div className="mx-auto max-w-7xl px-4 md:px-6 lg:px-8 2xl:max-w-[96rem]">
-        <InfiniteMasonryFeed
-          posts={rest}
-          lang={lang}
-          breakpoints={HOME_GRID_BREAKPOINTS}
-          endMessage={dictionary.common.endOfFeed}
-        />
+export function MoreArticles({ lang, allPosts, dictionary }: ArticlesProps) {
+  // Everything after the latest article, shown above.
+  const posts = allPosts.slice(1, MORE_COUNT + 1);
+  const blogUrl = withLocalePath(lang, "blog");
+
+  if (posts.length === 0) return null;
+
+  return (
+    <section className={SECTION_CLASSNAME}>
+      <SectionHeading
+        title={dictionary.home.moreArticles.title}
+        link={{ href: blogUrl, label: dictionary.home.moreArticles.viewAll }}
+      />
+      {/* Phones get the first six only */}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 max-md:[&>*:nth-child(n+7)]:hidden">
+        {posts.map((post) => (
+          <PostCard key={post.slug} post={post} lang={lang} />
+        ))}
+      </div>
+      <div className="mt-10 flex justify-center">
+        <Link
+          href={blogUrl}
+          className={buttonVariants({
+            variant: "outline",
+            className: "h-11 px-6",
+          })}
+        >
+          {dictionary.home.moreArticles.viewAll}
+        </Link>
       </div>
     </section>
   );

@@ -9,7 +9,7 @@
       "title": "Continue lendo"
     },
     "featuredPosts": {
-      "title": "Postagem em Destaque",
+      "title": "Artigo mais recente",
       "viewAll": "Ver todas as postagens"
     },
     "recentPosts": {
@@ -17,29 +17,44 @@
       "description": "Explore as últimas dicas e tutoriais da nossa equipe"
     },
     "readingLists": {
-      "title": "Listas de Leitura",
-      "description": "Coleções selecionadas de artigos organizados por tópico para guiar sua jornada de aprendizado.",
-      "viewAll": "Ver listas de leitura"
+      "title": "O que você quer entender?",
+      "viewAll": "Ver todas as listas de leitura",
+      "questions": {
+        "cryptography-101": "Como dois estranhos podem compartilhar um segredo em público?",
+        "blockchain-101": "Como o dinheiro pode existir sem um banco?",
+        "understanding-ai": "O que significa uma máquina aprender?",
+        "the-zk-chronicles": "Como provar que você sabe algo sem revelar?",
+        "elliptic-curves-in-depth": "Por que tanta segurança depende de um único tipo de curva?"
+      }
     },
     "intro": {
       "title": "Bem-vindo à Arkana",
-      "descriptionBig": "Temas complexos, simplificados",
-      "descriptionSmall": "Redescubra a matemática, criptografia, ciência da computação e mais através de artigos envolventes.",
+      "descriptionBig": "Para o arcano ficar familiar",
+      "descriptionSmall": "Criptografia, blockchain, conhecimento zero e IA, explicados desde os primeiros princípios.",
       "meetWriters": "Nossos Escritores",
-      "exploreReadingLists": "Listas de Leitura",
-      "findPosts": "Buscar Artigos"
+      "startWithList": "Comece por uma lista de leitura"
     },
     "userSurvey": {
       "title": "Ajude-nos a melhorar o Arkana",
       "description": "Estamos trabalhando em novas formas de experimentar o aprendizado.\nAjude-nos a melhorar respondendo apenas algumas perguntas.",
       "button": "Fazer a Pesquisa"
+    },
+    "moreArticles": {
+      "title": "Mais artigos",
+      "viewAll": "Ver todos os artigos"
+    },
+    "newsletter": {
+      "description": "Receba um e-mail quando publicarmos algo novo."
     }
   },
   "search": {
     "placeholder": "Buscar artigos...",
     "startTyping": "Comece a digitar para buscar artigos...",
     "searching": "Buscando artigos...",
-    "noResults": "Nenhum artigo encontrado para \"{term}\""
+    "noResults": "Nenhum artigo encontrado para \"{term}\"",
+    "seeAll": "Ver os {count} resultados",
+    "clear": "Limpar busca",
+    "unavailable": "A busca está indisponível no momento"
   },
   "profile": {
     "title": "Perfil",

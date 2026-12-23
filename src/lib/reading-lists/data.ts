@@ -5,6 +5,7 @@ import { ReadingList, ReadingListItem, ReadingListModule } from "./types";
 interface RawTranslation {
   title: string;
   description: string;
+  question?: string;
 }
 
 interface RawItem {
@@ -44,10 +45,7 @@ function loadRawReadingLists(): RawReadingList[] {
   });
 }
 
-function resolveModule(
-  raw: RawModule,
-  lang: string
-): ReadingListModule | null {
+function resolveModule(raw: RawModule, lang: string): ReadingListModule | null {
   const translation = raw.translations[lang];
   if (!translation) {
     return null;
@@ -56,7 +54,11 @@ function resolveModule(
   const items: ReadingListItem[] = raw.items
     .slice()
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-    .map((item) => ({ slug: item.slug, postPath: item.postPath, order: item.order }));
+    .map((item) => ({
+      slug: item.slug,
+      postPath: item.postPath,
+      order: item.order,
+    }));
 
   return {
     slug: raw.slug,
@@ -87,6 +89,7 @@ function resolveReadingList(
     slug: raw.slug,
     title: translation.title,
     description: translation.description,
+    question: translation.question,
     coverImage: raw.coverImage,
     ongoing: raw.ongoing,
     modules,
