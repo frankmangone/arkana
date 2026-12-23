@@ -5,7 +5,7 @@ import { ReadingList, ReadingListItem, ReadingListModule } from "./types";
 interface RawTranslation {
   title: string;
   description: string;
-  question?: string;
+  questions?: string[];
 }
 
 interface RawItem {
@@ -89,7 +89,7 @@ function resolveReadingList(
     slug: raw.slug,
     title: translation.title,
     description: translation.description,
-    question: translation.question,
+    questions: translation.questions,
     coverImage: raw.coverImage,
     ongoing: raw.ongoing,
     modules,

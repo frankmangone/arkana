@@ -17,6 +17,12 @@ interface ReadingListPathsProps {
   allPosts: PostPreview[];
 }
 
+// Rendered on the server, so the pick is made once per build: the homepage
+// changes its questions from deploy to deploy.
+function pickOne(options: string[] | undefined): string | undefined {
+  return options?.[Math.floor(Math.random() * options.length)];
+}
+
 // Every card is one column, so all five match; auto-rows-fr also evens out rows.
 const GRID_CLASSNAME =
   "grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5";
@@ -64,7 +70,7 @@ export function ReadingListPaths(props: ReadingListPathsProps) {
                   )
                 )
               )}
-              question={list.question ?? questions[list.slug]}
+              question={pickOne(list.questions) ?? questions[list.slug]}
               className="lg:min-h-64 xl:min-h-84"
             />
           ))}
