@@ -13,7 +13,7 @@ interface CoverBackdropProps {
 
 const VARIANT_CLASSNAME = {
   side: "inset-y-0 right-0 w-3/5 opacity-40 [mask-image:linear-gradient(to_right,transparent,black)]",
-  full: "inset-0 opacity-40 transition-opacity group-hover:opacity-[0.55] [mask-image:linear-gradient(to_bottom,black,rgba(0,0,0,0.2))]",
+  full: "inset-0 opacity-40 transition-opacity duration-300 ease-out group-hover:opacity-60 [mask-image:linear-gradient(to_bottom,black,rgba(0,0,0,0.2))]",
   page: "inset-x-0 top-0 -z-10 h-[36rem] overflow-hidden opacity-40 [mask-image:linear-gradient(to_bottom,black_20%,transparent)]",
 } as const;
 

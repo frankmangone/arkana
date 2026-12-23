@@ -45,7 +45,7 @@ export function ReadingListCard(props: ReadingListCardProps) {
   return (
     <div
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-md border border-rule transition-[border-color,box-shadow,transform] hover:-translate-y-[3px] hover:border-primary-700 hover:shadow-[0_14px_32px_rgb(0_0_0/0.55)] motion-reduce:hover:translate-y-0",
+        "group relative flex h-full flex-col overflow-hidden rounded-md border border-rule transition-[border-color,box-shadow,translate] duration-300 ease-out hover:-translate-y-[3px] hover:border-primary-700 hover:shadow-[0_14px_32px_rgb(0_0_0/0.55)] motion-reduce:hover:translate-y-0",
         className
       )}
     >
@@ -54,10 +54,10 @@ export function ReadingListCard(props: ReadingListCardProps) {
         className="relative flex min-h-56 flex-1 flex-col"
       >
         <CoverBackdrop src={list.coverImage} variant="full" />
-        {/* Darkens the cover on hover so the text stays readable over it */}
+        {/* Dims the brighter hover cover evenly, so its downward fade stays */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/80 via-black/45 via-60% to-black/20 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+          className="pointer-events-none absolute inset-0 bg-black/30 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 group-focus-within:opacity-100"
         />
 
         {list.ongoing && (
