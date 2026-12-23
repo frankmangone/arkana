@@ -17,6 +17,9 @@ const LANGUAGE_NAMES: Record<string, string> = {
   pt: "Português",
 };
 
+// Left out of the menu until enough is translated; its pages are still built.
+const HIDDEN_LOCALES: string[] = ["pt"];
+
 export function LanguageSwitcher() {
   const pathname = usePathname();
   const router = useRouter();
@@ -45,17 +48,19 @@ export function LanguageSwitcher() {
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[160px]">
-        {languages.map((locale) => (
-          <DropdownMenuItem
-            key={locale}
-            onClick={() => switchLanguage(locale)}
-            className={`${
-              locale === currentLocale ? "text-primary-800" : ""
-            } cursor-pointer py-3 text-base`}
-          >
-            {LANGUAGE_NAMES[locale]}
-          </DropdownMenuItem>
-        ))}
+        {languages
+          .filter((locale) => !HIDDEN_LOCALES.includes(locale))
+          .map((locale) => (
+            <DropdownMenuItem
+              key={locale}
+              onClick={() => switchLanguage(locale)}
+              className={`${
+                locale === currentLocale ? "text-primary-800" : ""
+              } cursor-pointer py-3 text-base`}
+            >
+              {LANGUAGE_NAMES[locale]}
+            </DropdownMenuItem>
+          ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );

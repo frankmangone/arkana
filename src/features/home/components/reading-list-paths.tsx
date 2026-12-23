@@ -23,9 +23,12 @@ function pickOne(options: string[] | undefined): string | undefined {
   return options?.[Math.floor(Math.random() * options.length)];
 }
 
-// Every card is one column, so all five match; auto-rows-fr also evens out rows.
-const GRID_CLASSNAME =
-  "grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5";
+// Cards are 1, 2, 3 or 5 to a row, less the 1rem gaps. A flex row rather than a
+// grid, so a short row (fewer lists in a language) sits centered.
+const ROW_CLASSNAME = "flex flex-wrap justify-center gap-4";
+// h-auto lets the row stretch cards to a shared height.
+const CARD_CLASSNAME =
+  "h-auto w-full sm:w-[calc((100%-1rem)/2)] lg:min-h-64 lg:w-[calc((100%-2rem)/3)] xl:min-h-84 xl:w-[calc((100%-4rem)/5)]";
 
 export function ReadingListPaths(props: ReadingListPathsProps) {
   const { lang, dictionary, readingLists, allPosts } = props;
@@ -53,7 +56,7 @@ export function ReadingListPaths(props: ReadingListPathsProps) {
           label: dictionary.home.readingLists.viewAll,
         }}
       />
-      <div className={GRID_CLASSNAME}>
+      <div className={ROW_CLASSNAME}>
         {[...readingLists]
           .sort((a, b) => rank(a.slug) - rank(b.slug))
           .map((list) => (
@@ -71,7 +74,7 @@ export function ReadingListPaths(props: ReadingListPathsProps) {
                 )
               )}
               question={pickOne(list.questions) ?? questions[list.slug]}
-              className="lg:min-h-64 xl:min-h-84"
+              className={CARD_CLASSNAME}
             />
           ))}
       </div>

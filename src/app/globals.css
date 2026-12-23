@@ -940,8 +940,9 @@ h6[id] {
   scroll-margin-top: 88px; /* Matches the sticky h-16 navbar + breathing room */
 }
 
-/* Optional: highlight the section that's being linked to */
-:target {
+/* Optional: highlight the section that's being linked to. Not the homepage
+   reading lists: the hero button scrolls there, and the flash only distracts */
+:target:not(#reading-lists) {
   animation: highlight 2s ease;
 }
 
