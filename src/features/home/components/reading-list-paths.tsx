@@ -17,14 +17,9 @@ interface ReadingListPathsProps {
   allPosts: PostPreview[];
 }
 
-// Five cards: one row from xl, 3 + 2 from lg, two per row from sm.
-const GRID_CLASSNAME = [
-  "grid grid-cols-1 gap-4",
-  "sm:grid-cols-2 sm:[&>*:last-child:nth-child(odd)]:col-span-2",
-  "lg:grid-cols-6 lg:[&>*]:col-span-2",
-  "lg:[&>*:nth-child(4):nth-last-child(2)]:col-span-3 lg:[&>*:nth-child(5):last-child]:col-span-3",
-  "xl:grid-cols-5 xl:[&>*]:!col-span-1",
-].join(" ");
+// Every card is one column, so all five match; auto-rows-fr also evens out rows.
+const GRID_CLASSNAME =
+  "grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5";
 
 export function ReadingListPaths(props: ReadingListPathsProps) {
   const { lang, dictionary, readingLists, allPosts } = props;
