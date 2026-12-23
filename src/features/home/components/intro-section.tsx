@@ -24,9 +24,9 @@ export function IntroSection(props: IntroSectionProps) {
       </div>
 
       {/* z-20: the search results must cover the cards below the hero */}
-      <div className="relative z-20 mx-auto max-w-[96rem] px-4 pb-12 pt-16 md:px-6 lg:px-8">
+      <div className="relative z-20 mx-auto max-w-[96rem] px-6 pb-12 pt-16 md:px-10 lg:px-16 2xl:px-8">
         <div className="max-w-[52rem]">
-          <h1 className="display-title mb-6 !text-[clamp(2.75rem,6.75vw,5.25rem)] text-ink-on-brand-title">
+          <h1 className="display-title mb-6 !text-[clamp(3rem,9vw,5.25rem)] text-ink-on-brand-title">
             <DecryptedText text={dictionary.home.intro.descriptionBig} />
           </h1>
           <p className="mb-8 max-w-[44ch] text-xl leading-relaxed text-ink-on-brand-soft">
