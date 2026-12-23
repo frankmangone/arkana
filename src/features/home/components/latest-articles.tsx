@@ -33,7 +33,13 @@ export function LatestArticle({ lang, allPosts, dictionary }: ArticlesProps) {
   );
 }
 
-export function MoreArticles({ lang, allPosts, dictionary }: ArticlesProps) {
+interface MoreArticlesProps extends ArticlesProps {
+  /** Spans the grid between the first and second rows of cards. */
+  children?: React.ReactNode;
+}
+
+export function MoreArticles(props: MoreArticlesProps) {
+  const { lang, allPosts, dictionary, children } = props;
   // Everything after the latest article, shown above.
   const posts = allPosts.slice(1, MORE_COUNT + 1);
   const blogUrl = withLocalePath(lang, "blog");
@@ -41,16 +47,14 @@ export function MoreArticles({ lang, allPosts, dictionary }: ArticlesProps) {
   if (posts.length === 0) return null;
 
   return (
-    <section className={SECTION_CLASSNAME}>
-      <SectionHeading
-        title={dictionary.home.moreArticles.title}
-        link={{ href: blogUrl, label: dictionary.home.moreArticles.viewAll }}
-      />
-      {/* Phones get the first six only */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 max-md:[&>*:nth-child(n+7)]:hidden">
+    // No heading: these carry on from the latest article above.
+    <section className="mx-auto max-w-[96rem] px-4 pt-6 md:px-6 lg:px-8">
+      {/* Phones get the first six cards only (cards are divs) */}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 max-md:[&>div:nth-of-type(n+7)]:hidden">
         {posts.map((post) => (
           <PostCard key={post.slug} post={post} lang={lang} />
         ))}
+        {children}
       </div>
       <div className="mt-10 flex justify-center">
         <Link

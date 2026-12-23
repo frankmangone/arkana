@@ -27,11 +27,22 @@ describe("MoreArticles", () => {
     const shown = screen.getAllByRole("article").map((el) => el.textContent);
     expect(shown).toEqual(posts.slice(1, 13).map((post) => post.title));
 
-    const links = screen.getAllByRole("link", {
-      name: enDictionary.home.moreArticles.viewAll,
-    });
-    expect(links).toHaveLength(2);
-    expect(links[1].getAttribute("href")).toBe("/en/blog");
+    expect(
+      screen
+        .getByRole("link", { name: enDictionary.home.moreArticles.viewAll })
+        .getAttribute("href")
+    ).toBe("/en/blog");
+    expect(screen.queryByRole("heading")).toBeNull();
     expect(screen.queryByRole("navigation")).toBeNull();
+  });
+
+  it("places what it is given inside the article grid", () => {
+    render(
+      <MoreArticles lang="en" allPosts={posts} dictionary={enDictionary}>
+        <aside>signup</aside>
+      </MoreArticles>
+    );
+    const grid = screen.getAllByRole("article")[0].parentElement;
+    expect(screen.getByRole("complementary").parentElement).toBe(grid);
   });
 });

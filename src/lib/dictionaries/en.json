@@ -17,7 +17,7 @@
       "description": "Explore the latest insights and tutorials from our team"
     },
     "readingLists": {
-      "title": "What do you want to understand?",
+      "title": "What do you want to learn today?",
       "viewAll": "See all reading lists",
       "questions": {
         "cryptography-101": "How can two strangers share a secret in public?",
@@ -32,7 +32,7 @@
       "meetWriters": "Meet the Writers",
       "descriptionBig": "Making the arcane feel familiar",
       "descriptionSmall": "Cryptography, blockchain, zero-knowledge and AI, explained from the first principle up.",
-      "startWithList": "Start with a reading list"
+      "startWithList": "Start a reading list"
     },
     "userSurvey": {
       "title": "Help us improve Arkana",
@@ -40,7 +40,6 @@
       "button": "Take the Survey"
     },
     "moreArticles": {
-      "title": "More articles",
       "viewAll": "See all articles"
     },
     "newsletter": {

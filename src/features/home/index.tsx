@@ -42,8 +42,9 @@ export async function HomePage(props: HomePageProps) {
         allPosts={allPosts}
       />
       <LatestArticle lang={lang} allPosts={allPosts} dictionary={dict} />
-      <SubscribeBanner dictionary={dict} />
-      <MoreArticles lang={lang} allPosts={allPosts} dictionary={dict} />
+      <MoreArticles lang={lang} allPosts={allPosts} dictionary={dict}>
+        <SubscribeBanner dictionary={dict} />
+      </MoreArticles>
     </>
   );
 }

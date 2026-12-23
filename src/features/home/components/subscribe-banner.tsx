@@ -46,8 +46,10 @@ export function SubscribeBanner(props: SubscribeBannerProps) {
   const buttonLabel = isSubmitting ? modal.subscribing : modal.subscribe;
 
   return (
-    <section className="mx-auto max-w-[96rem] px-4 pt-18 md:px-6 md:pt-28 lg:px-8">
-      <div className="mx-auto grid max-w-[76rem] overflow-hidden rounded-md border border-rule bg-gradient-to-b from-primary-100/50 to-transparent md:grid-cols-[1fr_minmax(20rem,27rem)]">
+    // Placed by row, not by DOM order, so it follows the first row of cards at
+    // every column count. When it renders nothing, the cards close up.
+    <section className="col-span-full row-start-2 mx-auto w-full max-w-[76rem] py-4 md:py-8">
+      <div className="grid overflow-hidden rounded-md border border-rule bg-gradient-to-b from-primary-100/50 to-transparent md:grid-cols-[1fr_minmax(20rem,27rem)]">
         <div className="relative min-h-36" aria-hidden="true">
           <div
             className="absolute inset-0 [mask-image:linear-gradient(to_bottom,black_55%,transparent_98%)] md:[mask-image:linear-gradient(to_right,black_60%,transparent_100%)]"
