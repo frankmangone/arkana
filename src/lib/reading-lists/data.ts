@@ -29,6 +29,7 @@ interface RawReadingList {
 }
 
 const DATA_DIR = path.join(process.cwd(), "src", "data", "reading-lists");
+const CONTENT_DIR = path.join(process.cwd(), "src", "data", "content");
 
 // Deliberately uncached: these JSON files are hand-edited during local dev, and
 // Next's file watcher doesn't know to invalidate a plain fs.readFileSync() call
@@ -45,6 +46,11 @@ function loadRawReadingLists(): RawReadingList[] {
   });
 }
 
+// A module can be translated before its articles are.
+function isPublished(postPath: string, lang: string): boolean {
+  return fs.existsSync(path.join(CONTENT_DIR, lang, `${postPath}.md`));
+}
+
 function resolveModule(raw: RawModule, lang: string): ReadingListModule | null {
   const translation = raw.translations[lang];
   if (!translation) {
@@ -52,13 +58,17 @@ function resolveModule(raw: RawModule, lang: string): ReadingListModule | null {
   }
 
   const items: ReadingListItem[] = raw.items
-    .slice()
+    .filter((item) => isPublished(item.postPath, lang))
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
     .map((item) => ({
       slug: item.slug,
       postPath: item.postPath,
       order: item.order,
     }));
+
+  if (items.length === 0) {
+    return null;
+  }
 
   return {
     slug: raw.slug,
