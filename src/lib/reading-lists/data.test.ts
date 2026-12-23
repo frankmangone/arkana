@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from "vitest";
 const raw = {
   slug: "ai",
   translations: {
-    en: { title: "AI", description: "d", question: "Can machines learn?" },
+    en: { title: "AI", description: "d", questions: ["Can machines learn?", "What is a neuron?"] },
     es: { title: "IA", description: "d" },
   },
   modules: [
@@ -28,10 +28,11 @@ vi.mock("fs", () => ({
 import { getAllReadingListsForLang } from "./data";
 
 describe("getAllReadingListsForLang", () => {
-  it("passes through a translation's question when the JSON has one", () => {
-    expect(getAllReadingListsForLang("en")[0].question).toBe(
-      "Can machines learn?"
-    );
-    expect(getAllReadingListsForLang("es")[0].question).toBeUndefined();
+  it("passes through a translation's questions when the JSON has them", () => {
+    expect(getAllReadingListsForLang("en")[0].questions).toEqual([
+      "Can machines learn?",
+      "What is a neuron?",
+    ]);
+    expect(getAllReadingListsForLang("es")[0].questions).toBeUndefined();
   });
 });
