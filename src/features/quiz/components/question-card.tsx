@@ -99,6 +99,10 @@ function initialResponseReport(question: Question): ResponseReport {
     case QUESTION_TYPES.SEQUENCING:
       // Always reorderable, and the initial (delivered) order is always submittable.
       return { response: { order: question.steps.map((step) => step.id) }, canSubmit: true };
+    case QUESTION_TYPES.MULTI_CHOICE:
+      // A question may have no correct options, so picking nothing is a
+      // submittable answer too.
+      return { response: { selectedOptionIds: [] }, canSubmit: true };
     default:
       // Everything else needs at least one interaction before it can be
       // submitted.

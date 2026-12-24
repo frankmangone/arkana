@@ -84,11 +84,13 @@ const styles = {
         ? "[&_[data-slot=slider-range]]:bg-teal [&_[data-slot=slider-thumb]]:border-teal"
         : "[&_[data-slot=slider-range]]:bg-magenta [&_[data-slot=slider-thumb]]:border-magenta")
   ),
-  // Sits where the slider's value readout does, so typed rows keep the
-  // same label-left / value-right rhythm as slider rows.
-  typedField: "flex shrink-0 items-center gap-2",
+  // Label stacked right above its input - on opposite ends of a wide card
+  // they don't read as belonging together.
+  typedRow: "flex flex-col items-start gap-2",
+  typedLabel: "text-[15px] leading-snug text-ink-body",
+  typedField: "flex items-center gap-2",
   typedInput: (revealed: boolean, passes: boolean | null) => cn(
-    "h-9 w-28 text-right font-mono text-[15px] font-medium text-ink-heading",
+    "h-9 w-40 font-mono text-[15px] font-medium text-ink-heading",
     "aria-[invalid=true]:border-magenta",
     revealed && (passes ? "border-teal" : "border-magenta"),
     gradedTone(revealed, passes)
@@ -166,34 +168,32 @@ export function RangeQuestionRenderer({
           const invalid = draft.trim() !== "" && value === undefined;
 
           return (
-            <div key={range.id} className={styles.row}>
-              <div className={styles.labelRow}>
-                <label htmlFor={inputId} className={styles.label}>
-                  <LatexText inline>{range.label}</LatexText>
-                </label>
-                <span className={styles.typedField}>
-                  <Input
-                    id={inputId}
-                    type="text"
-                    // iOS's decimal keypad has no minus key, so fall back to
-                    // the full keyboard when negative answers are possible.
-                    inputMode={range.min < 0 ? "text" : "decimal"}
-                    autoComplete="off"
-                    spellCheck={false}
-                    value={draft}
-                    onChange={(event) => setDraft(range.id, event.target.value)}
-                    disabled={revealed}
-                    aria-invalid={invalid}
-                    // Same as the slider: locked (not dimmed) once graded, so
-                    // the teal/magenta grading color reads at full strength.
-                    style={revealed ? { opacity: 1 } : undefined}
-                    className={styles.typedInput(revealed, passes)}
-                  />
-                  {range.unit && (
-                    <span className={styles.value(revealed, passes)}>{range.unit}</span>
-                  )}
-                </span>
-              </div>
+            <div key={range.id} className={styles.typedRow}>
+              <label htmlFor={inputId} className={styles.typedLabel}>
+                <LatexText inline>{range.label}</LatexText>
+              </label>
+              <span className={styles.typedField}>
+                <Input
+                  id={inputId}
+                  type="text"
+                  // iOS's decimal keypad has no minus key, so fall back to
+                  // the full keyboard when negative answers are possible.
+                  inputMode={range.min < 0 ? "text" : "decimal"}
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={draft}
+                  onChange={(event) => setDraft(range.id, event.target.value)}
+                  disabled={revealed}
+                  aria-invalid={invalid}
+                  // Same as the slider: locked (not dimmed) once graded, so
+                  // the teal/magenta grading color reads at full strength.
+                  style={revealed ? { opacity: 1 } : undefined}
+                  className={styles.typedInput(revealed, passes)}
+                />
+                {range.unit && (
+                  <span className={styles.value(revealed, passes)}>{range.unit}</span>
+                )}
+              </span>
               {correctValueHint}
             </div>
           );

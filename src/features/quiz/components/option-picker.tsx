@@ -84,7 +84,8 @@ export function OptionPicker({
     setSelected(next);
     reportResponse({
       response: { selectedOptionIds: next },
-      canSubmit: next.length > 0,
+      // Zero picks is a valid multi-choice answer ("none of these").
+      canSubmit: allowMultiple || next.length > 0,
     });
   };
 
