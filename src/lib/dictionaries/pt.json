@@ -202,7 +202,7 @@
     "correctValue": "Resposta correta: {value}",
     "matchingHint": "Toque em um termo e depois na sua correspondência.",
     "singleChoiceHint": "Escolha uma resposta.",
-    "multiChoiceHint": "Escolha todas as que se aplicam.",
+    "multiChoiceHint": "Escolha todas as que se aplicam, se houver.",
     "sequencingHint": "Arraste para reordenar, ou use as setas.",
     "rangeHint": "Arraste o controle até sua estimativa.",
     "numberHint": "Digite sua resposta.",

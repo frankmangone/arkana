@@ -202,7 +202,7 @@
     "correctValue": "Correct answer: {value}",
     "matchingHint": "Tap a term, then tap its match.",
     "singleChoiceHint": "Choose one answer.",
-    "multiChoiceHint": "Choose all that apply.",
+    "multiChoiceHint": "Choose all that apply, if any.",
     "sequencingHint": "Drag to reorder, or use the arrows.",
     "rangeHint": "Drag the slider to your estimate.",
     "numberHint": "Type your answer.",
