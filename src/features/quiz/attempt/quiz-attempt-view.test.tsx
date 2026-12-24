@@ -1,10 +1,17 @@
 import { StrictMode } from "react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const mockStartAttempt = vi.fn();
 const mockGetNextQuestion = vi.fn();
+const mockPost = vi.fn();
+
+// completeAttempt runs for real on top of this client, so the results tests
+// cover how the actual API response is handled.
+vi.mock("@/lib/api/client", () => ({
+  default: { post: (...args: unknown[]) => mockPost(...args) },
+}));
 
 vi.mock("@/lib/api/services/quiz", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/api/services/quiz")>();
@@ -65,6 +72,16 @@ describe("QuizAttemptView", () => {
   beforeEach(() => {
     mockStartAttempt.mockReset();
     mockGetNextQuestion.mockReset();
+    mockPost.mockReset();
+    // jsdom has no matchMedia, which the results card's glyph rail relies on.
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("starts an attempt then fetches the first question", async () => {
@@ -120,5 +137,40 @@ describe("QuizAttemptView", () => {
     expect(screen.getByRole("button", { name: "Skip" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Continue" })).not.toBeInTheDocument();
     expect(mockGetNextQuestion).toHaveBeenCalledWith("att-1", "en");
+  });
+
+  // A perfect run has nothing to review: the API should send an empty list,
+  // but has also sent null, which used to crash the whole page.
+  it.each([
+    ["an empty list", []],
+    ["null", null],
+  ])("shows the results of a perfect run when the review posts are %s", async (_, reviewPostPaths) => {
+    mockStartAttempt.mockResolvedValue({ attemptId: "att-1", totalQuestions: 1 });
+    mockGetNextQuestion.mockResolvedValue({
+      question: null,
+      position: 1,
+      totalQuestions: 1,
+      done: true,
+    });
+    mockPost.mockResolvedValue({ data: { score: 100, passed: true, reviewPostPaths } });
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <QuizAttemptView
+          lang="en"
+          listSlug="cryptography-101"
+          moduleSlug="asymmetric-cryptography-basics"
+          backUrl="/en/reading-lists/cryptography-101"
+          dictionary={dictionary}
+          reviewTargets={{}}
+        />
+      </QueryClientProvider>
+    );
+
+    expect(await screen.findByText("Quiz complete!")).toBeInTheDocument();
+    expect(mockPost).toHaveBeenCalledWith("/api/quiz-attempts/att-1/complete");
   });
 });

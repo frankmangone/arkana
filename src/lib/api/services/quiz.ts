@@ -138,7 +138,8 @@ export async function completeAttempt(attemptId: string): Promise<CompleteAttemp
   const response = await apiClient.post<CompleteAttemptResponse>(
     `/api/quiz-attempts/${attemptId}/complete`
   );
-  return response.data;
+  // The backend has sent null here for a perfect run (a nil Go slice).
+  return { ...response.data, reviewPostPaths: response.data.reviewPostPaths ?? [] };
 }
 
 // ============ Question flags ============
