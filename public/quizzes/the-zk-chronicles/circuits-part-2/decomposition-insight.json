@@ -7,12 +7,12 @@
       {
         "id": "opt1",
         "text": "If the entire circuit result is correct, each individual gate must be correctly computed",
-        "isCorrect": true
+        "isCorrect": false
       },
       {
         "id": "opt2",
         "text": "If each gate is correct, the entire circuit must be correct",
-        "isCorrect": false
+        "isCorrect": true
       },
       {
         "id": "opt3",
@@ -25,7 +25,7 @@
         "isCorrect": false
       }
     ],
-    "feedback": "The key insight is that correctness of the entire circuit implies correctness of each individual gate. This allows us to decompose the verification problem into checking individual gates rather than the entire circuit at once."
+    "feedback": "The key insight is that if every gate was correctly computed, then the result of the entire circuit is guaranteed to be correct. This allows us to decompose the verification problem into checking individual gates. The opposite isn't always true: a wrong gate can go unnoticed, for example if its result is later multiplied by 0."
   },
   "es": {
     "question": "¿Cuál es la observación clave que nos permite descomponer la verificación de evaluación de circuitos?",
@@ -33,12 +33,12 @@
       {
         "id": "opt1",
         "text": "Si el resultado de todo el circuito es correcto, cada compuerta individual debe estar correctamente calculada",
-        "isCorrect": true
+        "isCorrect": false
       },
       {
         "id": "opt2",
         "text": "Si cada compuerta es correcta, todo el circuito debe ser correcto",
-        "isCorrect": false
+        "isCorrect": true
       },
       {
         "id": "opt3",
@@ -51,6 +51,6 @@
         "isCorrect": false
       }
     ],
-    "feedback": "La observación clave es que la corrección de todo el circuito implica la corrección de cada compuerta individual. Esto nos permite descomponer el problema de verificación en verificar compuertas individuales en lugar de todo el circuito a la vez."
+    "feedback": "La observación clave es que si cada compuerta fue calculada correctamente, entonces el resultado de todo el circuito es necesariamente correcto. Esto nos permite descomponer el problema de verificación en verificar compuertas individuales. Lo contrario no siempre es cierto: una compuerta incorrecta puede pasar desapercibida, por ejemplo si su resultado luego se multiplica por 0."
   }
 }
