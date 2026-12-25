@@ -41,7 +41,6 @@ export function ContinueReadingCard(props: ContinueReadingCardProps) {
         dictionary={dictionary}
         titleFor={(postPath) => titles[postPath]}
         resume={!!progress.next && progress.next.postPath in positions}
-        className="rounded-md border border-rule px-5"
       />
     </section>
   );

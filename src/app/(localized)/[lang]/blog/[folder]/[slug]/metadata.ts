@@ -38,6 +38,7 @@ export async function generateMetadata({
     tags: post.metadata.tags,
     keywords: post.metadata.tags,
     availableLanguages,
+    noindex: post.metadata.visible === false,
     markdownUrl: postMarkdownUrl(lang, folder, slug),
   });
 }

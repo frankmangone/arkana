@@ -26,8 +26,7 @@ export function ReadingListsTab(props: ReadingListsTabProps) {
   const group = (heading: string, items: ListProgress[]) => (
     <section className="mb-8">
       <h2 className="eyebrow mb-3.5">{heading}</h2>
-      <div className="h-px bg-rule" />
-      <div className="divide-y divide-rule">
+      <div className="space-y-4">
         {items.map((progress) => (
           <ProgressRow
             key={progress.list.slug}

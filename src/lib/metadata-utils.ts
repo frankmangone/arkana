@@ -25,6 +25,7 @@ interface BaseMetadataOptions {
   availableLanguages?: string[]; // languages this page exists in; defaults to all
   canonicalPath?: string; // canonical target when this URL is a duplicate (defaults to path)
   markdownUrl?: string; // absolute URL of a markdown version of this page, advertised to agents
+  noindex?: boolean; // keeps the page out of search engines
 }
 
 export function generateBaseMetadata({
@@ -43,6 +44,7 @@ export function generateBaseMetadata({
   availableLanguages,
   canonicalPath,
   markdownUrl,
+  noindex,
 }: BaseMetadataOptions): Metadata {
   const effectivePath = canonicalPath ?? path;
   const fullPath = effectivePath ? `/${lang}/${effectivePath}` : `/${lang}`;
@@ -67,6 +69,8 @@ export function generateBaseMetadata({
   const metadata: Metadata = {
     title,
     description,
+    // Left out otherwise: a page's `robots` replaces the layout's.
+    ...(noindex && { robots: { index: false, follow: false } }),
     metadataBase: new URL(SITE_URL),
     alternates: {
       canonical: canonicalUrl,
