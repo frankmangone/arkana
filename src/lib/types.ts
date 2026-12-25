@@ -5,6 +5,7 @@ export interface Post {
 
 export interface PostMetadata {
   title: string;
+  titleTag?: string; // <title> of the post page; defaults to title
   date: string;
   author: string;
   tags: string[];

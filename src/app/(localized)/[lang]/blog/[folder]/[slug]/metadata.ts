@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { PageProps } from "./page";
 import { getPostBySlug } from "@/features/posts/actions";
 import { generateBaseMetadata } from "@/lib/metadata-utils";
+import { postPageTitle } from "@/lib/posts/page-title";
 import { getAvailablePostLanguages } from "@/lib/posts/translations";
 import { postMarkdownUrl } from "@/lib/agent-content/urls";
 
@@ -26,7 +27,7 @@ export async function generateMetadata({
   return generateBaseMetadata({
     lang,
     path: `blog/${fullSlug}`,
-    title: `${post.metadata.title} | Arkana`,
+    title: postPageTitle(post.metadata),
     description: post.metadata.description!,
     image,
     ogTitle: post.metadata.title,
