@@ -11,8 +11,6 @@ interface ProgressRowProps {
   dictionary: Dictionary;
   /** Title of an article by its post path, for the "next" link. */
   titleFor: (postPath: string) => string | undefined;
-  /** Styles the row's own box (border, padding), so the backdrop reaches its edges. */
-  className?: string;
   /**
    * The reader left the next article partway. The row then offers to resume
    * it instead of just pointing to it.
@@ -21,7 +19,7 @@ interface ProgressRowProps {
 }
 
 export function ProgressRow(props: ProgressRowProps) {
-  const { progress, lang, dictionary, titleFor, className, resume } = props;
+  const { progress, lang, dictionary, titleFor, resume } = props;
   const { list, readCount, total, next, complete } = progress;
 
   const count = dictionary.profile.readOf
@@ -29,7 +27,7 @@ export function ProgressRow(props: ProgressRowProps) {
     .replace("{total}", String(total));
 
   return (
-    <div className={`relative overflow-hidden py-5 ${className ?? ""}`}>
+    <div className="relative overflow-hidden rounded-md border border-rule p-5">
       <CoverBackdrop src={list.coverImage} />
       <div className="relative">
         <div className="flex items-baseline justify-between gap-4">

@@ -22,18 +22,18 @@ const progress = {
 };
 
 describe("ProgressRow", () => {
-  it("lets the caller style the row's own box, so the backdrop reaches its edges", () => {
+  it("draws its own padded box, so the backdrop reaches the edges but the text doesn't", () => {
     const { container } = render(
       <ProgressRow
         progress={progress}
         lang="en"
         dictionary={enDictionary}
         titleFor={() => undefined}
-        className="rounded-md border px-5"
       />
     );
     const root = container.firstElementChild as HTMLElement;
     expect(root.className).toContain("border");
+    expect(root.className).toContain("p-5");
     expect(root.className).toContain("overflow-hidden");
   });
 
