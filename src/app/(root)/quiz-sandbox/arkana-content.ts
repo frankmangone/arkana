@@ -6,6 +6,9 @@ interface ArkanaContentQuestion {
   type: string;
   difficulty: 1 | 2 | 3;
   answerKey: Record<string, unknown>;
+  /** Dynamic questions only: one full set of values for the {{name}}
+   * placeholders. The backend draws new ones for every attempt. */
+  example?: Record<string, number>;
   translations: Record<
     string,
     {
@@ -28,6 +31,34 @@ function isArkanaContentFile(value: unknown): value is ArkanaContentFile {
   );
 }
 
+const PLACEHOLDER = /\{\{([a-zA-Z][a-zA-Z0-9_]*)\}\}/g;
+const NUMERIC_FIELDS = new Set(["value", "tolerance", "min", "max", "step"]);
+
+/**
+ * Fills in a dynamic question's {{name}} placeholders. Mirrors RenderJSON in
+ * arkana-backend's features/quizzes/dynamic: a placeholder on its own in a
+ * numeric field becomes a number, and unknown names (such as a fill_blank
+ * question's blanks) are left alone.
+ */
+function fillIn<T>(node: T, values: Record<string, number>, field = ""): T {
+  if (typeof node === "string") {
+    const text = node.replace(PLACEHOLDER, (match, name: string) =>
+      Object.hasOwn(values, name) ? String(values[name]) : match
+    );
+    const isNumber = NUMERIC_FIELDS.has(field) && text !== node && !Number.isNaN(Number(text));
+    return (isNumber ? Number(text) : text) as T;
+  }
+  if (Array.isArray(node)) {
+    return node.map((child) => fillIn(child, values, field)) as T;
+  }
+  if (typeof node === "object" && node !== null) {
+    return Object.fromEntries(
+      Object.entries(node).map(([key, child]) => [key, fillIn(child, values, key)])
+    ) as T;
+  }
+  return node;
+}
+
 /**
  * Flattens one arkana-content question - `slug`, per-language
  * `translations.<lang>.prompt`/`content`, and a top-level `answerKey` - into
@@ -35,7 +66,8 @@ function isArkanaContentFile(value: unknown): value is ArkanaContentFile {
  * Mirrors `toQuestion()` in `src/lib/api/services/quiz.ts`, which does the
  * same flattening for the real backend's `content`-nested wire format.
  */
-function toFixture(question: ArkanaContentQuestion, lang: string): QuestionFixture | null {
+function toFixture(source: ArkanaContentQuestion, lang: string): QuestionFixture | null {
+  const question = source.example ? fillIn(source, source.example) : source;
   const translation = question.translations[lang];
   if (!translation) return null;
 
