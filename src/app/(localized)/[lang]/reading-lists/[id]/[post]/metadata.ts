@@ -53,5 +53,6 @@ export async function generateMetadata({
     keywords: post.metadata.tags,
     canonicalPath: `blog/${postFromReadingList.postPath}`,
     availableLanguages,
+    noindex: post.metadata.visible === false,
   });
 }
