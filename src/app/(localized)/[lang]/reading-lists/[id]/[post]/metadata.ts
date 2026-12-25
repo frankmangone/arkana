@@ -3,6 +3,7 @@ import { getPostBySlug } from "@/features/posts/actions";
 import { ReadingListPostPageProps } from "./page";
 import { getPostFromReadingList } from "@/lib/reading-lists";
 import { generateBaseMetadata } from "@/lib/metadata-utils";
+import { postPageTitle } from "@/lib/posts/page-title";
 import { getAvailablePostLanguages } from "@/lib/posts/translations";
 
 export async function generateMetadata({
@@ -40,7 +41,7 @@ export async function generateMetadata({
   return generateBaseMetadata({
     lang,
     path: `reading-lists/${id}/${postId}`,
-    title: `${post.metadata.title} | Arkana`,
+    title: postPageTitle(post.metadata),
     description: post.metadata.description!,
     image,
     ogTitle: post.metadata.title,
