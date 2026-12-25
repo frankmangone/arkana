@@ -3,8 +3,8 @@
 import { BucketSortQuestionRenderer } from "@/features/quiz/components/bucket-sort-question";
 import { ChoiceQuestionRenderer } from "@/features/quiz/components/choice-question";
 import { FillBlankQuestionRenderer } from "@/features/quiz/components/fill-blank-question";
+import { InputQuestionRenderer } from "@/features/quiz/components/input-question";
 import { MatchingQuestionRenderer } from "@/features/quiz/components/matching-question";
-import { RangeQuestionRenderer } from "@/features/quiz/components/range-question";
 import { SequencingQuestionRenderer } from "@/features/quiz/components/sequencing-question";
 import { QUESTION_TYPES } from "../lib/enums";
 import type { Question, QuizzesDictionary } from "@/features/quiz/types";
@@ -22,8 +22,8 @@ export function QuestionRenderer({ question, dictionary }: QuestionRendererProps
       return <ChoiceQuestionRenderer question={question} dictionary={dictionary} />;
     case QUESTION_TYPES.SEQUENCING:
       return <SequencingQuestionRenderer question={question} dictionary={dictionary} />;
-    case QUESTION_TYPES.RANGE:
-      return <RangeQuestionRenderer question={question} dictionary={dictionary} />;
+    case QUESTION_TYPES.INPUT:
+      return <InputQuestionRenderer question={question} dictionary={dictionary} />;
     case QUESTION_TYPES.MATCHING:
       return <MatchingQuestionRenderer question={question} dictionary={dictionary} />;
     case QUESTION_TYPES.BUCKET_SORT:

@@ -20,6 +20,8 @@ const MAX_REASON_LENGTH = 1000;
 
 interface ReportQuestionButtonProps {
   questionUuid: string;
+  /** The question's text, as shown to the reader. */
+  prompt: string;
   dictionary: QuizzesDictionary;
 }
 
@@ -34,7 +36,7 @@ const styles = {
   submitButton: "bg-none bg-primary-700 text-ink-on-brand hover:bg-primary-800",
 };
 
-export function ReportQuestionButton({ questionUuid, dictionary }: ReportQuestionButtonProps) {
+export function ReportQuestionButton({ questionUuid, prompt, dictionary }: ReportQuestionButtonProps) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const flagQuestion = useFlagQuestion();
@@ -58,7 +60,7 @@ export function ReportQuestionButton({ questionUuid, dictionary }: ReportQuestio
     if (!reason.trim() || reason.length > MAX_REASON_LENGTH) return;
 
     try {
-      await flagQuestion.mutateAsync({ questionUuid, reason: reason.trim() });
+      await flagQuestion.mutateAsync({ questionUuid, reason: reason.trim(), prompt });
       trackEvent(EVENTS.QUESTION_FLAGGED);
       toast.success(strings.success);
       handleOpenChange(false);

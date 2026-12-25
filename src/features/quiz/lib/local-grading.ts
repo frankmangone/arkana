@@ -7,8 +7,8 @@ import type {
   FillBlankAnswerKey,
   FillBlankResponse,
   QuestionResponse,
-  RangeAnswerKey,
-  RangeResponse,
+  InputAnswerKey,
+  InputResponse,
   SequencingAnswerKey,
   SequencingResponse,
 } from "@/features/quiz/types";
@@ -36,7 +36,7 @@ function gradeAssignments(key: AssignmentsAnswerKey, response: AssignmentsRespon
   return wanted.every(([id, want]) => response.assignments[id] === want);
 }
 
-function gradeRange(key: RangeAnswerKey, response: RangeResponse): boolean {
+function gradeInput(key: InputAnswerKey, response: InputResponse): boolean {
   return Object.entries(key.correctValues).every(([id, want]) => {
     const got = response.values[id];
     if (got === undefined) return false;
@@ -63,8 +63,8 @@ function grade(type: string, answerKey: AnswerKey, response: QuestionResponse): 
     case QUESTION_TYPES.MATCHING:
     case QUESTION_TYPES.BUCKET_SORT:
       return gradeAssignments(answerKey as AssignmentsAnswerKey, response as AssignmentsResponse);
-    case QUESTION_TYPES.RANGE:
-      return gradeRange(answerKey as RangeAnswerKey, response as RangeResponse);
+    case QUESTION_TYPES.INPUT:
+      return gradeInput(answerKey as InputAnswerKey, response as InputResponse);
     case QUESTION_TYPES.SEQUENCING:
       return gradeSequencing(answerKey as SequencingAnswerKey, response as SequencingResponse);
     case QUESTION_TYPES.FILL_IN_THE_BLANKS:

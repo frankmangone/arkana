@@ -9,7 +9,6 @@ import {
   ListChecks,
   ListOrdered,
   PencilLine,
-  SlidersHorizontal,
   type LucideIcon,
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -23,10 +22,6 @@ import {
 import { DifficultyPill } from "@/features/quiz/components/difficulty-pill";
 import { GlyphRail } from "@/features/quiz/components/glyph-rail";
 import { QuestionRenderer } from "@/features/quiz/components/question-renderer";
-import {
-  initialRangeReport,
-  isTypedRangeQuestion,
-} from "@/features/quiz/components/range-question";
 import { cn } from "@/lib/utils";
 import type {
   AnswerKey,
@@ -38,26 +33,15 @@ import type {
 } from "@/features/quiz/types";
 import { QUESTION_TYPES } from "../lib/enums";
 
-// "range_number" is a display variant of "range" (every value typed, none
-// slid), not a type of its own - grading and the wire shape are identical.
-type QuestionTypeLabel = Question["type"] | "range_number";
-
-const TYPE_ICONS: Record<QuestionTypeLabel, LucideIcon> = {
+const TYPE_ICONS: Record<Question["type"], LucideIcon> = {
   single_choice: Circle,
   multi_choice: ListChecks,
   matching: Link2,
-  range: SlidersHorizontal,
-  range_number: Calculator,
+  input: Calculator,
   sequencing: ListOrdered,
   bucket_sort: Boxes,
   fill_blank: PencilLine,
 };
-
-function questionTypeLabel(question: Question): QuestionTypeLabel {
-  return question.type === QUESTION_TYPES.RANGE && isTypedRangeQuestion(question)
-    ? "range_number"
-    : question.type;
-}
 
 const styles = {
   // Same soft-glow formula the buy-me-coffee widget uses for its accent
@@ -92,10 +76,6 @@ const styles = {
 // through context.
 function initialResponseReport(question: Question): ResponseReport {
   switch (question.type) {
-    case QUESTION_TYPES.RANGE:
-      // Sliders start at their range start - already submittable; typed
-      // inputs start empty and aren't.
-      return initialRangeReport(question);
     case QUESTION_TYPES.SEQUENCING:
       // Always reorderable, and the initial (delivered) order is always submittable.
       return { response: { order: question.steps.map((step) => step.id) }, canSubmit: true };
@@ -177,8 +157,7 @@ export function QuestionCard({
   // Bumped on retry so <QuestionRenderer> remounts fresh instead of every
   // renderer needing its own reset-on-retry plumbing.
   const [retryKey, setRetryKey] = useState(0);
-  const typeLabel = questionTypeLabel(question);
-  const TypeIcon = TYPE_ICONS[typeLabel];
+  const TypeIcon = TYPE_ICONS[question.type];
 
   const status: AnswerStatus = !revealed
     ? "idle"
@@ -247,7 +226,7 @@ export function QuestionCard({
       <CardHeader>
         <span className={styles.questionType}>
           <TypeIcon className="size-3.5" aria-hidden="true" />
-          {dictionary.types[typeLabel]}
+          {dictionary.types[question.type]}
         </span>
         <CardTitle className={styles.questionPrompt}>
           <LatexText inline>{question.prompt}</LatexText>

@@ -1,3 +1,4 @@
+import { normalizeQuestionType } from "@/features/quiz/lib/enums";
 import type { QuestionFixture } from "./sandbox-list";
 
 /** A single question exactly as authored in arkana-content's questions/**\/*.json files. */
@@ -75,7 +76,7 @@ function toFixture(source: ArkanaContentQuestion, lang: string): QuestionFixture
 
   return {
     id: question.slug,
-    type: question.type,
+    type: normalizeQuestionType(question.type),
     difficulty: question.difficulty,
     prompt: translation.prompt,
     answerKey: question.answerKey,

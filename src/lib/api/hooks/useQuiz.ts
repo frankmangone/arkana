@@ -91,11 +91,13 @@ export function useCompleteAttempt() {
 export interface UseFlagQuestionParams {
   questionUuid: string;
   reason: string;
+  /** The question's text, as shown to the reader. */
+  prompt: string;
 }
 
 /** Hook to report an issue with a question. */
 export function useFlagQuestion() {
   return useMutation<QuestionFlagResponse, Error, UseFlagQuestionParams>({
-    mutationFn: ({ questionUuid, reason }) => flagQuestion(questionUuid, reason),
+    mutationFn: ({ questionUuid, reason, prompt }) => flagQuestion(questionUuid, reason, prompt),
   });
 }

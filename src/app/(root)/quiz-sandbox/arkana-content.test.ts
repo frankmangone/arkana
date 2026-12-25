@@ -19,7 +19,7 @@ const question = {
 };
 
 describe("parseArkanaContentFile", () => {
-  it("fills in a dynamic question with its example", () => {
+  it("fills in a dynamic question with its example, and updates its old type name", () => {
     const fixtures = parseArkanaContentFile({
       questions: [{ ...question, example: { a: 23, n: 7, r: 2 } }],
     });
@@ -27,7 +27,7 @@ describe("parseArkanaContentFile", () => {
     expect(fixtures).toEqual([
       {
         id: "modulo",
-        type: "range",
+        type: "input",
         difficulty: 1,
         prompt: "What is $23 \\bmod 7$ in $\\mathbb{F}_{7}$?",
         answerKey: { correctValues: { result: { value: 2, tolerance: 0 } } },
