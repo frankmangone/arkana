@@ -2,9 +2,9 @@ import { beforeAll, describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QuestionCard } from "./question-card";
-import { parseTypedNumber } from "./range-question";
+import { parseTypedNumber } from "./input-question";
 import { localCheckAnswer } from "@/features/quiz/lib/local-grading";
-import type { QuizzesDictionary, RangeAnswerKey, RangeQuestion } from "@/features/quiz/types";
+import type { QuizzesDictionary, InputAnswerKey, InputQuestion } from "@/features/quiz/types";
 
 const dictionary = {
   checkAnswer: "Check answer",
@@ -12,30 +12,29 @@ const dictionary = {
   correct: "Correct!",
   incorrect: "Incorrect",
   correctValue: "Correct answer: {value}",
-  rangeHint: "Drag the slider to your estimate.",
   numberHint: "Type your answer.",
   difficulty: { "1": "Easy", "2": "Medium", "3": "Hard" },
-  types: { range: "Estimate", range_number: "Calculate" },
+  types: { input: "Numeric Answer" },
 } as unknown as QuizzesDictionary;
 
-const typedQuestion: RangeQuestion = {
+const typedQuestion: InputQuestion = {
   id: "q1",
-  type: "range",
+  type: "input",
   difficulty: 1,
   prompt: "What does $0.5 \\cdot 4 + 2 \\cdot 3 - 1$ equal?",
-  ranges: [{ id: "result", label: "Result", min: -10, max: 20, step: 1, input: "number" }],
+  ranges: [{ id: "result", label: "Result", min: -10 }],
 };
 
-const answerKey: RangeAnswerKey = {
+const answerKey: InputAnswerKey = {
   correctValues: { result: { value: 7, tolerance: 0 } },
 };
 
-function renderCard(question: RangeQuestion) {
+function renderCard(question: InputQuestion) {
   render(
     <QuestionCard
       question={question}
       dictionary={dictionary}
-      checkAnswer={(response) => localCheckAnswer("range", answerKey, undefined, response)}
+      checkAnswer={(response) => localCheckAnswer("input", answerKey, undefined, response)}
       rightAction={{ label: "Check answer" }}
     />
   );
@@ -44,18 +43,13 @@ function renderCard(question: RangeQuestion) {
   };
 }
 
-// jsdom lacks both: the card's glyph rail reads matchMedia (reduced motion)
-// once graded, and Radix's slider observes its own size.
+// jsdom lacks it: the card's glyph rail reads matchMedia (reduced motion)
+// once graded.
 beforeAll(() => {
   window.matchMedia = ((query: string) => ({
     matches: false,
     media: query,
   })) as unknown as typeof window.matchMedia;
-  globalThis.ResizeObserver ??= class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  } as unknown as typeof ResizeObserver;
 });
 
 describe("parseTypedNumber", () => {
@@ -79,12 +73,11 @@ describe("parseTypedNumber", () => {
   });
 });
 
-describe("RangeQuestionRenderer with typed input", () => {
-  it("labels the question as a calculation and shows the typing hint", () => {
+describe("InputQuestionRenderer", () => {
+  it("shows its type and the typing hint", () => {
     renderCard(typedQuestion);
-    expect(screen.getByText("Calculate")).toBeInTheDocument();
+    expect(screen.getByText("Numeric Answer")).toBeInTheDocument();
     expect(screen.getByText("Type your answer.")).toBeInTheDocument();
-    expect(screen.queryByRole("slider")).not.toBeInTheDocument();
   });
 
   it("keeps submission disabled until the input holds a valid number", async () => {
@@ -127,13 +120,17 @@ describe("RangeQuestionRenderer with typed input", () => {
     expect(screen.getByText("Correct answer: 7")).toBeInTheDocument();
   });
 
-  it("leaves slider questions labelled as estimates, submittable from the start", () => {
-    const { check } = renderCard({
+  it("only asks phones for the full keyboard when the answer can be negative", () => {
+    renderCard({
       ...typedQuestion,
-      ranges: [{ id: "result", label: "Result", min: 0, max: 10, step: 1 }],
+      ranges: [
+        { id: "a", label: "Negative", min: -1 },
+        { id: "b", label: "Positive", min: 0 },
+        { id: "c", label: "Unspecified" },
+      ],
     });
-    expect(screen.getByText("Estimate")).toBeInTheDocument();
-    expect(screen.getByText("Drag the slider to your estimate.")).toBeInTheDocument();
-    expect(check()).toBeEnabled();
+    expect(screen.getByLabelText("Negative")).toHaveAttribute("inputmode", "text");
+    expect(screen.getByLabelText("Positive")).toHaveAttribute("inputmode", "decimal");
+    expect(screen.getByLabelText("Unspecified")).toHaveAttribute("inputmode", "decimal");
   });
 });

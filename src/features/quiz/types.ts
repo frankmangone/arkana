@@ -50,26 +50,21 @@ export interface MatchingQuestion extends QuestionBase {
   right: MatchingItem[];
 }
 
-export interface RangeItem {
+export interface InputItem {
   id: string;
-  /** What this particular slider is estimating, e.g. "RSA-2048 key size". */
+  /** What this particular number is, e.g. "RSA-2048 key size". */
   label: string;
-  min: number;
-  max: number;
-  step: number;
   unit?: string;
-  /**
-   * How the value gets entered. "slider" (the default) suits estimates;
-   * "number" swaps the slider for a typed input, for answers that are
-   * computed exactly rather than eyeballed.
-   */
-  input?: "slider" | "number";
+  /** Only its sign matters: a negative one gives phones a minus key. */
+  min?: number;
 }
 
-export interface RangeQuestion extends QuestionBase {
-  type: "range";
-  /** One or more independent estimates graded together as a single question. */
-  ranges: RangeItem[];
+/** Answered by typing numbers. "range" is this type's old name, from when
+ * some were answered with a slider - see normalizeQuestionType. */
+export interface InputQuestion extends QuestionBase {
+  type: "input";
+  /** One or more numbers graded together as a single question. */
+  ranges: InputItem[];
 }
 
 export interface SequencingStep {
@@ -118,7 +113,7 @@ export type Question =
   | SingleChoiceQuestion
   | MultiChoiceQuestion
   | MatchingQuestion
-  | RangeQuestion
+  | InputQuestion
   | SequencingQuestion
   | BucketSortQuestion
   | FillBlankQuestion;
@@ -137,7 +132,7 @@ export interface AssignmentsAnswerKey {
   correctAssignments: Record<string, string>;
 }
 
-export interface RangeAnswerKey {
+export interface InputAnswerKey {
   correctValues: Record<string, { value: number; tolerance: number }>;
 }
 
@@ -152,7 +147,7 @@ export interface FillBlankAnswerKey {
 export type AnswerKey =
   | ChoiceAnswerKey
   | AssignmentsAnswerKey
-  | RangeAnswerKey
+  | InputAnswerKey
   | SequencingAnswerKey
   | FillBlankAnswerKey;
 
@@ -167,7 +162,7 @@ export interface AssignmentsResponse {
   assignments: Record<string, string>;
 }
 
-export interface RangeResponse {
+export interface InputResponse {
   values: Record<string, number>;
 }
 
@@ -182,7 +177,7 @@ export interface FillBlankResponse {
 export type QuestionResponse =
   | ChoiceResponse
   | AssignmentsResponse
-  | RangeResponse
+  | InputResponse
   | SequencingResponse
   | FillBlankResponse;
 

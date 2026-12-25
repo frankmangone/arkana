@@ -1,4 +1,5 @@
 import apiClient from "../client";
+import { normalizeQuestionType } from "@/features/quiz/lib/enums";
 import type { AnswerKey, Question, QuestionResponse } from "@/features/quiz/types";
 
 export interface QuizAvailabilityResponse {
@@ -72,7 +73,7 @@ export interface CompleteAttemptResponse {
 export function toQuestion(dto: QuestionDTO): Question {
   return {
     id: dto.uuid,
-    type: dto.type,
+    type: normalizeQuestionType(dto.type),
     difficulty: dto.difficulty,
     prompt: dto.prompt,
     ...dto.content,
@@ -153,14 +154,17 @@ export interface QuestionFlagResponse {
 }
 
 /** Report an issue with a question. Resubmitting overwrites the caller's
- * own prior flag on the same question rather than creating a duplicate. */
+ * own prior flag on the same question rather than creating a duplicate.
+ * `prompt` is the question's text as shown, since a dynamic question has
+ * different numbers in every attempt. */
 export async function flagQuestion(
   questionUuid: string,
-  reason: string
+  reason: string,
+  prompt: string
 ): Promise<QuestionFlagResponse> {
   const response = await apiClient.post<QuestionFlagResponse>(
     `/api/questions/${questionUuid}/flags`,
-    { reason }
+    { reason, prompt }
   );
   return response.data;
 }

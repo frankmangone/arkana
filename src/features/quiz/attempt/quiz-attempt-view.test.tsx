@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const mockStartAttempt = vi.fn();
@@ -65,7 +66,7 @@ const dictionary = {
   incorrect: "Incorrect",
   singleChoiceHint: "Choose one answer.",
   difficulty: { "1": "Easy", "2": "Medium", "3": "Hard" },
-  types: { single_choice: "Single choice" },
+  types: { single_choice: "Single choice", input: "Numeric Answer" },
 } as unknown as QuizzesDictionary;
 
 describe("QuizAttemptView", () => {
@@ -137,6 +138,52 @@ describe("QuizAttemptView", () => {
     expect(screen.getByRole("button", { name: "Skip" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Continue" })).not.toBeInTheDocument();
     expect(mockGetNextQuestion).toHaveBeenCalledWith("att-1", "en");
+  });
+
+  // Every attempt draws its own numbers for a dynamic question, so a report
+  // is only useful if it says which ones the reader got.
+  it("reports a question along with the text the reader saw", async () => {
+    mockStartAttempt.mockResolvedValue({ attemptId: "att-1", totalQuestions: 1 });
+    mockGetNextQuestion.mockResolvedValue({
+      question: {
+        uuid: "q-1",
+        // The backend still serves this type under its old name.
+        type: "range",
+        difficulty: 1,
+        prompt: "What is 23 mod 7?",
+        content: { ranges: [{ id: "result", label: "Result" }] },
+      },
+      position: 0,
+      totalQuestions: 1,
+      done: false,
+    });
+    mockPost.mockResolvedValue({ data: {} });
+
+    const user = userEvent.setup();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <QuizAttemptView
+          lang="en"
+          listSlug="cryptography-101"
+          moduleSlug="asymmetric-cryptography-basics"
+          backUrl="/en/reading-lists/cryptography-101"
+          dictionary={dictionary}
+          reviewTargets={{}}
+        />
+      </QueryClientProvider>
+    );
+
+    expect(await screen.findByText("Numeric Answer")).toBeInTheDocument();
+    expect(screen.getByLabelText("Result")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Report an issue/ }));
+    await user.click(screen.getByRole("button", { name: "Answer seems wrong" }));
+    await user.click(screen.getByRole("button", { name: "Send report" }));
+
+    expect(mockPost).toHaveBeenCalledWith("/api/questions/q-1/flags", {
+      reason: "Answer seems wrong",
+      prompt: "What is 23 mod 7?",
+    });
   });
 
   // A perfect run has nothing to review: the API should send an empty list,

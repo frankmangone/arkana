@@ -192,7 +192,11 @@ export function QuizAttemptView({
         }}
       />
 
-      <ReportQuestionButton questionUuid={question.uuid} dictionary={dictionary} />
+      <ReportQuestionButton
+        questionUuid={question.uuid}
+        prompt={question.prompt}
+        dictionary={dictionary}
+      />
     </div>
   );
 }
