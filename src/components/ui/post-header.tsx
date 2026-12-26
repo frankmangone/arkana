@@ -182,7 +182,6 @@ export async function PostHeader(props: PostHeaderProps) {
             <PostMarkdown
               content={deck}
               hiddenPostKeys={hiddenPostKeys}
-              quizDictionary={dict.quiz}
               keyConceptsDictionary={dict.keyConcepts}
             />
           }

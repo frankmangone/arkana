@@ -7,18 +7,14 @@ import { TableOfContents } from "@/components/ui/table-of-contents";
 import { HashScrollFix } from "@/components/ui/hash-scroll-fix";
 import { KeyConceptsTrigger } from "@/components/ui/key-concepts-modal";
 
-import { QuizDictionary } from "@/components/ui/quiz/types";
-
 interface PostContentProps {
   post: Post;
-  quizDictionary?: QuizDictionary;
   /** Text (translated) of the button at the top that opens the key-concepts deck. */
   tldrLabel?: string;
 }
 
 export async function PostContent({
   post,
-  quizDictionary,
   tldrLabel,
 }: PostContentProps) {
   // The key-concepts deck is shown in a modal (see PostHeader), so only the
@@ -55,7 +51,6 @@ export async function PostContent({
       <PostMarkdown
         content={body}
         hiddenPostKeys={hiddenPostKeys}
-        quizDictionary={quizDictionary}
       />
     </div>
   );

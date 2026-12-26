@@ -109,10 +109,6 @@ export function toAgentMarkdown(input: AgentMarkdownInput): string {
         (_, quote: string) => blockquote(quote)
       )
       .replace(
-        /<quiz\s+[^>]*\/?>/g,
-        `*Interactive quiz: take it on the [web version](${pageUrl}).*`
-      )
-      .replace(
         /<video-embed\s+src="([^"]+)"\s*\/?>/g,
         (_, src: string) => `[Video](${src})`
       )

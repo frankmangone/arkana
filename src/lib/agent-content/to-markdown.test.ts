@@ -87,7 +87,6 @@ describe("toAgentMarkdown", () => {
     const markdown = convert(
       [
         ":::big-quote\nFirst line\n\nSecond line\n:::",
-        '<quiz src="/s/x.json" lang="en" />',
         '<video-embed src="https://youtu.be/abc" />',
         '<interactive src="math/a-post/foo" title="Foo" />',
       ].join("\n\n")
@@ -100,16 +99,15 @@ describe("toAgentMarkdown", () => {
     expect(markdown).toContain(
       "*Interactive demo (Foo): try it on the [web version](https://arkana.blog/en/blog/series/a-post/).*"
     );
-    expect(markdown).not.toContain("<quiz");
     expect(markdown).not.toContain("<video-embed");
     expect(markdown).not.toContain("<interactive");
   });
 
   it("leaves code untouched, apart from the playground marker", () => {
-    const code = '```python run\nprint("[a](/x)")  # <quiz src="y" />\n```';
+    const code = '```python run\nprint("[a](/x)")  # <video-embed src="y" />\n```';
     const markdown = convert(`${code}\n\nand \`[b](/y)\` inline`);
     expect(markdown).toContain(
-      '```python\nprint("[a](/x)")  # <quiz src="y" />\n```'
+      '```python\nprint("[a](/x)")  # <video-embed src="y" />\n```'
     );
     expect(markdown).toContain("`[b](/y)`");
   });

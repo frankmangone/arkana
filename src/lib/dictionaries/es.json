@@ -175,14 +175,6 @@
     "thankYou": "✓ ¡Gracias por tu apoyo!",
     "errorToast": "La transacción falló. Por favor, intentá de nuevo."
   },
-  "quiz": {
-    "submitAnswer": "Enviar Respuesta",
-    "correct": "¡Correcto!",
-    "almost": "¡Casi!",
-    "incorrect": "Incorrecto",
-    "multipleChoice": "Opción Múltiple",
-    "singleChoice": "Opción Única"
-  },
   "keyConcepts": {
     "title": "Conceptos clave",
     "close": "Cerrar",

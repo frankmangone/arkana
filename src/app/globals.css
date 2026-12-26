@@ -459,9 +459,8 @@
   --secondary-1000: hsl(278, 92%, 95%);
 
   /* "Correct" colors - used by the blog's .callout-tip. Left as originally
-     designed; quiz correct/incorrect states use --aquamarine/--salmon
-     instead (see their own definitions below), matching the color
-     vocabulary the existing inline post-quiz widget already established. */
+     designed; quiz correct/incorrect states use --teal/--magenta instead
+     (see their own definitions below). */
   --emerald-50: hsl(142, 58%, 16%);
   --emerald-100: hsl(142, 58%, 20%);
   --emerald-150: hsl(142, 58%, 24%);
@@ -504,11 +503,9 @@
   --aquamarine-950: hsl(165, 65%, 88%);
   --aquamarine-1000: hsl(165, 65%, 92%);
 
-  /* Correct/incorrect pair for the new quiz feature (src/features/quiz),
-     its own lane distinct from aquamarine/salmon so the two quiz widgets'
-     grading signals don't blur together. Both mirror the same construction
-     (16%→92% lightness ramp, saturation jump at -450) as every other scale
-     here. -600 is the flat alias for each. */
+  /* Correct/incorrect pair for quizzes (src/features/quiz). Both mirror the
+     same construction (16%→92% lightness ramp, saturation jump at -450) as
+     every other scale here. -600 is the flat alias for each. */
   --teal-50: hsl(195, 82%, 16%);
   --teal-100: hsl(195, 82%, 20%);
   --teal-150: hsl(195, 82%, 24%);
@@ -556,7 +553,7 @@
   --magenta-950: hsl(312, 92%, 88%);
   --magenta-1000: hsl(312, 92%, 92%);
 
-  /* "Incorrect" colors (old inline post-quiz widget's salmon) */
+  /* Salmon */
   --salmon-50: hsl(5, 70%, 15%);
   --salmon-100: hsl(5, 71%, 18%);
   --salmon-150: hsl(5, 71%, 22%);
