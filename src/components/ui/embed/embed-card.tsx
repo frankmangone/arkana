@@ -17,7 +17,7 @@ interface EmbedCardProps {
 /**
  * Shared chrome for interactive embeds (Python playground, future 3D scenes,
  * etc.), so every embed reads as part of the same Arkana system: a bordered
- * raised surface with a slim labelled header, like the quiz header.
+ * raised surface with a slim labelled header.
  */
 export function EmbedCard({
   label,

@@ -16,13 +16,6 @@ export function processContent(content: string): string {
         /<big-quote>\s*([\s\S]*?)\s*<\/big-quote>/g,
         (_, content) => `<big-quote>${content}</big-quote>`
       )
-      .replace(
-        /<quiz\s+src="([^"]+)"\s*(?:lang="([^"]+)")?\s*\/>/g,
-        (_, src, lang) => {
-          // Use data attributes to store quiz configuration
-          return `<div class="quiz-embed" data-src="${src}" data-lang="${lang || "en"}"></div>`;
-        }
-      )
       .replace(/<video-embed\s+src="([^"]+)"\s*\/>/g, (_, src) => {
         return `<div class="video-embed" data-src="${src}"></div>`;
       })

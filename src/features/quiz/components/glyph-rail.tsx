@@ -165,9 +165,7 @@ interface GlyphRailProps {
  * The quiz marker: the house glyph lattice, fading inward. On grading,
  * every sigil stays exactly where it is and decodes in place - a fast
  * decoder-sigil-style scramble locking into outline + rays + center
- * (correct, teal) or outline + inner X (incorrect, magenta) - the new
- * quiz feature's own grading pair, distinct from the old inline post-quiz
- * widget's aquamarine/salmon.
+ * (correct, teal) or outline + inner X (incorrect, magenta).
  */
 export function GlyphRail({ status, layout = "rail", className, pulse = 0 }: GlyphRailProps) {
   const positions = layout === "band" ? BAND_POSITIONS : RAIL_POSITIONS;

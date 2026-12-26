@@ -19,7 +19,7 @@ static export, and `pnpm agent:check` now repeats those checks.
   - Wikilinks and relative links become absolute `https://arkana.blog/...`
     URLs. Links to hidden posts become plain text (as in `hidden-links.ts`).
   - Image paths become absolute.
-  - `<quiz>`, `<video-embed>`, `<embed-frame>`, `:::big-quote:::` become plain
+  - `<video-embed>`, `<embed-frame>`, `:::big-quote:::` become plain
     markdown equivalents (links / blockquote).
   - The key-concepts deck becomes a `## Key concepts` section, `###` per card.
   - Math and code are kept as they are.

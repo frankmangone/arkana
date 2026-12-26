@@ -116,7 +116,6 @@ export async function PostPage(props: PostPageProps) {
       <ResumeReading path={slug} label={dict.blog.resumeReading} />
       <PostContent
         post={post}
-        quizDictionary={dict.quiz}
         tldrLabel={dict.keyConcepts.tldr}
       />
       <ReadTracker

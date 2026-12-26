@@ -23,7 +23,6 @@ import { SectionDivider } from "@/components/ui/section-divider";
 import { isHiddenPostHref } from "@/lib/posts/hidden-links";
 import { getHiddenPostKeys } from "@/lib/posts/translations";
 import type { Post } from "@/lib/types";
-import type { QuizDictionary } from "@/components/ui/quiz/types";
 import type { KeyConceptsDictionary } from "@/components/ui/key-concepts";
 
 // Links from a visible post to a visible: false post render as plain text,
@@ -38,7 +37,6 @@ export async function resolveHiddenPostKeys(post: Post): Promise<Set<string>> {
 interface PostMarkdownProps {
   content: string;
   hiddenPostKeys: Set<string>;
-  quizDictionary?: QuizDictionary;
   keyConceptsDictionary?: KeyConceptsDictionary;
 }
 
@@ -46,7 +44,6 @@ interface PostMarkdownProps {
 export function PostMarkdown({
   content,
   hiddenPostKeys,
-  quizDictionary,
   keyConceptsDictionary,
 }: PostMarkdownProps) {
   return (
@@ -98,7 +95,6 @@ export function PostMarkdown({
         div: (props: any) => (
           <DivSwitch
             {...props}
-            quizDictionary={quizDictionary}
             keyConceptsDictionary={keyConceptsDictionary}
           />
         ),
