@@ -22,6 +22,7 @@ import { Paragraph } from "@/components/ui/paragraph";
 import { SectionDivider } from "@/components/ui/section-divider";
 import { isHiddenPostHref } from "@/lib/posts/hidden-links";
 import { getHiddenPostKeys } from "@/lib/posts/translations";
+import type { ImageSizes } from "@/lib/posts/image-sizes";
 import type { Post } from "@/lib/types";
 import type { KeyConceptsDictionary } from "@/components/ui/key-concepts";
 
@@ -37,6 +38,8 @@ export async function resolveHiddenPostKeys(post: Post): Promise<Set<string>> {
 interface PostMarkdownProps {
   content: string;
   hiddenPostKeys: Set<string>;
+  /** Real sizes of the post's images, to reserve their space (see image-sizes). */
+  imageSizes?: ImageSizes;
   keyConceptsDictionary?: KeyConceptsDictionary;
 }
 
@@ -44,6 +47,7 @@ interface PostMarkdownProps {
 export function PostMarkdown({
   content,
   hiddenPostKeys,
+  imageSizes,
   keyConceptsDictionary,
 }: PostMarkdownProps) {
   return (
@@ -77,7 +81,9 @@ export function PostMarkdown({
         li: ListElement,
 
         // Images
-        img: ZoomableImage,
+        img: (props: any) => (
+          <ZoomableImage {...props} naturalSize={imageSizes?.[props.src]} />
+        ),
         figure: Figure,
         figcaption: FigCaption,
 
