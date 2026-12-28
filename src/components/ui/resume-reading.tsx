@@ -14,6 +14,7 @@ import {
   positionAtLine,
   scrollYForPosition,
 } from "@/lib/reads/scroll-progress";
+import { afterScrollEnds } from "@/lib/scroll/after-scroll-ends";
 
 const SAVE_DELAY_MS = 500;
 const OFFER_MS = 8000;
@@ -27,9 +28,6 @@ const READING_LINE = 0.25;
 const ALREADY_THERE = 0.25;
 /** How far off (px) a finished scroll may be before it is corrected. */
 const CORRECT_ABOVE_PX = 48;
-/** For browsers that cannot tell when a scroll ends. */
-const SETTLE_FALLBACK_MS = 1000;
-const USER_INPUT_EVENTS = ["wheel", "touchstart", "keydown"] as const;
 
 interface ResumeReadingProps {
   /** Post path the position is kept under. */
@@ -119,36 +117,6 @@ function useRememberPosition(path: string, targetSelector: string) {
       flush();
     };
   }, [path, targetSelector]);
-}
-
-/**
- * Runs `correct` once the scroll in progress ends, unless the reader takes
- * over the scrolling first. Returns a function that cancels it.
- */
-function afterScrollEnds(correct: () => void): () => void {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-
-  const cancel = () => {
-    clearTimeout(timer);
-    window.removeEventListener("scrollend", settle);
-    for (const event of USER_INPUT_EVENTS) {
-      window.removeEventListener(event, cancel);
-    }
-  };
-  function settle() {
-    cancel();
-    correct();
-  }
-
-  for (const event of USER_INPUT_EVENTS) {
-    window.addEventListener(event, cancel, { passive: true });
-  }
-  if ("onscrollend" in window) {
-    window.addEventListener("scrollend", settle);
-  } else {
-    timer = setTimeout(settle, SETTLE_FALLBACK_MS);
-  }
-  return cancel;
 }
 
 /**

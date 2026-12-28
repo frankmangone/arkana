@@ -2,6 +2,14 @@
 
 import Image from "next/image";
 import { useState, useEffect, ImgHTMLAttributes } from "react";
+import type { ImageSize } from "@/lib/posts/image-sizes";
+
+const DEFAULT_SIDE = 1000;
+
+interface ZoomableImageProps extends ImgHTMLAttributes<HTMLImageElement> {
+  /** Real size of the file, when known, so the right space is reserved. */
+  naturalSize?: ImageSize;
+}
 
 export function ZoomableImage({
   src,
@@ -10,8 +18,9 @@ export function ZoomableImage({
   height,
   className,
   title,
+  naturalSize,
   ...props
-}: ImgHTMLAttributes<HTMLImageElement>) {
+}: ZoomableImageProps) {
   // Add base path prefix to src
   const fullSrc = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${(src as string) ?? ""}`;
 
@@ -19,8 +28,11 @@ export function ZoomableImage({
   const caption = title;
 
   // Set defaults
-  const imageWidth = width ? Number(width) : 1000;
-  const imageHeight = height ? Number(height) : 1000;
+  const imageWidth = parseInt(String(width), 10) || DEFAULT_SIDE;
+  // The browser reserves space from this ratio until the image loads
+  const imageHeight = naturalSize
+    ? Math.round((imageWidth * naturalSize.height) / naturalSize.width)
+    : parseInt(String(height), 10) || DEFAULT_SIDE;
   const imageClassName = className ?? "";
   const [isZoomed, setIsZoomed] = useState(false);
 

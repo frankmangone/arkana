@@ -1,6 +1,7 @@
 import { Post } from "@/lib/types";
 import React from "react";
 import { PostMarkdown, resolveHiddenPostKeys } from "./post-markdown";
+import { resolveImageSizes } from "@/lib/posts/image-sizes";
 import { splitKeyConcepts } from "./validate-key-concepts";
 import { SectionDivider } from "@/components/ui/section-divider";
 import { TableOfContents } from "@/components/ui/table-of-contents";
@@ -21,7 +22,10 @@ export async function PostContent({
   // article text is rendered here, plus the button that opens it. Throws,
   // failing the build, if the deck isn't the last block of the post.
   const { body, deck } = splitKeyConcepts(post.content, post.metadata?.title);
-  const hiddenPostKeys = await resolveHiddenPostKeys(post);
+  const [hiddenPostKeys, imageSizes] = await Promise.all([
+    resolveHiddenPostKeys(post),
+    resolveImageSizes(body),
+  ]);
   // The button's label, if this post has a deck to open.
   const tldr = deck && tldrLabel ? tldrLabel : null;
 
@@ -51,6 +55,7 @@ export async function PostContent({
       <PostMarkdown
         content={body}
         hiddenPostKeys={hiddenPostKeys}
+        imageSizes={imageSizes}
       />
     </div>
   );
