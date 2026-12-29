@@ -1,6 +1,12 @@
 import fs from "fs";
 import path from "path";
-import { ReadingList, ReadingListItem, ReadingListModule } from "./types";
+import matter from "gray-matter";
+import {
+  ReadingList,
+  ReadingListItem,
+  ReadingListModule,
+  UpcomingItem,
+} from "./types";
 
 interface RawTranslation {
   title: string;
@@ -46,9 +52,21 @@ function loadRawReadingLists(): RawReadingList[] {
   });
 }
 
-// A module can be translated before its articles are.
-function isPublished(postPath: string, lang: string): boolean {
-  return fs.existsSync(path.join(CONTENT_DIR, lang, `${postPath}.md`));
+interface PostStatus {
+  title: string;
+  visible: boolean;
+}
+
+// Null when the article has no file in that language: a module can be
+// translated before its articles are.
+function getPostStatus(postPath: string, lang: string): PostStatus | null {
+  const file = path.join(CONTENT_DIR, lang, `${postPath}.md`);
+  if (!fs.existsSync(file)) {
+    return null;
+  }
+
+  const { data } = matter(fs.readFileSync(file, "utf8"));
+  return { title: data.title, visible: data.visible !== false };
 }
 
 function resolveModule(raw: RawModule, lang: string): ReadingListModule | null {
@@ -57,16 +75,22 @@ function resolveModule(raw: RawModule, lang: string): ReadingListModule | null {
     return null;
   }
 
-  const items: ReadingListItem[] = raw.items
-    .filter((item) => isPublished(item.postPath, lang))
-    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-    .map((item) => ({
-      slug: item.slug,
-      postPath: item.postPath,
-      order: item.order,
-    }));
+  const items: ReadingListItem[] = [];
+  const upcoming: UpcomingItem[] = [];
 
-  if (items.length === 0) {
+  const rawItems = [...raw.items].sort(
+    (a, b) => (a.order ?? 0) - (b.order ?? 0)
+  );
+  for (const { slug, postPath, order } of rawItems) {
+    const post = getPostStatus(postPath, lang);
+    if (post?.visible) {
+      items.push({ slug, postPath, order });
+    } else if (post) {
+      upcoming.push({ slug, title: post.title, order });
+    }
+  }
+
+  if (items.length === 0 && upcoming.length === 0) {
     return null;
   }
 
@@ -75,6 +99,7 @@ function resolveModule(raw: RawModule, lang: string): ReadingListModule | null {
     title: translation.title,
     description: translation.description,
     items,
+    upcoming,
   };
 }
 
@@ -91,7 +116,9 @@ function resolveReadingList(
     .map((rawModule) => resolveModule(rawModule, lang))
     .filter((module): module is ReadingListModule => module !== null);
 
-  if (modules.length === 0) {
+  const items = modules.flatMap((module) => module.items);
+
+  if (items.length === 0) {
     return null;
   }
 
@@ -103,7 +130,7 @@ function resolveReadingList(
     coverImage: raw.coverImage,
     ongoing: raw.ongoing,
     modules,
-    items: modules.flatMap((module) => module.items),
+    items,
   };
 }
 

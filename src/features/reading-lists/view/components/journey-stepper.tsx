@@ -6,9 +6,9 @@ import { ModuleSection } from "./module-section";
 
 export interface StepData {
   slug: string;
-  postPath: string;
   title: string;
-  url: string;
+  /** Missing while the article is upcoming. */
+  link?: { postPath: string; url: string };
   /** Position across the whole journey, not just within this module. */
   order: number;
 }
@@ -28,6 +28,7 @@ interface JourneyStepperProps {
   moduleLabel: string;
   readLabel: string;
   takeQuizLabel: string;
+  upcomingLabel: string;
 }
 
 export function JourneyStepper({
@@ -37,8 +38,11 @@ export function JourneyStepper({
   moduleLabel,
   readLabel,
   takeQuizLabel,
+  upcomingLabel,
 }: JourneyStepperProps) {
-  const allSlugs = modules.flatMap((module) => module.steps.map((step) => step.postPath));
+  const allSlugs = modules.flatMap((module) =>
+    module.steps.flatMap((step) => step.link?.postPath ?? [])
+  );
 
   const readStatuses = useReadMap(allSlugs);
 
@@ -55,6 +59,7 @@ export function JourneyStepper({
             moduleLabel={moduleLabel}
             readLabel={readLabel}
             takeQuizLabel={takeQuizLabel}
+            upcomingLabel={upcomingLabel}
             readStatuses={readStatuses}
           />
         </Fragment>

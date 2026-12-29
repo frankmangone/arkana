@@ -4,6 +4,7 @@ import {
   sumReadingTimeMinutes,
 } from "@/features/reading-lists/reading-time";
 import type { ReadingList } from "@/lib/reading-lists";
+import { countStartedModules } from "@/lib/reading-lists/common";
 import type { PostPreview } from "@/lib/posts";
 import type { Dictionary } from "@/lib/dictionaries";
 import { withLocalePath } from "@/lib/site-config";
@@ -65,7 +66,7 @@ export function ReadingListPaths(props: ReadingListPathsProps) {
               list={list}
               lang={lang}
               dictionary={dictionary}
-              moduleCount={list.modules.length}
+              moduleCount={countStartedModules(list)}
               totalReadingTime={formatReadingTime(
                 sumReadingTimeMinutes(
                   list.items.flatMap(

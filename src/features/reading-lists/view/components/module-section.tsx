@@ -16,18 +16,25 @@ interface ModuleSectionProps {
   moduleLabel: string;
   readLabel: string;
   takeQuizLabel: string;
+  upcomingLabel: string;
   /** Per-slug read status for the reader (account or this browser). Undefined until known - no progress shown. */
   readStatuses?: Record<string, boolean>;
 }
 
 export function ModuleSection(props: ModuleSectionProps) {
-  const { lang, listSlug, module, moduleNumber, moduleLabel, readLabel, takeQuizLabel, readStatuses } = props;
+  const { lang, listSlug, module, moduleNumber, moduleLabel, readLabel, takeQuizLabel, upcomingLabel, readStatuses } = props;
 
-  const readCount = readStatuses
-    ? module.steps.filter((step) => readStatuses[step.postPath]).length
-    : undefined;
-  const allRead = readCount !== undefined && readCount === module.steps.length;
-  const isRead = (index: number) => !!readStatuses?.[module.steps[index]?.postPath];
+  const publishedPaths = module.steps.flatMap((step) => step.link?.postPath ?? []);
+  const hasPublished = publishedPaths.length > 0;
+  const readCount =
+    readStatuses && hasPublished
+      ? publishedPaths.filter((postPath) => readStatuses[postPath]).length
+      : undefined;
+  const allRead = readCount === publishedPaths.length;
+  const isRead = (index: number) => {
+    const link = module.steps[index]?.link;
+    return !!link && !!readStatuses?.[link.postPath];
+  };
 
   const { data: quizAvailability } = useQuizAvailability({
     listSlug,
@@ -55,10 +62,12 @@ export function ModuleSection(props: ModuleSectionProps) {
           <span className="eyebrow text-ink-faint">
             {moduleLabel} {String(moduleNumber).padStart(2, "0")}
           </span>
-          <span className="inline-flex items-center text-xs text-ink-faint">
-            <Clock className="mr-1.5 h-3.5 w-3.5" />
-            {module.readingTime}
-          </span>
+          {hasPublished && (
+            <span className="inline-flex items-center text-xs text-ink-faint">
+              <Clock className="mr-1.5 h-3.5 w-3.5" />
+              {module.readingTime}
+            </span>
+          )}
           {readCount !== undefined && (
             <span
               className={`inline-flex items-center text-xs ${
@@ -66,7 +75,7 @@ export function ModuleSection(props: ModuleSectionProps) {
               }`}
             >
               <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
-              {readCount}/{module.steps.length} {readLabel}
+              {readCount}/{publishedPaths.length} {readLabel}
             </span>
           )}
         </div>
@@ -88,8 +97,9 @@ export function ModuleSection(props: ModuleSectionProps) {
               key={step.slug}
               order={String(step.order).padStart(2, "0")}
               title={step.title}
-              url={step.url}
-              read={readStatuses?.[step.postPath]}
+              url={step.link?.url}
+              upcomingLabel={upcomingLabel}
+              read={isRead(index)}
               showConnector={index < module.steps.length - 1}
               nextRead={isRead(index + 1)}
             />

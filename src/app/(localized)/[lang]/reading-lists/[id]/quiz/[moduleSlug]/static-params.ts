@@ -15,6 +15,9 @@ export async function generateStaticParams(): Promise<PageParams[]> {
     const readingLists = getAllReadingLists(lang);
     for (const readingList of readingLists) {
       for (const readingListModule of readingList.modules) {
+        // Nothing to be quizzed on until the first article is out.
+        if (readingListModule.items.length === 0) continue;
+
         params.push({
           lang,
           id: readingList.slug,

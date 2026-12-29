@@ -22,25 +22,37 @@ export async function ReadingListPage(props: ReadingListPageProps) {
   const postsBySlug = new Map(posts.map((post) => [post.slug, post]));
 
   // Step numbers run across the whole journey (not reset per module), so the
-  // last number always equals the total article count.
+  // last number always equals the total article count, upcoming ones included.
   let stepCount = 0;
 
   const modules: ModuleData[] = readingList.modules
     .map((module) => {
-      const moduleSteps = module.items
+      const published = module.items
         .filter((item) => postsBySlug.has(item.postPath))
-        .map((item) => {
-          stepCount += 1;
-          return {
-            slug: item.slug,
+        .map((item) => ({
+          slug: item.slug,
+          position: item.order ?? 0,
+          title: postsBySlug.get(item.postPath)!.title,
+          link: {
             postPath: item.postPath,
-            title: postsBySlug.get(item.postPath)!.title,
             url: withLocalePath(
               lang,
               `reading-lists/${readingList.slug}/${item.slug}`
             ),
-            order: stepCount,
-          };
+          },
+        }));
+      const upcoming = module.upcoming.map((item) => ({
+        slug: item.slug,
+        position: item.order ?? 0,
+        title: item.title,
+        link: undefined,
+      }));
+
+      const moduleSteps = [...published, ...upcoming]
+        .sort((a, b) => a.position - b.position)
+        .map(({ slug, title, link }) => {
+          stepCount += 1;
+          return { slug, title, link, order: stepCount };
         });
 
       const modulePosts = module.items
@@ -89,6 +101,7 @@ export async function ReadingListPage(props: ReadingListPageProps) {
         moduleLabel={dict.readingLists.module}
         readLabel={dict.readingLists.read}
         takeQuizLabel={dict.readingLists.takeQuiz}
+        upcomingLabel={dict.readingLists.upcoming}
       />
     </div>
   );

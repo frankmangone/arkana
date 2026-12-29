@@ -1,5 +1,10 @@
 import { ReadingList } from "./types";
 
+/** How many of the list's modules have something to read already. */
+export function countStartedModules(list: ReadingList): number {
+  return list.modules.filter((module) => module.items.length > 0).length;
+}
+
 /**
  * Thunk to generate a get a reading list by ID function
  * @param {string} id - The ID of the reading list

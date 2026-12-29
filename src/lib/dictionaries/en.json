@@ -140,6 +140,7 @@
       "back": "Back to Reading Lists"
     },
     "ongoing": "Ongoing",
+    "upcoming": "Coming soon",
     "notFoundInLanguage": {
       "title": "Reading List not available",
       "description": "Sorry, this reading list is not available in your selected language yet.",

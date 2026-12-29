@@ -1,4 +1,4 @@
-import { ReadingList } from "@/lib/reading-lists";
+import { countStartedModules, ReadingList } from "@/lib/reading-lists";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EmptyState } from "@/components/empty-state";
 import { getPostsFromReadingList } from "../view/fetch";
@@ -53,7 +53,7 @@ export async function ReadingListsPage(props: ReadingListsPageProps) {
             list={list}
             lang={lang}
             dictionary={dictionary}
-            moduleCount={list.modules.length}
+            moduleCount={countStartedModules(list)}
             totalReadingTime={totalReadingTimes[index]}
           />
         ))}
