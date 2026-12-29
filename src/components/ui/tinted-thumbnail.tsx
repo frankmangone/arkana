@@ -6,7 +6,9 @@ interface TintedThumbnailProps {
   priority?: boolean;
   sizes?: string;
   imageClassName?: string;
-  // "hero" fades to black at the bottom for text legibility. "card" is a faint,
+  // "hero" brightens the photo, then multiplies it by a purple that darkens towards the
+  // bottom. That purple is as bright as the background can get, even over a white photo:
+  // at 70%, the text-white/60 labels keep a contrast above 4.5:1. "card" is a faint,
   // slightly darkened purple wash - just enough to set thumbnails apart from the heavier
   // reading-list covers; "backdrop" is a top-to-bottom vignette for covers that already sit dimmed
   // behind content. Both clear entirely on hover - render inside a `group` ancestor.
@@ -45,22 +47,19 @@ export function TintedThumbnail(props: TintedThumbnailProps) {
         sizes={sizes}
         className={`object-cover contrast-110 ${
           isHero
-            ? "grayscale"
+            ? "brightness-200 grayscale"
             : "grayscale-[20%] transition-[filter] duration-300 group-hover:grayscale-0"
         } ${imageClassName ?? ""}`}
       />
       {isHero ? (
-        <>
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(180deg, color-mix(in srgb, var(--primary-500) 70%, black) 0%, black 100%)",
-              mixBlendMode: "multiply",
-            }}
-          />
-          <div className="absolute inset-0 bg-black/30" />
-        </>
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(180deg, color-mix(in srgb, var(--primary-500) 70%, black) 0%, color-mix(in srgb, var(--primary-500) 50%, black) 65%, color-mix(in srgb, var(--primary-500) 20%, black) 100%)",
+            mixBlendMode: "multiply",
+          }}
+        />
       ) : (
         <div
           className="absolute inset-0 transition-opacity duration-300 group-hover:opacity-0"
