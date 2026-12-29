@@ -3,6 +3,7 @@ import { getAllReadingListsForLang } from "./data";
 
 export * from "./types";
 export * from "./fetch";
+export { countStartedModules } from "./common";
 
 const SUPPORTED_LANGS = ["en", "es", "pt"];
 

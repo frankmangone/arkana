@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 import { StepGlyph } from "./step-glyph";
 
 interface StepItemProps {
   order: string;
   title: string;
-  url: string;
+  /** Missing while the article is upcoming: the step is then plain text. */
+  url?: string;
+  upcomingLabel: string;
   /** Paints the glyph solid once article-read tracking is wired up (Milestone 2). Unset/false for now. */
   read?: boolean;
   /** Draws the vertical connector down to the next step. False for a module's last step. */
@@ -14,7 +17,8 @@ interface StepItemProps {
 }
 
 export function StepItem(props: StepItemProps) {
-  const { order, title, url, read, showConnector, nextRead } = props;
+  const { order, title, url, upcomingLabel, read, showConnector, nextRead } =
+    props;
 
   return (
     <li className="!m-0 relative pb-8 last:pb-0 before:!content-none">
@@ -26,21 +30,36 @@ export function StepItem(props: StepItemProps) {
           }`}
         />
       )}
-      <Link
-        href={url}
-        className="group relative flex items-start gap-4 no-underline"
-      >
-        <StepGlyph
-          read={read}
-          className={`group-hover:text-primary-800 ${read ? "text-primary-700" : "text-ink-faint"}`}
-        />
-        <span className="flex items-baseline gap-2 pt-0.5 text-base text-ink-body group-hover:text-primary-800">
-          <span className="eyebrow shrink-0 tabular-nums text-ink-faint">
-            {order}
+      {url ? (
+        <Link
+          href={url}
+          className="group relative flex items-start gap-4 no-underline"
+        >
+          <StepGlyph
+            read={read}
+            className={`group-hover:text-primary-800 ${read ? "text-primary-700" : "text-ink-faint"}`}
+          />
+          <span className="flex items-baseline gap-2 pt-0.5 text-base text-ink-body group-hover:text-primary-800">
+            <span className="eyebrow shrink-0 tabular-nums text-ink-faint">
+              {order}
+            </span>
+            <span>{title}</span>
           </span>
-          <span>{title}</span>
-        </span>
-      </Link>
+        </Link>
+      ) : (
+        <div className="relative flex items-start gap-4">
+          <StepGlyph className="text-ink-faint opacity-60" />
+          <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5 pt-0.5 text-base text-ink-faint">
+            <span className="flex items-baseline gap-2">
+              <span className="eyebrow shrink-0 tabular-nums text-ink-faint">
+                {order}
+              </span>
+              <span>{title}</span>
+            </span>
+            <Badge className="px-1.5 py-0.5 text-[10px]">{upcomingLabel}</Badge>
+          </span>
+        </div>
+      )}
     </li>
   );
 }

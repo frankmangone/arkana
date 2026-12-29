@@ -140,6 +140,7 @@
       "back": "Volver a Listas de Lectura"
     },
     "ongoing": "En curso",
+    "upcoming": "Próximamente",
     "notFoundInLanguage": {
       "title": "Lista de lectura no disponible",
       "description": "Lo sentimos, esta lista de lectura aún no está disponible en el idioma seleccionado.",
