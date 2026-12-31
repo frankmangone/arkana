@@ -3,8 +3,26 @@
 import Image from "next/image";
 import { useState, useEffect, ImgHTMLAttributes } from "react";
 import type { ImageSize } from "@/lib/posts/image-sizes";
+import { LatexText } from "@/components/ui/latex-text";
 
 const DEFAULT_SIDE = 1000;
+
+// $…$ or $$…$$. The dollars must hug the formula, so prices stay text.
+const MATH = /(\$\$[^$]+\$\$|\$(?!\s)[^$\n]*?[^$\s]\$(?!\d))/;
+
+// Only the formulas are parsed: captions such as *panic* stay as written.
+function renderCaption(caption: string) {
+  // Splitting on a capture group puts the formulas at the odd positions.
+  return caption.split(MATH).map((part, index) =>
+    index % 2 === 1 ? (
+      <LatexText key={index} unwrap>
+        {part}
+      </LatexText>
+    ) : (
+      part
+    )
+  );
+}
 
 interface ZoomableImageProps extends ImgHTMLAttributes<HTMLImageElement> {
   /** Real size of the file, when known, so the right space is reserved. */
@@ -98,7 +116,7 @@ export function ZoomableImage({
         </div>
         {displayCaption && (
           <figcaption className="text-center text-sm text-ink-faint mt-2">
-            {displayCaption}
+            {renderCaption(displayCaption)}
           </figcaption>
         )}
       </figure>

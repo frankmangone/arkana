@@ -21,19 +21,8 @@ import { UnorderedList, OrderedList, ListElement } from "@/components/ui/lists";
 import { Paragraph } from "@/components/ui/paragraph";
 import { SectionDivider } from "@/components/ui/section-divider";
 import { isHiddenPostHref } from "@/lib/posts/hidden-links";
-import { getHiddenPostKeys } from "@/lib/posts/translations";
 import type { ImageSizes } from "@/lib/posts/image-sizes";
-import type { Post } from "@/lib/types";
 import type { KeyConceptsDictionary } from "@/components/ui/key-concepts";
-
-// Links from a visible post to a visible: false post render as plain text,
-// so drafts are only reachable by someone who already has their URL. A
-// hidden post keeps its links to other drafts working, for previewing.
-export async function resolveHiddenPostKeys(post: Post): Promise<Set<string>> {
-  return post.metadata.visible === false
-    ? new Set<string>()
-    : await getHiddenPostKeys();
-}
 
 interface PostMarkdownProps {
   content: string;

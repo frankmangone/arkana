@@ -1,6 +1,7 @@
 import { Post } from "@/lib/types";
 import React from "react";
-import { PostMarkdown, resolveHiddenPostKeys } from "./post-markdown";
+import { PostMarkdown } from "./post-markdown";
+import { resolveHiddenPostKeys } from "./hidden-post-keys";
 import { resolveImageSizes } from "@/lib/posts/image-sizes";
 import { splitKeyConcepts } from "./validate-key-concepts";
 import { SectionDivider } from "@/components/ui/section-divider";

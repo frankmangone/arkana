@@ -10,6 +10,10 @@ Developer: Frank
 - Added a pull request template (branch chore/alignment)
 - Made the single Arkana symbol a shared library component with its own preview page
 - Fixed the symbol's centre lines so switching a flag on draws the line; every symbol on the site looks the same as before
+- Image captions now typeset LaTeX
+- Added dummy content and a check that builds the site on every pull request
+- Added a Storybook page showing a full article with every markdown element (branch chore/build-check)
+- Made the deploy install exactly the locked package versions
 
 ---
 

@@ -1,0 +1,58 @@
+{
+  "slug": "fixtures-101",
+  "ongoing": true,
+  "coverImage": "/images/fixtures/square.png",
+  "translations": {
+    "en": {
+      "title": "Fixtures 101",
+      "description": "A dummy reading list",
+      "questions": [
+        "Does the site still build?"
+      ]
+    },
+    "es": {
+      "title": "Fixtures 101",
+      "description": "Una lista de prueba"
+    },
+    "pt": {
+      "title": "Fixtures 101",
+      "description": "Uma lista de teste"
+    }
+  },
+  "modules": [
+    {
+      "slug": "basics",
+      "translations": {
+        "en": {
+          "title": "Basics",
+          "description": "The only module"
+        },
+        "es": {
+          "title": "Lo básico",
+          "description": "El único módulo"
+        },
+        "pt": {
+          "title": "O básico",
+          "description": "O único módulo"
+        }
+      },
+      "items": [
+        {
+          "slug": "all-components",
+          "postPath": "fixtures/all-components",
+          "order": 1
+        },
+        {
+          "slug": "second-article",
+          "postPath": "fixtures/second-article",
+          "order": 2
+        },
+        {
+          "slug": "hidden-draft",
+          "postPath": "fixtures/hidden-draft",
+          "order": 3
+        }
+      ]
+    }
+  ]
+}

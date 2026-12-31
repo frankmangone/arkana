@@ -1,0 +1,54 @@
+name: Check
+
+# Builds the site from the dummy content in fixtures/, so a change that would
+# break the deploy shows up on its pull request. Needs no secrets.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SITE_URL: "https://arkana.blog"
+      NEXT_PUBLIC_API_URL: "https://arkana.blog"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Same versions as deploy.yml
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+          run_install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Copy the fixture content
+        run: node scripts/apply-fixtures.js
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test
+        run: pnpm test
+
+      # Also type-checks the whole project
+      - name: Build
+        run: pnpm build
+
+      - name: Check agent-facing outputs
+        run: pnpm agent:check
