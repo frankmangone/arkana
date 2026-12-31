@@ -6,6 +6,7 @@ Developer: Frank
 - Added a component library browser (Storybook, run by hand) and a component catalogue skill that a test keeps up to date
 - Committed the work in two commits on branch feature/component-library, not pushed yet
 - Restyled the "Never miss a post" popup to match the homepage newsletter card (branch fix/subscribe-modal)
+- Moved the diamond mosaic art out of the coffee widget into the shared UI components
 
 ---
 

@@ -4,7 +4,7 @@ import type { ElementType } from "react";
 import { Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { GlyphMosaic } from "@/components/ui/buy-me-coffee/components/GlyphMosaic";
+import { GlyphMosaic } from "@/components/ui/glyph-mosaic";
 import type { useSubscribeForm } from "@/lib/hooks/use-subscribe-form";
 import type { Dictionary } from "@/lib/dictionaries";
 import { cn } from "@/lib/utils";
