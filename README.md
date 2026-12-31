@@ -46,6 +46,8 @@ NEXT_PUBLIC_DEV_MODE=false
 | `npm run build`        | Build production app                       |
 | `npm run start`        | Start production server                    |
 | `npm run lint`         | Run lint checks                            |
+| `pnpm storybook`       | Component library (`:6006`)                |
+| `pnpm storybook:check` | Type check the stories                     |
 | `npm run scrap:medium` | Run Medium scraper pipeline                |
 | `npm run post:medium`  | Create Medium draft from markdown          |
 

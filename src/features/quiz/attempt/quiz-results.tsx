@@ -31,8 +31,7 @@ const styles = {
   reviewLink:
     "inline-flex items-center gap-1.5 text-sm text-primary-700 underline-offset-4 transition-colors hover:text-primary-600 hover:underline",
   reviewLinkIcon: "size-3.5 shrink-0",
-  // The question card actions' solid look.
-  button: "mt-4 w-fit bg-none bg-primary-700 text-ink-on-brand hover:bg-primary-800",
+  button: "mt-4 w-fit",
 };
 
 interface QuizResultsProps {

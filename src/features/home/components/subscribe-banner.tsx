@@ -71,8 +71,7 @@ export function SubscribeBanner(props: SubscribeBannerProps) {
           {view === "form" &&
             (isLoggedIn ? (
               <Button
-                variant="solid"
-                className="h-12 px-6"
+                size="xl"
                 onClick={handleAuthenticatedSubscribe}
                 disabled={isSubmitting}
               >
@@ -97,8 +96,7 @@ export function SubscribeBanner(props: SubscribeBannerProps) {
                 />
                 <Button
                   type="submit"
-                  variant="solid"
-                  className="h-12 px-6"
+                  size="xl"
                   disabled={isSubmitting}
                 >
                   <Mail />

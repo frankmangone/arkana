@@ -58,9 +58,6 @@ const styles = {
   contentWrapper: "flex flex-col gap-4 pt-0",
   actionsRow: "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4",
   actionLayout: "w-full sm:w-48 max-w-full",
-  // The default action look when no variant override is given - solid
-  // primary, overriding the Button default's gradient.
-  actionSolid: "bg-none bg-primary-700 text-ink-on-brand hover:bg-primary-800",
   // Keeps the right action flush right even when there's no left action.
   rightActionButton: "ml-auto",
   result: "flex flex-col gap-2 border-t border-rule pt-4",
@@ -205,7 +202,7 @@ export function QuestionCard({
         type="button"
         size="lg"
         variant={action.variant}
-        className={cn(styles.actionLayout, !action.variant && styles.actionSolid, extraClass)}
+        className={cn(styles.actionLayout, extraClass)}
         disabled={disabled}
         onClick={action.onClick ?? handleClick}
       >

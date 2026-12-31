@@ -33,6 +33,10 @@ docs/superpowers
 # testing
 /coverage
 
+# storybook
+/storybook-static/
+*storybook.log
+
 # next.js
 /.next/
 /out/

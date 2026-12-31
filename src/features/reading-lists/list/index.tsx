@@ -1,6 +1,6 @@
 import { countStartedModules, ReadingList } from "@/lib/reading-lists";
-import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EmptyState } from "@/components/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { getPostsFromReadingList } from "../view/fetch";
 import { ReadingListCard } from "./components/reading-list-card";
 import { formatReadingTime, sumReadingTimeMinutes } from "../reading-time";
@@ -25,19 +25,11 @@ export async function ReadingListsPage(props: ReadingListsPageProps) {
 
   return (
     <div className="container">
-      <header className="mb-12 pb-10 pt-8">
-        <Breadcrumbs
-          lang={lang}
-          items={[{ label: dictionary.readingLists.list.title }]}
-          className="mb-12"
-        />
-        <h1 className="display-title !text-[clamp(2.25rem,5vw,3.75rem)] mb-5 text-primary-750">
-          {dictionary.readingLists.list.title}
-        </h1>
-        <p className="max-w-[60ch] text-xl text-ink-muted">
-          {dictionary.readingLists.list.description}
-        </p>
-      </header>
+      <PageHeader
+        lang={lang}
+        title={dictionary.readingLists.list.title}
+        description={dictionary.readingLists.list.description}
+      />
 
       {readingLists.length === 0 && (
         <EmptyState

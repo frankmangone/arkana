@@ -35,10 +35,7 @@ export function IntroSection(props: IntroSectionProps) {
           <div className="flex flex-wrap gap-3">
             <a
               href="#reading-lists"
-              className={buttonVariants({
-                variant: "solid",
-                className: "h-12 px-6",
-              })}
+              className={buttonVariants({ size: "xl" })}
             >
               {dictionary.home.intro.startWithList}
             </a>

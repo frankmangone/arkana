@@ -28,7 +28,6 @@ export async function Footer({ lang, containerClassName }: FooterProps) {
       href: withLocalePath(lang, "reading-lists"),
       label: dictionary.readingLists.list.title,
     },
-    { href: withLocalePath(lang, "writers"), label: dictionary.writers.title },
     { href: withLocalePath(lang, "faq"), label: dictionary.faq.title },
   ];
 
