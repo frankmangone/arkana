@@ -94,6 +94,7 @@ button in `components/ui/buy-me-coffee/`, and the quiz answer tiles.
 | `components/ui/post-actions/` | Like, bookmark, comment, mark as read |
 | `components/ui/comments/` | Comment section |
 | `components/ui/buy-me-coffee/` | Tip widget |
+| `components/ui/subscribe-card.tsx` | Newsletter card: lattice art, title, email field. `split` on the homepage, `stacked` in the popup (story: yes) |
 | `components/ui/subscribe-prompt-modal/` | Newsletter popup |
 | `components/ui/footer.tsx` | Site footer |
 

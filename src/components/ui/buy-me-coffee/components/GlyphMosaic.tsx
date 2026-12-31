@@ -38,6 +38,11 @@ const VARIANTS = {
       "[--mosaic-grad:linear-gradient(to_right,var(--primary-700),var(--primary-300)_75%)] [--fade:linear-gradient(to_bottom,black_55%,transparent_98%)] md:[--fade:linear-gradient(to_right,black_60%,transparent_100%)]",
     opacity: 1,
   },
+  brandStacked: {
+    className:
+      "[--mosaic-grad:linear-gradient(to_right,var(--primary-700),var(--primary-300)_75%)] [--fade:linear-gradient(to_bottom,black_55%,transparent_98%)]",
+    opacity: 1,
+  },
 } as const;
 
 /**

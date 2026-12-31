@@ -141,9 +141,7 @@ describe("SubscribePromptModal", () => {
       await user.click(button);
 
       await waitFor(() => {
-        expect(
-          screen.queryByText("Never miss a post")
-        ).not.toBeInTheDocument();
+        expect(screen.queryByText("Never miss a post")).not.toBeInTheDocument();
       });
       expect(toastSuccess).toHaveBeenCalledWith("You're subscribed!");
     },
@@ -180,6 +178,74 @@ describe("SubscribePromptModal", () => {
       expect(
         screen.getByPlaceholderText("you@example.com")
       ).toBeInTheDocument();
+    },
+    SHOW_DELAY_MS + 5000
+  );
+  it(
+    "asks a guest for their email in a labelled field",
+    async () => {
+      mockUseSubscribeModalEligibility.mockReturnValue({
+        isEligible: true,
+        isLoggedIn: false,
+        markShown: vi.fn(),
+        markGuestSubscribed: vi.fn(),
+      });
+
+      render(<SubscribePromptModal />);
+
+      expect(
+        await screen.findByRole(
+          "textbox",
+          { name: "you@example.com" },
+          OPEN_WAIT_OPTIONS
+        )
+      ).toBeInTheDocument();
+    },
+    SHOW_DELAY_MS + 5000
+  );
+
+  it(
+    "offers a logged-in reader one button, with no email field",
+    async () => {
+      mockUseSubscribeModalEligibility.mockReturnValue({
+        isEligible: true,
+        isLoggedIn: true,
+        markShown: vi.fn(),
+        markGuestSubscribed: vi.fn(),
+      });
+
+      render(<SubscribePromptModal />);
+
+      await screen.findByRole(
+        "button",
+        { name: "Subscribe" },
+        OPEN_WAIT_OPTIONS
+      );
+      expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    },
+    SHOW_DELAY_MS + 5000
+  );
+
+  it(
+    "closes from its close button",
+    async () => {
+      mockUseSubscribeModalEligibility.mockReturnValue({
+        isEligible: true,
+        isLoggedIn: false,
+        markShown: vi.fn(),
+        markGuestSubscribed: vi.fn(),
+      });
+
+      render(<SubscribePromptModal />);
+      const user = userEvent.setup();
+
+      await user.click(
+        await screen.findByRole("button", { name: "Close" }, OPEN_WAIT_OPTIONS)
+      );
+
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      });
     },
     SHOW_DELAY_MS + 5000
   );

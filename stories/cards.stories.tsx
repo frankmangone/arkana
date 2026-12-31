@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { PostCard } from "@/components/ui/post-card";
+import { SubscribeCard } from "@/components/ui/subscribe-card";
+import enDictionary from "@/lib/dictionaries/en.json";
 import { WriterCard } from "@/features/writers/list/components/writer-card";
 
 const meta = { title: "Page/Cards" } satisfies Meta;
@@ -44,6 +46,39 @@ export const Writer: Story = {
           },
         }}
       />
+    </div>
+  ),
+};
+
+// A form that never calls the API.
+const IDLE_FORM = {
+  view: "form" as const,
+  email: "",
+  setEmail: () => {},
+  isGuestSubmitting: false,
+  isAuthenticatedSubmitting: false,
+  handleGuestSubmit: async (event: { preventDefault: () => void }) =>
+    event.preventDefault(),
+  handleAuthenticatedSubscribe: async () => {},
+};
+
+export const Subscribe: Story = {
+  render: () => (
+    <div className="flex flex-col gap-8">
+      {(["split", "stacked"] as const).map((layout) => (
+        <SubscribeCard
+          key={layout}
+          layout={layout}
+          copy={enDictionary.subscribe.modal}
+          form={IDLE_FORM}
+          isLoggedIn={false}
+          className={
+            layout === "stacked"
+              ? "max-w-lg rounded-md border border-rule"
+              : "rounded-md border border-rule"
+          }
+        />
+      ))}
     </div>
   ),
 };
