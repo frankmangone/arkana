@@ -1,3 +1,13 @@
+Date: 2026-12-31
+Developer: Frank
+
+- Made every filled button look like the homepage ones, including Run in Python snippets, quizzes, comments, the newsletter popup and sign-up
+- Gave the writers page the same header as the other index pages, simplified its cards, and removed its footer link
+- Added a component library browser (Storybook, run by hand) and a component catalogue skill that a test keeps up to date
+- Committed the work in two commits on branch feature/component-library, not pushed yet
+
+---
+
 Date: 2026-07-14
 Developer: Frank
 
