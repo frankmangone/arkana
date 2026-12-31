@@ -14,10 +14,8 @@ import { PostActions } from "@/components/ui/post-actions";
 import { StickyActionsBar } from "@/components/ui/post-actions/sticky-actions-bar";
 import { TintedThumbnail } from "@/components/ui/tinted-thumbnail";
 import { KeyConceptsModal } from "@/components/ui/key-concepts-modal";
-import {
-  PostMarkdown,
-  resolveHiddenPostKeys,
-} from "@/components/ui/post-content/post-markdown";
+import { PostMarkdown } from "@/components/ui/post-content/post-markdown";
+import { resolveHiddenPostKeys } from "@/components/ui/post-content/hidden-post-keys";
 import { splitKeyConcepts } from "@/components/ui/post-content/validate-key-concepts";
 
 interface PostHeaderProps {

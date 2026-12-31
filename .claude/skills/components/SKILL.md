@@ -75,7 +75,7 @@ button in `components/ui/buy-me-coffee/`, and the quiz answer tiles.
 | `components/ui/paragraph.tsx`, `components/ui/lists.tsx`, `components/ui/link.tsx` | Prose (story: yes) |
 | `components/ui/blockquote.tsx`, `components/ui/big-quote.tsx` | Quotes and `[!NOTE]` callouts (story: yes) |
 | `components/ui/python-playground/` | Runnable Python cell (story: yes) |
-| `components/ui/post-content/` | Markdown to article |
+| `components/ui/post-content/` | Markdown to article (story: yes, from the article in `fixtures/`) |
 | `components/ui/post-header.tsx` | Article hero |
 | `components/ui/anchored-heading.tsx` | Headings with anchor links |
 | `components/ui/figures.tsx`, `components/ui/zoomable-image.tsx` | Images and captions |

@@ -3,6 +3,7 @@
   "compilerOptions": { "incremental": false },
   "include": [
     "./**/*.tsx",
+    "./**/*.d.ts",
     "../.storybook/**/*.ts",
     "../.storybook/**/*.tsx",
     "../next-env.d.ts"
