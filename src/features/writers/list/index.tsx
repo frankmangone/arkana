@@ -1,6 +1,6 @@
-import { Writer } from "@/lib/writers";
-import { Breadcrumbs } from "@/components/breadcrumbs";
+import type { Writer } from "@/lib/writers";
 import { EmptyState } from "@/components/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { WriterCard } from "./components/writer-card";
 import type { Dictionary } from "@/lib/dictionaries";
 
@@ -12,41 +12,26 @@ interface WritersPageProps {
 
 export function WritersPage(props: WritersPageProps) {
   const { lang, dictionary, writers } = props;
+  const visibleWriters = writers.filter((writer) => writer.visible !== false);
 
   return (
     <div className="container">
-      <header className="full-bleed brand-hero mb-12">
-        <div className="mx-auto max-w-6xl px-4 pb-14 pt-8 md:px-6 md:pb-20 lg:px-8">
-          <Breadcrumbs
-            lang={lang}
-            items={[{ label: dictionary.writers.title }]}
-            variant="onBrand"
-            className="mb-12"
-          />
-          <h1 className="display-title !text-[clamp(2.75rem,6vw,4.75rem)] mb-5 text-ink-on-brand-title">
-            {dictionary.writers.title}
-          </h1>
-          <p className="max-w-[60ch] text-xl text-ink-on-brand-soft">
-            {dictionary.writers.description}
-          </p>
-        </div>
-      </header>
+      <PageHeader
+        lang={lang}
+        title={dictionary.writers.title}
+        description={dictionary.writers.description}
+      />
 
-      {writers.length === 0 && (
+      {visibleWriters.length === 0 && (
         <EmptyState
           title={dictionary.writers.noWriters}
           description={dictionary.writers.noWritersDescription}
         />
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-        {writers.map((writer) => (
-          <WriterCard
-            key={writer.slug}
-            writer={writer}
-            lang={lang}
-            dictionary={dictionary}
-          />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {visibleWriters.map((writer) => (
+          <WriterCard key={writer.slug} writer={writer} lang={lang} />
         ))}
       </div>
     </div>

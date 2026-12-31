@@ -101,9 +101,7 @@ export function CommentForm({
         <Button
           type="submit"
           disabled={isEmpty || isOverLimit || createComment.isPending}
-          className={`bg-none bg-primary-500 hover:bg-primary-550 ${
-            compact ? "text-sm text-white px-3 py-1" : "text-white"
-          }`}
+          className={compact ? "px-3 py-1" : undefined}
         >
           {createComment.isPending
             ? dictionary?.comments?.form?.posting || "Posting..."

@@ -7,6 +7,7 @@ import { InfiniteMasonryFeed } from "@/components/ui/infinite-masonry-feed";
 import { GlyphRain } from "@/components/glyph-rain";
 import { OrganizationBadge } from "./components/organization-badge";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
 import type { Dictionary } from "@/lib/dictionaries";
 import { withLocalePath, withSiteUrl } from "@/lib/site-config";
@@ -151,7 +152,7 @@ export default function WriterPage({
           </p>
           <Link
             href={withLocalePath(lang)}
-            className="inline-flex items-center justify-center rounded-[4px] bg-[image:var(--grad-brand)] px-6 py-3 font-medium text-white transition-[filter] hover:brightness-110"
+            className={buttonVariants({ size: "xl" })}
           >
             {dictionary.writers.noArticlesInLanguage.button}
           </Link>

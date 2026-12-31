@@ -1,4 +1,4 @@
-import { Breadcrumbs } from "@/components/breadcrumbs";
+import { PageHeader } from "@/components/ui/page-header";
 import { PostPreview } from "@/lib/posts";
 import { BlogGrid } from "./components/blog-grid";
 import type { Dictionary } from "@/lib/dictionaries";
@@ -22,19 +22,12 @@ export function BlogPage({
 }: BlogPageProps) {
   return (
     <div className="container pb-8">
-      <header className="mb-12 pb-4 pt-8">
-        <Breadcrumbs
-          lang={lang}
-          items={[{ label: dictionary.blog.title }]}
-          className="mb-12"
-        />
-        <p className="eyebrow mb-4 font-semibold text-ink-faint">
-          {dictionary.home.recentPosts.title}
-        </p>
-        <h1 className="display-title !text-[clamp(2.25rem,5vw,3.75rem)] text-primary-750">
-          {dictionary.blog.title}
-        </h1>
-      </header>
+      <PageHeader
+        lang={lang}
+        eyebrow={dictionary.home.recentPosts.title}
+        title={dictionary.blog.title}
+        className="pb-4"
+      />
 
       <BlogGrid
         lang={lang}

@@ -164,7 +164,6 @@ export function PythonPlayground({ initialCode }: PythonPlaygroundProps) {
           size="sm"
           onClick={() => void onRun()}
           title="Run (Shift+Enter)"
-          className="bg-none bg-primary-700 text-ink-on-brand hover:bg-primary-800"
         >
           <Play />
           Run

@@ -16,10 +16,6 @@ import { Input } from "@/components/ui/input";
 import ArkanaPattern from "@/components/arkana-pattern";
 import type { Pattern } from "@/components/arkana-strip";
 
-// bg-none cancels the default variant's --grad-brand background-image -
-// otherwise the gradient paints over any background-color we set here.
-const SUBSCRIBE_BUTTON_CLASSNAME = "bg-none bg-primary-500 hover:bg-primary-600";
-
 const GLYPH_ROW_COUNT = 3;
 const GLYPH_SIZE = 48;
 // primary-700 (see globals.css) - canvas color isn't resolved through the
@@ -143,7 +139,6 @@ export function SubscribePromptModal() {
                       size="lg"
                       onClick={handleAuthenticatedSubscribe}
                       disabled={isAuthenticatedSubmitting}
-                      className={SUBSCRIBE_BUTTON_CLASSNAME}
                     >
                       <Mail />
                       {isAuthenticatedSubmitting
@@ -176,7 +171,6 @@ export function SubscribePromptModal() {
                       type="submit"
                       size="lg"
                       disabled={isGuestSubmitting}
-                      className={SUBSCRIBE_BUTTON_CLASSNAME}
                     >
                       <Mail />
                       {isGuestSubmitting
