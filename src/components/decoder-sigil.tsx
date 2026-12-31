@@ -2,7 +2,7 @@
 
 import { createHash } from "crypto";
 import { useEffect, useMemo, useRef, useState } from "react";
-import ArkanaPattern from "@/components/arkana-pattern";
+import { ArkanaPattern } from "@/components/ui/arkana-pattern";
 import type { Pattern } from "@/components/arkana-strip";
 
 type Elements = Pattern["elements"];
@@ -35,8 +35,8 @@ function bitsToElements(bits: string): Elements {
     bottom_bottom_left_side: bits[12] === "1",
     bottom_left_left_side: bits[13] === "1",
 
-    central_diagonal_1: bits[14] === "1",
-    central_diagonal_2: bits[15] === "1",
+    central_diagonal_1: bits[14] === "0",
+    central_diagonal_2: bits[15] === "0",
   };
 }
 

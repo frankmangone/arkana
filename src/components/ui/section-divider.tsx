@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import ArkanaPattern from "@/components/arkana-pattern";
+import { ArkanaPattern } from "@/components/ui/arkana-pattern";
 
 // A fixed, symmetric glyph - the divider mark stays identical everywhere
 const DIVIDER_GLYPH = {
@@ -19,8 +19,8 @@ const DIVIDER_GLYPH = {
   bottom_bottom_right_side: true,
   bottom_bottom_left_side: true,
   bottom_left_left_side: true,
-  central_diagonal_1: true,
-  central_diagonal_2: true,
+  central_diagonal_1: false,
+  central_diagonal_2: false,
 };
 
 /**

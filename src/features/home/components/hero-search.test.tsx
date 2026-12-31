@@ -21,7 +21,9 @@ vi.mock("@/components/ui/tinted-thumbnail", () => ({
 }));
 
 // Canvas glyph: jsdom has no 2D context.
-vi.mock("@/components/arkana-pattern", () => ({ default: () => null }));
+vi.mock("@/components/ui/arkana-pattern", () => ({
+  ArkanaPattern: () => null,
+}));
 
 import { HeroSearch } from "./hero-search";
 

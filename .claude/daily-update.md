@@ -7,6 +7,9 @@ Developer: Frank
 - Committed the work in two commits on branch feature/component-library, not pushed yet
 - Restyled the "Never miss a post" popup to match the homepage newsletter card (branch fix/subscribe-modal)
 - Moved the diamond mosaic art out of the coffee widget into the shared UI components
+- Added a pull request template (branch chore/alignment)
+- Made the single Arkana symbol a shared library component with its own preview page
+- Fixed the symbol's centre lines so switching a flag on draws the line; every symbol on the site looks the same as before
 
 ---
 

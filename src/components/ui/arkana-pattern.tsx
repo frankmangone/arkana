@@ -1,10 +1,37 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { Pattern } from "./arkana-strip";
+
+/**
+ * Which lines of the symbol are lit. With both centre diagonals off, the
+ * centre holds a filled diamond instead.
+ */
+export interface ArkanaElements {
+  left: boolean;
+  right: boolean;
+  top: boolean;
+  bottom: boolean;
+
+  top_left_ray: boolean;
+  top_right_ray: boolean;
+  bottom_left_ray: boolean;
+  bottom_right_ray: boolean;
+
+  top_left_left_side: boolean;
+  top_top_left_side: boolean;
+  top_top_right_side: boolean;
+  top_right_right_side: boolean;
+  bottom_right_right_side: boolean;
+  bottom_bottom_right_side: boolean;
+  bottom_bottom_left_side: boolean;
+  bottom_left_left_side: boolean;
+
+  central_diagonal_1: boolean;
+  central_diagonal_2: boolean;
+}
 
 interface ArkanaPatternProps {
-  elements: Pattern["elements"];
+  elements: ArkanaElements;
   canvasSize?: number;
   lineWidth?: number;
   lineColor?: string;
@@ -12,7 +39,7 @@ interface ArkanaPatternProps {
   className?: string;
 }
 
-const ArkanaPattern: React.FC<ArkanaPatternProps> = ({
+export const ArkanaPattern: React.FC<ArkanaPatternProps> = ({
   elements,
   canvasSize = 60,
   lineWidth = 2,
@@ -118,7 +145,7 @@ const ArkanaPattern: React.FC<ArkanaPatternProps> = ({
       drawLine(ctx, 12, 8, 10, 10, canvasSize);
 
     // Draw central diamond
-    if (elements.central_diagonal_1 && elements.central_diagonal_2) {
+    if (!elements.central_diagonal_1 && !elements.central_diagonal_2) {
       drawFilledPolygon(
         ctx,
         [
@@ -133,11 +160,11 @@ const ArkanaPattern: React.FC<ArkanaPatternProps> = ({
       return;
     }
 
-    if (!elements.central_diagonal_1) {
+    if (elements.central_diagonal_1) {
       drawLine(ctx, 6, 6, 10, 10, canvasSize);
     }
 
-    if (!elements.central_diagonal_2) {
+    if (elements.central_diagonal_2) {
       drawLine(ctx, 10, 6, 6, 10, canvasSize);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -152,5 +179,3 @@ const ArkanaPattern: React.FC<ArkanaPatternProps> = ({
     />
   );
 };
-
-export default ArkanaPattern;

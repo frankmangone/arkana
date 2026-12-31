@@ -12,7 +12,7 @@ import {
   MUTED_CROSS_GLYPH,
   MUTED_CROSS_COLOR,
 } from "@/components/ui/end-of-feed";
-import ArkanaPattern from "@/components/arkana-pattern";
+import { ArkanaPattern } from "@/components/ui/arkana-pattern";
 import { useUnifiedSearch } from "@/lib/api/hooks";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useInfiniteScrollTrigger } from "@/hooks/use-infinite-scroll-trigger";
