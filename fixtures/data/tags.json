@@ -1,0 +1,20 @@
+{
+  "tags": [
+    {
+      "slug": "cryptography",
+      "translations": {
+        "en": "Cryptography",
+        "es": "Criptografía",
+        "pt": "Criptografia"
+      }
+    },
+    {
+      "slug": "mathematics",
+      "translations": {
+        "en": "Mathematics",
+        "es": "Matemáticas",
+        "pt": "Matemática"
+      }
+    }
+  ]
+}

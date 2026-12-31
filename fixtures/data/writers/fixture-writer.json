@@ -1,0 +1,21 @@
+{
+  "slug": "fixture-writer",
+  "name": "Fixture Writer",
+  "imageUrl": "/images/fixtures/square.png",
+  "avatarUrl": "/images/fixtures/square.png",
+  "organization": {
+    "name": "Example",
+    "url": "https://example.com",
+    "logoUrl": "/images/fixtures/square.png"
+  },
+  "bio": {
+    "en": "Writes dummy content.",
+    "es": "Escribe contenido de prueba.",
+    "pt": "Escreve conteúdo de teste."
+  },
+  "social": {
+    "website": "https://example.com",
+    "github": "https://github.com/example"
+  },
+  "walletAddress": "0x0000000000000000000000000000000000000000"
+}
