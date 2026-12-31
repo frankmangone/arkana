@@ -18,6 +18,9 @@ const buttonVariants = cva(
           "bg-surface-overlay text-ink-heading hover:bg-surface-overlay/80",
         ghost: "text-ink-body hover:bg-white/5 hover:text-ink-heading",
         link: "text-primary-800 underline-offset-4 hover:underline",
+        // Takes the colour of whoever is speaking: set --actor on a parent.
+        actor:
+          "bg-(--actor) font-semibold text-[hsl(260,30%,8%)] hover:brightness-110",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
