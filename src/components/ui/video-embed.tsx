@@ -6,6 +6,37 @@ interface VideoEmbedProps {
   src?: string;
 }
 
+// Reads "90", "90s" or "1m30s" as seconds. Null for anything else.
+function parseSeconds(value: string | null): number | null {
+  const match = value?.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
+  if (!value || !match) return null;
+
+  const [hours, minutes, seconds] = match
+    .slice(1)
+    .map((part) => Number(part ?? 0));
+  return hours * 3600 + minutes * 60 + seconds;
+}
+
+/**
+ * The embed player's start and end times, taken from the video's URL: `t` (what
+ * YouTube's share button adds) or `start`, and `end`, which only embeds support.
+ */
+function getTimeParams(url: string): string {
+  const source = new URLSearchParams(url.split("?")[1]?.split("#")[0]);
+  const times = {
+    start: parseSeconds(source.get("t") ?? source.get("start")),
+    end: parseSeconds(source.get("end")),
+  };
+
+  const params = new URLSearchParams();
+  for (const [name, seconds] of Object.entries(times)) {
+    if (seconds) params.set(name, String(seconds));
+  }
+
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}
+
 export function VideoEmbed({ src }: VideoEmbedProps) {
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -73,7 +104,7 @@ export function VideoEmbed({ src }: VideoEmbedProps) {
         className="absolute top-0 left-0 w-full h-full"
         width="560"
         height="315"
-        src={`https://www.youtube.com/embed/${videoId}`}
+        src={`https://www.youtube.com/embed/${videoId}${getTimeParams(src)}`}
         title="YouTube video player"
         frameBorder="0"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
