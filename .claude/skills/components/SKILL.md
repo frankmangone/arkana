@@ -49,6 +49,7 @@ button in `components/ui/buy-me-coffee/`, and the quiz answer tiles.
 
 | Component | File | Use for | Story |
 |---|---|---|---|
+| ArkanaPattern | `components/ui/arkana-pattern.tsx` | A single Arkana symbol; `elements` flags light its lines (both centre diagonals off draws a filled diamond); `lineWidth` sets the stroke | yes |
 | Button, buttonVariants | `components/ui/button.tsx` | All buttons | yes |
 | Input, searchInputClassName | `components/ui/input.tsx` | Text fields, the large search field | yes |
 | Card and its parts | `components/ui/card.tsx` | Bordered surface | yes |
@@ -106,7 +107,7 @@ button in `components/ui/buy-me-coffee/`, and the quiz answer tiles.
 | `components/auth-button.tsx`, `components/language-switcher.tsx`, `components/notification-bell.tsx`, `components/notification-row.tsx`, `components/subscribe-menu-item.tsx` | Navbar and account controls |
 | `components/social-links.tsx` | A writer's social icons |
 | `components/not-found-in-language.tsx`, `components/not-found-reading-list.tsx` | Not-found pages |
-| `components/arkana-pattern.tsx`, `components/arkana-strip.tsx`, `components/decoder-sigil.tsx`, `components/glyph-rain.tsx`, `components/decrypted-text.tsx` | Arkana glyphs and decode effects |
+| `components/arkana-strip.tsx`, `components/decoder-sigil.tsx`, `components/glyph-rain.tsx`, `components/decrypted-text.tsx` | Arkana glyphs and decode effects |
 | `components/ui/key-sigils.tsx` | Glyph sigils for key concepts |
 | `components/ui/glyph-mosaic.tsx` | Diamond lattice art (`coffee`, `brand`, `brandStacked`) |
 | `components/providers/` | Auth, sign-in, query and wallet context |

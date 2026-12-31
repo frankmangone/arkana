@@ -1,7 +1,7 @@
 "use client";
 
 import { createHash } from "crypto";
-import ArkanaPattern from "../../../../components/arkana-pattern";
+import { ArkanaPattern } from "@/components/ui/arkana-pattern";
 import { useEffect, useState } from "react";
 import type { Pattern } from "../../../../components/arkana-strip";
 
@@ -78,8 +78,8 @@ export function WriterArkanaStrip({
         bottom_bottom_left_side: symbolBits[12] === "1",
         bottom_left_left_side: symbolBits[13] === "1",
 
-        central_diagonal_1: symbolBits[14] === "1",
-        central_diagonal_2: symbolBits[15] === "1",
+        central_diagonal_1: symbolBits[14] === "0",
+        central_diagonal_2: symbolBits[15] === "0",
       },
     };
 

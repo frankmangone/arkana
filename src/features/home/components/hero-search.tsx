@@ -10,7 +10,7 @@ import type { Dictionary } from "@/lib/dictionaries";
 import type { SearchHit } from "@/lib/api/services/search";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { TintedThumbnail } from "@/components/ui/tinted-thumbnail";
-import ArkanaPattern from "@/components/arkana-pattern";
+import { ArkanaPattern } from "@/components/ui/arkana-pattern";
 import {
   MUTED_CROSS_GLYPH,
   MUTED_CROSS_COLOR,

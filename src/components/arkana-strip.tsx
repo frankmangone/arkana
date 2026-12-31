@@ -1,34 +1,15 @@
 "use client";
 
 import { createHash } from "crypto";
-import ArkanaPattern from "./arkana-pattern";
+import {
+  ArkanaPattern,
+  type ArkanaElements,
+} from "@/components/ui/arkana-pattern";
 import { useEffect, useState } from "react";
 
 export interface Pattern {
   digit: number;
-  elements: {
-    left: boolean;
-    right: boolean;
-    top: boolean;
-    bottom: boolean;
-
-    top_left_ray: boolean;
-    top_right_ray: boolean;
-    bottom_left_ray: boolean;
-    bottom_right_ray: boolean;
-
-    top_left_left_side: boolean;
-    top_top_left_side: boolean;
-    top_top_right_side: boolean;
-    top_right_right_side: boolean;
-    bottom_right_right_side: boolean;
-    bottom_bottom_right_side: boolean;
-    bottom_bottom_left_side: boolean;
-    bottom_left_left_side: boolean;
-
-    central_diagonal_1: boolean;
-    central_diagonal_2: boolean;
-  };
+  elements: ArkanaElements;
 }
 
 interface ArkanaStripProps {
@@ -131,8 +112,8 @@ export function ArkanaStrip({
           bottom_bottom_left_side: symbolBits[12] === "1",
           bottom_left_left_side: symbolBits[13] === "1",
 
-          central_diagonal_1: symbolBits[14] === "1",
-          central_diagonal_2: symbolBits[15] === "1",
+          central_diagonal_1: symbolBits[14] === "0",
+          central_diagonal_2: symbolBits[15] === "0",
         },
       };
 

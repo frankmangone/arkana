@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import ArkanaPattern from "@/components/arkana-pattern";
+import { ArkanaPattern } from "@/components/ui/arkana-pattern";
 import type { Pattern } from "@/components/arkana-strip";
 
 export interface MasonryBreakpoint {
@@ -37,8 +37,8 @@ const FILLER_GLYPH: Pattern["elements"] = {
   bottom_bottom_right_side: false,
   bottom_bottom_left_side: false,
   bottom_left_left_side: false,
-  central_diagonal_1: true,
-  central_diagonal_2: true,
+  central_diagonal_1: false,
+  central_diagonal_2: false,
 };
 
 function MasonryFiller() {
