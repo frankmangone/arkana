@@ -1,12 +1,8 @@
 "use client";
 
 import { useComponent } from "./use-component";
-import {
-  GlyphMosaic,
-  TextContent,
-  FormElements,
-  SendButton,
-} from "./components";
+import { GlyphMosaic } from "@/components/ui/glyph-mosaic";
+import { TextContent, FormElements, SendButton } from "./components";
 
 interface TippingWidgetProps {
   authorName: string;
