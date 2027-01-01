@@ -18,7 +18,7 @@ export const AREAS: Record<Area, { label: string; hue: string; centre: Point }> 
     },
     cryptography: {
       label: "Cryptography",
-      hue: "#9b6dff",
+      hue: "#f08a70",
       centre: { x: 0, y: 340 },
     },
     "zero-knowledge": {

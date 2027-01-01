@@ -29,7 +29,8 @@ interface MapToolbarProps {
   onShowAll: () => void;
   /** Absent when there is nothing to clear. */
   onClearExplored?: () => void;
-  onReset: () => void;
+  /** Absent on the path, which has no positions to reset. */
+  onReset?: () => void;
 }
 
 export function MapToolbar({
@@ -104,9 +105,11 @@ export function MapToolbar({
           Clear explored
         </Button>
       )}
-      <Button variant="ghost" onClick={onReset}>
-        Reset layout
-      </Button>
+      {onReset && (
+        <Button variant="ghost" onClick={onReset}>
+          Reset layout
+        </Button>
+      )}
       <p role="alert" className="!m-0 w-full text-sm text-ink-muted empty:hidden">
         {missed ? "No concept has that name." : ""}
       </p>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { EyeOff, Flag, Pin, X } from "lucide-react";
+import { ArrowDown, EyeOff, Flag, Pin, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { AREAS } from "@/lib/concepts/layout";
 import type { Concept } from "@/lib/concepts/types";
@@ -28,7 +28,8 @@ interface MapPanelProps {
   onClose: () => void;
   /** Absent when the concept cannot be taken off the map. */
   onHide?: () => void;
-  onTogglePin: () => void;
+  /** Absent on the path, where concepts have their places. */
+  onTogglePin?: () => void;
   onGoal: (slug: string) => void;
   onDropGoal: (slug: string) => void;
 }
@@ -140,18 +141,20 @@ export function MapPanel(props: MapPanelProps) {
               Make this my goal
             </Button>
           )}
-          <Button
-            variant="outline"
-            aria-pressed={props.pinned}
-            className={props.onHide ? undefined : "col-span-2"}
-            onClick={props.onTogglePin}
-          >
-            <Pin
-              aria-hidden="true"
-              className={props.pinned ? "fill-current" : undefined}
-            />
-            {props.pinned ? "Pinned" : "Pin"}
-          </Button>
+          {props.onTogglePin && (
+            <Button
+              variant="outline"
+              aria-pressed={props.pinned}
+              className={props.onHide ? undefined : "col-span-2"}
+              onClick={props.onTogglePin}
+            >
+              <Pin
+                aria-hidden="true"
+                className={props.pinned ? "fill-current" : undefined}
+              />
+              {props.pinned ? "Pinned" : "Pin"}
+            </Button>
+          )}
           {props.onHide && (
             <Button variant="outline" onClick={props.onHide}>
               <EyeOff aria-hidden="true" />
@@ -182,17 +185,38 @@ export function MapPanel(props: MapPanelProps) {
   if (goal) {
     return (
       <>
-        <h2 className={heading}>Route to {title(goal)}</h2>
+        <h2 className={heading}>
+          Route to <span className="text-[var(--goal)]">{title(goal)}</span>
+        </h2>
         <p className="!mb-3 !mt-1 text-sm text-ink-muted">
           {route.length
-            ? `${route.length} to go, in this order.`
+            ? `${route.length} to go. Here is one order that works.`
             : "You made it."}
         </p>
         {route.length > 0 && (
-          <ol className="!m-0 !list-decimal space-y-1 !pl-5 marker:text-ink-faint">
-            {route.map((slug) => (
+          <ol className={`${list} !space-y-0`}>
+            {route.map((slug, i) => (
               <li key={slug} className={item}>
-                {entry(slug)}
+                {i > 0 && (
+                  <ArrowDown
+                    aria-hidden="true"
+                    className="mx-auto my-1 size-3.5 text-ink-faint"
+                  />
+                )}
+                {/* Outlined as on the map: gold goal, purple within reach. */}
+                <button
+                  type="button"
+                  className={`${link} block w-full rounded-md border px-3 py-2 hover:bg-surface-raised ${
+                    slug === goal
+                      ? "border-[var(--goal)]"
+                      : ready.includes(slug)
+                        ? "border-primary-700"
+                        : "border-rule-strong"
+                  }`}
+                  onClick={() => props.onOpen(slug)}
+                >
+                  {title(slug)}
+                </button>
               </li>
             ))}
           </ol>
@@ -221,8 +245,9 @@ export function MapPanel(props: MapPanelProps) {
       {otherGoals}
       <h3 className={subheading}>Reading the map</h3>
       <p className="!m-0 text-sm text-ink-muted">
-        A filled diamond is learned; a ringed one you can learn next. An arrow
-        means needed first, a dotted line means is a kind of. Drag concepts
+        A filled diamond is learned, a purple outline you can learn next, and
+        gold is your goal. An arrow means needed first, a dotted line means is a
+        kind of. Drag concepts
         around, and double-click one to pin it where it is.
       </p>
     </>

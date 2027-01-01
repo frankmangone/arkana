@@ -9,7 +9,9 @@ import {
 } from "react";
 import { Pin } from "lucide-react";
 import { AREAS, type Point } from "@/lib/concepts/layout";
+import type { PathLink } from "@/lib/concepts/path-layout";
 import type { Area, Concept } from "@/lib/concepts/types";
+import { nameDepth, pathLine, wrapName } from "./path-drawing";
 
 export interface View {
   x: number;
@@ -54,7 +56,16 @@ interface MapCanvasProps {
   ready: Set<string>;
   pins: Record<string, Point>;
   selected: string | null;
-  route: string[];
+  goal: string | null;
+  /**
+   * Set on the way to a goal: concepts keep their places, and `members` are
+   * joined by `links`. The rest of the map waits faded beside them.
+   */
+  path: {
+    members: Set<string>;
+    links: PathLink[];
+    vertical: boolean;
+  } | null;
   /** Concepts to keep bright; everything else fades. Null keeps all bright. */
   focus: Set<string> | null;
   onView: (view: View) => void;
@@ -78,7 +89,7 @@ const slugAt = (target: EventTarget): string | null =>
 
 export function MapCanvas(props: MapCanvasProps) {
   const { svgRef, concepts, points, view, visible, learned, ready } = props;
-  const { pins, selected, route, focus } = props;
+  const { pins, selected, goal, path, focus } = props;
   // Concepts and names keep a readable size when the map is zoomed out.
   const scale = Math.min(1.4, Math.max(1, 1 / view.k));
   const drag = useRef<Drag | null>(null);
@@ -115,7 +126,8 @@ export function MapCanvas(props: MapCanvasProps) {
     if (event.button > 0) return;
     const slug = slugAt(event.target);
     // On touch a finger pans, even when it starts on a concept.
-    const movesNode = slug !== null && event.pointerType !== "touch";
+    const movesNode =
+      slug !== null && event.pointerType !== "touch" && !path;
     drag.current = {
       slug,
       movesNode,
@@ -161,17 +173,30 @@ export function MapCanvas(props: MapCanvasProps) {
   };
 
   const shown = concepts.filter((concept) => visible.has(concept.slug));
+  const arrowColour = (from: string, to: string) =>
+    learned.has(from) && learned.has(to)
+      ? "var(--primary-700)"
+      : "var(--ink-faint)";
+  const lines = (slug: string) =>
+    wrapName(concepts.find((concept) => concept.slug === slug)!.title);
   const byArea = new Map<Area, Point[]>();
-  for (const { slug, area } of shown) {
+  // Columns mix the areas, so the path is drawn without them.
+  for (const { slug, area } of path ? [] : shown) {
     byArea.set(area, [...(byArea.get(area) ?? []), points[slug]]);
   }
   const everyPoint = shown.map((concept) => points[concept.slug]);
   const areaLabels: Point[] = [];
+  const aside = (slug: string) => path !== null && !path.members.has(slug);
+  // The path's own arrows are drawn apart; these are all the others.
+  const loose = (slug: string) => !path || aside(slug);
   const links = shown.flatMap((concept) => [
     ...concept.requires
-      .filter((slug) => visible.has(slug))
+      .filter((slug) => visible.has(slug) && loose(slug) && loose(concept.slug))
       .map((slug) => ({ from: slug, to: concept.slug, kind: false })),
-    ...(concept.kindOf && visible.has(concept.kindOf)
+    ...(concept.kindOf &&
+    visible.has(concept.kindOf) &&
+    loose(concept.kindOf) &&
+    loose(concept.slug)
       ? [{ from: concept.slug, to: concept.kindOf, kind: true }]
       : []),
   ]);
@@ -189,7 +214,7 @@ export function MapCanvas(props: MapCanvasProps) {
       onMouseDown={(event) => event.preventDefault()}
       onDoubleClick={(event) => {
         const slug = slugAt(event.target);
-        if (slug) props.onTogglePin(slug);
+        if (slug && !path) props.onTogglePin(slug);
       }}
     >
       <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
@@ -237,16 +262,13 @@ export function MapCanvas(props: MapCanvasProps) {
           const lit = selected
             ? from === selected || to === selected
             : !focus || (focus.has(from) && focus.has(to));
-          const strong = lit && (selected !== null || route.length > 0);
-          const colour = strong
-            ? "var(--primary-700)"
-            : learned.has(from) && learned.has(to)
-              ? "var(--primary-350)"
-              : "var(--rule-strong)";
+          const strong = lit && selected !== null;
+          const colour = arrowColour(from, to);
           const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
           return (
-            <g key={`${from}>${to}`} opacity={lit ? 1 : 0.14}>
+            <g key={`${from}>${to}`} opacity={lit ? (path ? 0.35 : 1) : 0.14}>
               <line
+                data-link={`${from}>${to}`}
                 x1={a.x}
                 y1={a.y}
                 x2={b.x}
@@ -266,12 +288,44 @@ export function MapCanvas(props: MapCanvasProps) {
           );
         })}
 
+        {path?.links.map(({ from, to, via }) => {
+          const lit = !selected || from === selected || to === selected;
+          const strong = lit && selected !== null;
+          const colour = arrowColour(from, to);
+          // Running downwards, an arrow would cross the name it leaves.
+          const start = path.vertical
+            ? {
+                x: points[from].x,
+                y: points[from].y + nameDepth(lines(from).length) * scale,
+              }
+            : points[from];
+          const { d, head } = pathLine(start, via, points[to], path.vertical);
+          return (
+            <g key={`${from}>${to}`} opacity={lit ? 1 : 0.14}>
+              <path
+                data-link={`${from}>${to}`}
+                d={d}
+                fill="none"
+                stroke={colour}
+                strokeWidth={strong ? 2.5 : 1.5}
+              />
+              <path
+                d="M-5 -5L5 0L-5 5Z"
+                fill={colour}
+                transform={`translate(${head.x} ${head.y}) rotate(${head.angle})`}
+              />
+            </g>
+          );
+        })}
+
         {shown.map(({ slug, title }) => {
           const done = learned.has(slug);
           const next = ready.has(slug);
           const active = slug === selected;
           const size = active ? 19 : 11;
-          const step = selected ? -1 : route.indexOf(slug);
+          const aim = slug === goal;
+          // Gold is the goal, purple is what is yours or within reach.
+          const colour = aim ? "var(--goal)" : "var(--primary-700)";
           const state = done
             ? "learned"
             : next
@@ -283,9 +337,11 @@ export function MapCanvas(props: MapCanvasProps) {
               data-slug={slug}
               role="button"
               tabIndex={0}
-              aria-label={`${title}, ${state}${pins[slug] ? ", pinned" : ""}`}
+              aria-label={`${title}, ${state}${aim ? ", your goal" : ""}${pins[slug] ? ", pinned" : ""}`}
               transform={`translate(${points[slug].x} ${points[slug].y}) scale(${scale})`}
-              opacity={!focus || focus.has(slug) ? 1 : 0.14}
+              opacity={
+                !focus || focus.has(slug) ? (aside(slug) ? 0.35 : 1) : 0.14
+              }
               className="group cursor-pointer outline-none"
               onKeyDown={(event) => {
                 if (event.key !== "Enter" && event.key !== " ") return;
@@ -305,25 +361,23 @@ export function MapCanvas(props: MapCanvasProps) {
                 strokeWidth={2}
                 className="opacity-0 group-focus-visible:opacity-100"
               />
-              {(next || active) && (
+              {(active || aim) && (
                 <path
                   d={diamond(size + 7)}
                   fill="none"
-                  stroke="var(--primary-700)"
+                  stroke={colour}
                   strokeOpacity={0.45}
                 />
               )}
               <path
                 d={diamond(size)}
-                fill={done ? "var(--primary-700)" : "var(--surface-page)"}
+                fill={done ? colour : "var(--surface-page)"}
                 stroke={
-                  done || next || active
-                    ? "var(--primary-700)"
-                    : "var(--ink-faint)"
+                  done || next || active || aim ? colour : "var(--ink-faint)"
                 }
-                strokeWidth={next ? 2.5 : 1.5}
+                strokeWidth={aim ? 2.5 : 1.5}
               />
-              {pins[slug] && (
+              {!path && pins[slug] && (
                 <g transform={`rotate(45 ${size + 6} ${-size - 4})`}>
                   <Pin
                     aria-hidden="true"
@@ -339,13 +393,19 @@ export function MapCanvas(props: MapCanvasProps) {
               <text
                 y={size + 20}
                 textAnchor="middle"
-                fill="var(--ink-body)"
+                fill={aim ? "var(--goal)" : "var(--ink-body)"}
                 stroke="var(--surface-page)"
                 strokeWidth={4}
                 paintOrder="stroke"
                 className="text-[13px]"
               >
-                {step >= 0 ? `${step + 1}. ${title}` : title}
+                {path
+                  ? lines(slug).map((line, i) => (
+                      <tspan key={line} x={0} dy={i ? "1.2em" : 0}>
+                        {line}
+                      </tspan>
+                    ))
+                  : title}
               </text>
             </g>
           );

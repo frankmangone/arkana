@@ -18,6 +18,8 @@ import {
   visibleSet,
 } from "@/lib/concepts/graph";
 import { readMapState, writeMapState } from "@/lib/concepts/map-state";
+import { pathLayout } from "@/lib/concepts/path-layout";
+import type { Point } from "@/lib/concepts/layout";
 import type { Concept } from "@/lib/concepts/types";
 import { useAllReads } from "@/lib/reads/use-reads";
 import { useForceLayout } from "../use-force-layout";
@@ -26,6 +28,8 @@ import { MapPanel } from "./map-panel";
 import { MapToolbar } from "./map-toolbar";
 
 const noSubscribe = () => () => {};
+// Below this the panel sits under the map, which is then taller than wide.
+const isNarrow = () => window.innerWidth < 1024;
 
 export function ConceptMap({ concepts }: { concepts: Concept[] }) {
   const reads = useAllReads();
@@ -58,6 +62,34 @@ export function ConceptMap({ concepts }: { concepts: Concept[] }) {
   return (
     <LoadedMap concepts={concepts} readPaths={reads.map((read) => read.path)} />
   );
+}
+
+const GAP_UNDER_PATH = 140;
+
+/** The path where it is, and `others` moved as one group to sit below it. */
+function underneath(
+  path: Record<string, Point>,
+  free: Record<string, Point>,
+  others: string[]
+): Record<string, Point> {
+  if (others.length === 0) return path;
+  const middle = (xs: number[]) => (Math.min(...xs) + Math.max(...xs)) / 2;
+  const dx =
+    middle(Object.values(path).map((p) => p.x)) -
+    middle(others.map((slug) => free[slug].x));
+  const dy =
+    Math.max(...Object.values(path).map((p) => p.y)) +
+    GAP_UNDER_PATH -
+    Math.min(...others.map((slug) => free[slug].y));
+  return {
+    ...path,
+    ...Object.fromEntries(
+      others.map((slug) => [
+        slug,
+        { x: free[slug].x + dx, y: free[slug].y + dy },
+      ])
+    ),
+  };
 }
 
 /** The concept named in the address, as when coming from a concept's page. */
@@ -94,12 +126,18 @@ function LoadedMap({
   );
   const [showAll, setShowAll] = useState(false);
   const [view, setView] = useState<View>({ x: 0, y: 0, k: 1 });
+  const [narrow, setNarrow] = useState(isNarrow);
   const svgRef = useRef<SVGSVGElement>(null);
 
   const learned = learnedSet(concepts, readPaths);
   const ready = readyToLearn(concepts, learned);
-  const route = goal ? routeTo(concepts, goal, learned) : [];
-  const visible = visibleSet(concepts, {
+  const toGoal = goal ? pathLayout(concepts, goal, narrow) : null;
+  const route = toGoal?.order.filter((slug) => !learned.has(slug)) ?? [];
+  // With a goal the map is the path to it, until asked to show something else.
+  const onPath = (slug: string | null) =>
+    toGoal !== null && !showAll && (slug === null || slug in toGoal.points);
+  const path = onPath(selected) ? toGoal : null;
+  const explored = visibleSet(concepts, {
     learned,
     pins: Object.keys(pins),
     revealed,
@@ -108,9 +146,10 @@ function LoadedMap({
     selected,
     showAll,
   });
+  const visible = path ? new Set([...explored, ...path.order]) : explored;
   const focus = selected
     ? neighbourhood(concepts, selected)
-    : goal
+    : goal && !path
       ? new Set([
           goal,
           ...route.flatMap((slug) => [
@@ -119,7 +158,16 @@ function LoadedMap({
           ]),
         ])
       : null;
-  const layout = useForceLayout(concepts, pins, visible);
+  // The free layout rests while the path is shown, and is found as it was left.
+  const layout = useForceLayout(concepts, pins, path ? new Set() : explored);
+  // Everything off the path keeps its arrangement, moved underneath.
+  const points = path
+    ? underneath(
+        path.points,
+        layout.points,
+        [...explored].filter((slug) => !(slug in path.points))
+      )
+    : layout.points;
 
   // Also marks the map as opened, which reveals it elsewhere on the site.
   useEffect(() => {
@@ -129,7 +177,7 @@ function LoadedMap({
   const centre = (slug: string) => {
     const rect = svgRef.current?.getBoundingClientRect();
     if (!rect?.width) return;
-    const point = layout.points[slug];
+    const point = points[slug] ?? layout.points[slug];
     setView((from) => ({
       k: from.k,
       x: rect.width / 2 - point.x * from.k,
@@ -140,40 +188,55 @@ function LoadedMap({
   const fit = (slugs: Set<string>) => {
     const rect = svgRef.current?.getBoundingClientRect();
     if (!rect?.width || slugs.size === 0) return;
-    const shown = [...slugs].map((slug) => layout.points[slug]);
-    const left = Math.min(...shown.map((p) => p.x)) - 150;
-    const right = Math.max(...shown.map((p) => p.x)) + 150;
+    const shown = [...slugs].map((slug) => points[slug]);
+    const side = path ? 100 : 150;
+    const left = Math.min(...shown.map((p) => p.x)) - side;
+    const right = Math.max(...shown.map((p) => p.x)) + side;
     const top = Math.min(...shown.map((p) => p.y)) - 90;
     const bottom = Math.max(...shown.map((p) => p.y)) + 60;
+    // A path running downwards fills the width, and is read by panning.
+    const downwards = path !== null && narrow;
     const k = Math.max(
       MIN_ZOOM,
-      Math.min(1.3, rect.width / (right - left), rect.height / (bottom - top))
+      Math.min(
+        1.3,
+        rect.width / (right - left),
+        downwards ? Infinity : rect.height / (bottom - top)
+      )
     );
     setView({
       k,
       x: (rect.width - (left + right) * k) / 2,
-      y: (rect.height - (top + bottom) * k) / 2,
+      // With more to see underneath, the path moves up to make room for it.
+      y:
+        downwards || (path && visible.size > path.order.length)
+          ? -top * k
+          : (rect.height - (top + bottom) * k) / 2,
     });
   };
 
-  // Frames the map on arrival, and again when the goal, the filter or the
-  // width changes. Selecting and dragging leave the view alone.
+  // Frames the map on arrival, and again when the goal, the filter, the view or
+  // the width changes. Selecting and dragging leave the view alone.
   const frame = useRef(() => {});
   useLayoutEffect(() => {
     frame.current = () => {
       // Arriving on a concept frames what surrounds it.
-      fit(selected && !showAll ? neighbourhood(concepts, selected) : visible);
+      if (path) fit(new Set(path.order));
+      else if (selected && !showAll) fit(neighbourhood(concepts, selected));
+      else fit(visible);
     };
   });
+  const followingPath = path !== null;
   useLayoutEffect(() => {
     frame.current();
-  }, [goal, showAll]);
+  }, [goal, showAll, followingPath, narrow]);
   useEffect(() => {
     let width = window.innerWidth;
     const resized = () => {
       // Phones resize as the address bar hides; only a new width matters.
       if (window.innerWidth === width) return;
       width = window.innerWidth;
+      setNarrow(isNarrow());
       frame.current();
     };
     const escape = (event: KeyboardEvent) => {
@@ -192,7 +255,8 @@ function LoadedMap({
   // Looking at a concept adds what surrounds it to the map, for good.
   const select = (slug: string | null) => {
     setSelected(slug);
-    if (!slug) return;
+    // The path already shows what matters, so nothing is added to the map.
+    if (!slug || onPath(slug)) return;
     const around = neighbourhood(concepts, slug);
     setRevealed((current) => [...new Set([...current, ...around])]);
     unhide(around);
@@ -259,7 +323,7 @@ function LoadedMap({
         onGoal={follow}
         onShowAll={() => setShowAll(!showAll)}
         onClearExplored={
-          revealed.length || hidden.length
+          !path && (revealed.length || hidden.length)
             ? () => {
                 setSelected(null);
                 setRevealed([]);
@@ -267,24 +331,35 @@ function LoadedMap({
               }
             : undefined
         }
-        onReset={() => {
-          layout.reset();
-          fit(visible);
-        }}
+        onReset={
+          path
+            ? undefined
+            : () => {
+                layout.reset();
+                fit(visible);
+              }
+        }
       />
       <div className="grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[minmax(0,1fr)]">
         <div className="h-[70dvh] min-h-[22rem] lg:h-auto lg:min-h-0">
           <MapCanvas
             svgRef={svgRef}
             concepts={concepts}
-            points={layout.points}
+            points={points}
+            path={
+              path && {
+                members: new Set(path.order),
+                links: path.links,
+                vertical: narrow,
+              }
+            }
             view={view}
             visible={visible}
             learned={learned}
             ready={new Set(ready)}
             pins={pins}
             selected={selected}
-            route={route}
+            goal={goal}
             focus={focus}
             onView={setView}
             onPick={select}
@@ -310,11 +385,13 @@ function LoadedMap({
             onOpen={open}
             onClose={() => setSelected(null)}
             onHide={
-              showAll || selected === goal
+              path || showAll || selected === goal
                 ? undefined
                 : () => selected && hide(selected)
             }
-            onTogglePin={() => selected && togglePin(selected)}
+            onTogglePin={
+              path ? undefined : () => selected && togglePin(selected)
+            }
             onGoal={follow}
             onDropGoal={dropGoal}
           />

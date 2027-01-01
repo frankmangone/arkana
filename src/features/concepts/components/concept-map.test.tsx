@@ -206,6 +206,187 @@ describe("ConceptMap", () => {
     expect(shown("Discrete logarithm")).toBe(false);
   });
 
+  const chooseGoal = (slug: string) =>
+    fireEvent.change(screen.getByRole("combobox", { name: "Choose a goal" }), {
+      target: { value: slug },
+    });
+  const spot = (title: string) => {
+    const [, x, y] = node(title)
+      .getAttribute("transform")!
+      .match(/translate\((\S+) (\S+)\)/)!;
+    return { x: Number(x), y: Number(y) };
+  };
+
+  it("lays the way to a goal out in columns, learned concepts included", () => {
+    reads.current = [{ path: "series/groups" }];
+    render(<ConceptMap concepts={CONCEPTS} />);
+    chooseGoal("schnorr");
+    expect(spot("Groups").x).toBeLessThan(spot("Discrete logarithm").x);
+    expect(spot("Discrete logarithm").x).toBeLessThan(
+      spot("Schnorr protocol").x
+    );
+    expect(spot("Groups").y).toBe(spot("Schnorr protocol").y);
+    // Many steps can be taken in any order, so the map numbers none.
+    expect(node("Schnorr protocol")).not.toHaveTextContent(/\d/);
+    // Long names take two lines, to fit between the columns.
+    expect(node("Discrete logarithm").querySelectorAll("tspan")).toHaveLength(2);
+  });
+
+  it("holds the path still, and keeps the free layout for afterwards", () => {
+    render(<ConceptMap concepts={CONCEPTS} />);
+    press(node("Groups"));
+    fireEvent.click(panel().getByRole("button", { name: "Pin" }));
+    closePanel();
+    const free = node("Groups").getAttribute("transform");
+    const pins = () =>
+      JSON.parse(window.localStorage.getItem(MAP_STATE_KEY)!).pins;
+    const pinned = pins();
+
+    chooseGoal("schnorr");
+    const held = node("Groups").getAttribute("transform");
+    expect(held).not.toBe(free);
+    press(node("Groups"), 40);
+    fireEvent.doubleClick(node("Groups"));
+    expect(node("Groups")).toHaveAttribute("transform", held);
+    press(node("Groups"));
+    expect(
+      panel().queryByRole("button", { name: /^Pin/ })
+    ).not.toBeInTheDocument();
+    expect(
+      panel().queryByRole("button", { name: "Hide" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Reset layout" })
+    ).not.toBeInTheDocument();
+    expect(pins()).toEqual(pinned);
+
+    closePanel();
+    fireEvent.click(
+      panel().getByRole("button", { name: "Drop this goal" })
+    );
+    expect(node("Groups")).toHaveAttribute("transform", free);
+  });
+
+  it("shows the map around a concept off the path, until closed", () => {
+    render(
+      <ConceptMap
+        concepts={[
+          ...CONCEPTS,
+          concept("rings", "Rings", { requires: ["groups"] }),
+        ]}
+      />
+    );
+    chooseGoal("schnorr");
+    expect(shown("Rings")).toBe(false);
+    const search = screen.getByRole("combobox", { name: "Search a concept" });
+    fireEvent.change(search, { target: { value: "Rings" } });
+    fireEvent.submit(search.closest("form")!);
+    expect(shown("Rings")).toBe(true);
+    expect(shown("Schnorr protocol")).toBe(true);
+    const moved = node("Groups").getAttribute("transform");
+    closePanel();
+    // Back on the path, where the concept just seen now waits underneath.
+    expect(node("Groups")).not.toHaveAttribute("transform", moved);
+    expect(node("Rings")).toHaveAttribute("opacity", "0.35");
+  });
+
+  it("keeps the rest of the map, faded, below the path", () => {
+    render(
+      <ConceptMap
+        concepts={[
+          ...CONCEPTS,
+          concept("rings", "Rings", { requires: ["groups"] }),
+          concept("fields", "Fields", { requires: ["rings"] }),
+        ]}
+      />
+    );
+    press(node("Groups"));
+    press(node("Rings"));
+    closePanel();
+    chooseGoal("schnorr");
+    for (const title of ["Rings", "Fields"]) {
+      expect(node(title)).toHaveAttribute("opacity", "0.35");
+      expect(spot(title).y).toBeGreaterThan(spot("Schnorr protocol").y + 80);
+    }
+    expect(node("Groups")).toHaveAttribute("opacity", "1");
+    // Clicking one shows the map around it.
+    press(node("Rings"));
+    expect(node("Rings")).toHaveAttribute("opacity", "1");
+  });
+
+  it("on a phone, starts each arrow below the name it leaves", () => {
+    vi.stubGlobal("innerWidth", 390);
+    const { container } = render(<ConceptMap concepts={CONCEPTS} />);
+    chooseGoal("schnorr");
+    expect(spot("Groups").y).toBeLessThan(spot("Discrete logarithm").y);
+    const start = container
+      .querySelector("path[data-link]")!
+      .getAttribute("d")!
+      .match(/^M(\S+) (\S+?)L/)!;
+    expect(Number(start[2])).toBeGreaterThan(spot("Groups").y + 30);
+  });
+
+  it("marks the goal in its own colour", () => {
+    render(<ConceptMap concepts={CONCEPTS} />);
+    chooseGoal("schnorr");
+    const gold = (title: string) =>
+      node(title).querySelector('[stroke="var(--goal)"]') !== null;
+    expect(node("Schnorr protocol")).toHaveAccessibleName(
+      "Schnorr protocol, needs other concepts first, your goal"
+    );
+    expect(gold("Schnorr protocol")).toBe(true);
+    expect(gold("Groups")).toBe(false);
+  });
+
+  it("rings only the concept being looked at", () => {
+    render(<ConceptMap concepts={CONCEPTS} />);
+    const paths = () => node("Groups").querySelectorAll("path").length;
+    // Ready to learn is an outline alone, so that it does not look earned.
+    expect(paths()).toBe(1);
+    press(node("Groups"));
+    expect(paths()).toBe(2);
+  });
+
+  it("colours the arrows between learned concepts, and greys the rest", () => {
+    reads.current = [{ path: "series/groups" }, { path: "series/dlog" }];
+    const { container } = render(<ConceptMap concepts={CONCEPTS} />);
+    const colour = (link: string) =>
+      container
+        .querySelector(`[data-link="${link}"]`)!
+        .getAttribute("stroke");
+    const expectColours = () => {
+      expect(colour("groups>dlog")).toBe("var(--primary-700)");
+      expect(colour("dlog>schnorr")).toBe("var(--ink-faint)");
+    };
+    press(node("Discrete logarithm"));
+    expectColours();
+    closePanel();
+    chooseGoal("schnorr");
+    expectColours();
+  });
+
+  it("shows the route as boxes joined by arrows", () => {
+    render(<ConceptMap concepts={CONCEPTS} />);
+    chooseGoal("schnorr");
+    const steps = panel().getAllByRole("listitem");
+    // An arrow leads into every step but the first.
+    expect(steps.map((step) => step.querySelectorAll("svg").length)).toEqual([
+      0, 1, 1,
+    ]);
+    const boxes = steps.map((step) => within(step).getByRole("button"));
+    expect(boxes[0]).toHaveClass("border", "border-primary-700");
+    expect(boxes[1]).toHaveClass("border-rule-strong");
+    expect(boxes[2]).toHaveClass("border-[var(--goal)]");
+  });
+
+  it("showing all leaves the path", () => {
+    render(<ConceptMap concepts={CONCEPTS} />);
+    chooseGoal("schnorr");
+    const held = node("Groups").getAttribute("transform");
+    fireEvent.click(screen.getByRole("button", { name: "Show all" }));
+    expect(node("Groups")).not.toHaveAttribute("transform", held);
+  });
+
   it("selects from the keyboard, and Escape closes", () => {
     render(<ConceptMap concepts={CONCEPTS} />);
     fireEvent.keyDown(node("Groups"), { key: "Enter" });
