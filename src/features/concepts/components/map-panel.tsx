@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { EyeOff, Flag, Pin, X } from "lucide-react";
+import { ArrowDown, EyeOff, Flag, Pin, Trash2, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { AREAS } from "@/lib/concepts/layout";
 import type { Concept } from "@/lib/concepts/types";
@@ -28,7 +28,8 @@ interface MapPanelProps {
   onClose: () => void;
   /** Absent when the concept cannot be taken off the map. */
   onHide?: () => void;
-  onTogglePin: () => void;
+  /** Absent on the path, which places its own concepts. */
+  onTogglePin?: () => void;
   onGoal: (slug: string) => void;
   onDropGoal: (slug: string) => void;
 }
@@ -140,18 +141,20 @@ export function MapPanel(props: MapPanelProps) {
               Make this my goal
             </Button>
           )}
-          <Button
-            variant="outline"
-            aria-pressed={props.pinned}
-            className={props.onHide ? undefined : "col-span-2"}
-            onClick={props.onTogglePin}
-          >
-            <Pin
-              aria-hidden="true"
-              className={props.pinned ? "fill-current" : undefined}
-            />
-            {props.pinned ? "Pinned" : "Pin"}
-          </Button>
+          {props.onTogglePin && (
+            <Button
+              variant="outline"
+              aria-pressed={props.pinned}
+              className={props.onHide ? undefined : "col-span-2"}
+              onClick={props.onTogglePin}
+            >
+              <Pin
+                aria-hidden="true"
+                className={props.pinned ? "fill-current" : undefined}
+              />
+              {props.pinned ? "Pinned" : "Pin"}
+            </Button>
+          )}
           {props.onHide && (
             <Button variant="outline" onClick={props.onHide}>
               <EyeOff aria-hidden="true" />
@@ -181,32 +184,54 @@ export function MapPanel(props: MapPanelProps) {
 
   if (goal) {
     return (
-      <>
-        <h2 className={heading}>Route to {title(goal)}</h2>
+      // As tall as the panel, so that dropping the goal sits at its foot.
+      <div className="flex min-h-full flex-col">
+        <h2 className={heading}>
+          Route to <span className="text-[var(--goal)]">{title(goal)}</span>
+        </h2>
         <p className="!mb-3 !mt-1 text-sm text-ink-muted">
           {route.length
-            ? `${route.length} to go, in this order.`
+            ? `${route.length} to go. Here is one order that works.`
             : "You made it."}
         </p>
         {route.length > 0 && (
-          <ol className="!m-0 !list-decimal space-y-1 !pl-5 marker:text-ink-faint">
-            {route.map((slug) => (
+          <ol className={`${list} !mb-6 !space-y-0`}>
+            {route.map((slug, i) => (
               <li key={slug} className={item}>
-                {entry(slug)}
+                {i > 0 && (
+                  <ArrowDown
+                    aria-hidden="true"
+                    className="mx-auto my-1 size-3.5 text-ink-faint"
+                  />
+                )}
+                {/* Outlined as on the map: gold goal, purple within reach. */}
+                <button
+                  type="button"
+                  className={`${link} block w-full rounded-md border px-3 py-2 hover:bg-surface-raised ${
+                    slug === goal
+                      ? "border-[var(--goal)]"
+                      : ready.includes(slug)
+                        ? "border-primary-700"
+                        : "border-rule-strong"
+                  }`}
+                  onClick={() => props.onOpen(slug)}
+                >
+                  {title(slug)}
+                </button>
               </li>
             ))}
           </ol>
         )}
+        {otherGoals}
         <Button
-          size="sm"
-          variant="outline"
-          className="mt-4"
+          variant="destructive"
+          className="mb-2 mt-auto w-full"
           onClick={() => props.onDropGoal(goal)}
         >
+          <Trash2 aria-hidden="true" />
           Drop this goal
         </Button>
-        {otherGoals}
-      </>
+      </div>
     );
   }
 
@@ -214,15 +239,16 @@ export function MapPanel(props: MapPanelProps) {
     <>
       <h2 className={heading}>What next?</h2>
       <p className="!mb-0 !mt-1 text-sm text-ink-muted">
-        Click a concept, or choose a goal to see the way there.
+        Click a concept, and make it your goal to see the way there.
       </p>
       <h3 className={subheading}>You can learn these now</h3>
       {linkList(ready)}
       {otherGoals}
       <h3 className={subheading}>Reading the map</h3>
       <p className="!m-0 text-sm text-ink-muted">
-        A filled diamond is learned; a ringed one you can learn next. An arrow
-        means needed first, a dotted line means is a kind of. Drag concepts
+        A filled diamond is learned, a purple outline you can learn next, and
+        gold is your goal. Faint ones with no arrows are places to head to. An arrow means needed first, a dotted line means is a
+        kind of. Drag concepts
         around, and double-click one to pin it where it is.
       </p>
     </>

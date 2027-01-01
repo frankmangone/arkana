@@ -48,6 +48,20 @@ export function routeTo(
   return route;
 }
 
+/** Where one can head: what nothing builds on, the longest way first. */
+export function destinations(concepts: Concept[], count: number): string[] {
+  const needed = new Set(concepts.flatMap((concept) => concept.requires));
+  return concepts
+    .filter((concept) => !needed.has(concept.slug) && concept.requires.length)
+    .map(({ slug }) => ({
+      slug,
+      steps: routeTo(concepts, slug, new Set()).length,
+    }))
+    .sort((a, b) => b.steps - a.steps)
+    .slice(0, count)
+    .map(({ slug }) => slug);
+}
+
 export function neighbourhood(concepts: Concept[], slug: string): Set<string> {
   const around = new Set<string>();
   const concept = concepts.find((candidate) => candidate.slug === slug);

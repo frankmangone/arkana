@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { PanelRightClose, PanelRightOpen, PinOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Concept } from "@/lib/concepts/types";
@@ -21,31 +22,27 @@ function findConcept(concepts: Concept[], query: string): Concept | undefined {
 
 interface MapToolbarProps {
   concepts: Concept[];
-  learnedCount: number;
-  goal: string | null;
   showAll: boolean;
+  panelOpen: boolean;
   onFound: (slug: string) => void;
-  onGoal: (slug: string | null) => void;
   onShowAll: () => void;
+  onTogglePanel: () => void;
+  /** Absent when nothing is pinned. */
+  onUnpinAll?: () => void;
   /** Absent when there is nothing to clear. */
   onClearExplored?: () => void;
   onReset: () => void;
 }
 
-export function MapToolbar({
-  concepts,
-  learnedCount,
-  goal,
-  showAll,
-  onFound,
-  onGoal,
-  onShowAll,
-  onClearExplored,
-  onReset,
-}: MapToolbarProps) {
+const control = "pointer-events-auto bg-surface-raised px-2.5 sm:px-3";
+
+/** The map's controls, laid over its top edge. */
+export function MapToolbar(props: MapToolbarProps) {
+  const { concepts, showAll, panelOpen } = props;
   const [query, setQuery] = useState("");
   const [missed, setMissed] = useState(false);
   const byTitle = [...concepts].sort((a, b) => a.title.localeCompare(b.title));
+  const Panel = panelOpen ? PanelRightClose : PanelRightOpen;
 
   const search = (event: FormEvent) => {
     event.preventDefault();
@@ -53,21 +50,22 @@ export function MapToolbar({
     setMissed(!found && query.trim() !== "");
     if (!found) return;
     setQuery("");
-    onFound(found.slug);
+    props.onFound(found.slug);
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-rule px-4 py-3 md:px-6">
-      <div className="mr-auto flex flex-wrap items-baseline gap-x-3">
-        <h1 className="!m-0 !text-lg font-semibold text-primary-750">
-          Your concept map
-        </h1>
-        <p className="!m-0 text-sm text-ink-muted">
-          {learnedCount} of {concepts.length} learned
-        </p>
-      </div>
-      <form onSubmit={search} className="w-full sm:w-56">
+    // Only the controls take the pointer: the map is dragged between them.
+    <div
+      role="toolbar"
+      aria-label="Map controls"
+      className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-center justify-end gap-1.5 sm:gap-2"
+    >
+      <form
+        onSubmit={search}
+        className="pointer-events-auto mr-auto w-full sm:w-64"
+      >
         <Input
+          className="h-9 bg-surface-raised"
           list="concept-names"
           aria-label="Search a concept"
           placeholder="Search a concept"
@@ -83,31 +81,57 @@ export function MapToolbar({
           ))}
         </datalist>
       </form>
-      <select
-        aria-label="Choose a goal"
-        value={goal ?? ""}
-        onChange={(event) => onGoal(event.target.value || null)}
-        className="h-10 max-w-full rounded-[4px] border border-rule-strong bg-surface-raised px-3 text-sm text-ink-body outline-none focus-visible:border-primary-700"
+      <Button
+        size="sm"
+        variant="outline"
+        className={control}
+        aria-pressed={showAll}
+        onClick={props.onShowAll}
       >
-        <option value="">Choose a goal</option>
-        {byTitle.map((concept) => (
-          <option key={concept.slug} value={concept.slug}>
-            {concept.title}
-          </option>
-        ))}
-      </select>
-      <Button variant="outline" aria-pressed={showAll} onClick={onShowAll}>
         {showAll ? "Showing all" : "Show all"}
       </Button>
-      {onClearExplored && (
-        <Button variant="ghost" onClick={onClearExplored}>
+      {props.onClearExplored && (
+        <Button
+          size="sm"
+          variant="outline"
+          className={control}
+          onClick={props.onClearExplored}
+        >
           Clear explored
         </Button>
       )}
-      <Button variant="ghost" onClick={onReset}>
+      <Button
+        size="sm"
+        variant="outline"
+        className={control}
+        onClick={props.onReset}
+      >
         Reset layout
       </Button>
-      <p role="alert" className="!m-0 w-full text-sm text-ink-muted empty:hidden">
+      {props.onUnpinAll && (
+        <Button
+          size="sm"
+          variant="outline"
+          className={control}
+          onClick={props.onUnpinAll}
+        >
+          <PinOff aria-hidden="true" />
+          Unpin all
+        </Button>
+      )}
+      <Button
+        size="sm"
+        variant="outline"
+        className={control}
+        aria-label={panelOpen ? "Hide panel" : "Show panel"}
+        onClick={props.onTogglePanel}
+      >
+        <Panel aria-hidden="true" className="rotate-90 lg:rotate-0" />
+      </Button>
+      <p
+        role="alert"
+        className="!m-0 w-full text-sm text-ink-muted empty:hidden"
+      >
         {missed ? "No concept has that name." : ""}
       </p>
     </div>

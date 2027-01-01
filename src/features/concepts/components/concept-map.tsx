@@ -11,6 +11,7 @@ import {
 import { EmptyState } from "@/components/empty-state";
 import { ArkanaSpinner } from "@/components/ui/arkana-spinner";
 import {
+  destinations,
   learnedSet,
   neighbourhood,
   readyToLearn,
@@ -18,6 +19,8 @@ import {
   visibleSet,
 } from "@/lib/concepts/graph";
 import { readMapState, writeMapState } from "@/lib/concepts/map-state";
+import { pathLayout } from "@/lib/concepts/path-layout";
+import type { Point } from "@/lib/concepts/layout";
 import type { Concept } from "@/lib/concepts/types";
 import { useAllReads } from "@/lib/reads/use-reads";
 import { useForceLayout } from "../use-force-layout";
@@ -25,7 +28,13 @@ import { MapCanvas, MIN_ZOOM, type View } from "./map-canvas";
 import { MapPanel } from "./map-panel";
 import { MapToolbar } from "./map-toolbar";
 
+const DESTINATIONS = 5;
+const VIEW_FRAMES = 30;
 const noSubscribe = () => () => {};
+// Below this the panel sits under the map, which is then taller than wide.
+const isNarrow = () => window.innerWidth < 1024;
+// How much of the top of the map the controls cover.
+const CONTROLS = { wide: 52, narrow: 92 };
 
 export function ConceptMap({ concepts }: { concepts: Concept[] }) {
   const reads = useAllReads();
@@ -57,6 +66,29 @@ export function ConceptMap({ concepts }: { concepts: Concept[] }) {
   }
   return (
     <LoadedMap concepts={concepts} readPaths={reads.map((read) => read.path)} />
+  );
+}
+
+/**
+ * The columns of a path, centred over where its concepts already are, so that
+ * choosing a goal moves little and leaves the rest of the map alone.
+ */
+function over(
+  columns: Record<string, Point>,
+  free: Record<string, Point>
+): Record<string, Point> {
+  const slugs = Object.keys(columns);
+  const middle = (xs: number[]) => (Math.min(...xs) + Math.max(...xs)) / 2;
+  const shift = (axis: keyof Point) =>
+    middle(slugs.map((slug) => free[slug][axis])) -
+    middle(slugs.map((slug) => columns[slug][axis]));
+  const dx = shift("x");
+  const dy = shift("y");
+  return Object.fromEntries(
+    slugs.map((slug) => [
+      slug,
+      { x: columns[slug].x + dx, y: columns[slug].y + dy },
+    ])
   );
 }
 
@@ -94,32 +126,58 @@ function LoadedMap({
   );
   const [showAll, setShowAll] = useState(false);
   const [view, setView] = useState<View>({ x: 0, y: 0, k: 1 });
+  const [narrow, setNarrow] = useState(isNarrow);
+  const [panelOpen, setPanelOpen] = useState(true);
   const svgRef = useRef<SVGSVGElement>(null);
 
   const learned = learnedSet(concepts, readPaths);
   const ready = readyToLearn(concepts, learned);
-  const route = goal ? routeTo(concepts, goal, learned) : [];
-  const visible = visibleSet(concepts, {
+  const toGoal = goal ? pathLayout(concepts, goal, narrow) : null;
+  const route = toGoal?.order.filter((slug) => !learned.has(slug)) ?? [];
+  // Looking at the map around a goal: the path is drawn over it, not instead.
+  const explored = visibleSet(concepts, {
     learned,
     pins: Object.keys(pins),
     revealed,
     hidden,
-    goal,
+    goal: null,
     selected,
     showAll,
   });
-  const focus = selected
-    ? neighbourhood(concepts, selected)
-    : goal
-      ? new Set([
-          goal,
-          ...route.flatMap((slug) => [
-            slug,
-            ...concepts.find((concept) => concept.slug === slug)!.requires,
-          ]),
-        ])
-      : null;
-  const layout = useForceLayout(concepts, pins, visible);
+  const members = new Set(toGoal?.order);
+  // A few far ends show where the map can take you.
+  const faint = new Set(
+    showAll
+      ? []
+      : destinations(concepts, DESTINATIONS).filter(
+          (slug) =>
+            !explored.has(slug) && !members.has(slug) && !hidden.includes(slug)
+        )
+  );
+  const visible = new Set([...explored, ...faint, ...members]);
+  const focus = selected ? neighbourhood(concepts, selected) : null;
+
+  // Where the path's concepts are held, placed once for each goal and shape,
+  // then moved only by dragging.
+  const key = `${goal}|${narrow}`;
+  const [held, setHeld] = useState<{
+    key: string;
+    points: Record<string, Point>;
+  }>({ key: "", points: {} });
+  // Destinations take no part: they would push the rest out of the frame.
+  const layout = useForceLayout(
+    concepts,
+    pins,
+    new Set([...explored, ...members]),
+    held.points
+  );
+  const columns =
+    held.key === key ? held.points : over(toGoal?.points ?? {}, layout.points);
+  if (held.key !== key) setHeld({ key, points: columns });
+  const points = layout.points;
+  // Where things are heading, which is what gets framed.
+  const goingTo = { ...points, ...columns };
+  const [resets, setResets] = useState(0);
 
   // Also marks the map as opened, which reveals it elsewhere on the site.
   useEffect(() => {
@@ -129,7 +187,8 @@ function LoadedMap({
   const centre = (slug: string) => {
     const rect = svgRef.current?.getBoundingClientRect();
     if (!rect?.width) return;
-    const point = layout.points[slug];
+    const point = points[slug];
+    cancelAnimationFrame(gliding.current);
     setView((from) => ({
       k: from.k,
       x: rect.width / 2 - point.x * from.k,
@@ -140,40 +199,86 @@ function LoadedMap({
   const fit = (slugs: Set<string>) => {
     const rect = svgRef.current?.getBoundingClientRect();
     if (!rect?.width || slugs.size === 0) return;
-    const shown = [...slugs].map((slug) => layout.points[slug]);
-    const left = Math.min(...shown.map((p) => p.x)) - 150;
-    const right = Math.max(...shown.map((p) => p.x)) + 150;
+    const shown = [...slugs].map((slug) => goingTo[slug]);
+    const side = toGoal ? 100 : 150;
+    const left = Math.min(...shown.map((p) => p.x)) - side;
+    const right = Math.max(...shown.map((p) => p.x)) + side;
     const top = Math.min(...shown.map((p) => p.y)) - 90;
     const bottom = Math.max(...shown.map((p) => p.y)) + 60;
+    // The controls lie over the top of the map.
+    const under = narrow ? CONTROLS.narrow : CONTROLS.wide;
+    const height = rect.height - under;
+    // A path running downwards fills the width, and is read by panning.
+    const downwards = toGoal !== null && narrow && !showAll;
     const k = Math.max(
       MIN_ZOOM,
-      Math.min(1.3, rect.width / (right - left), rect.height / (bottom - top))
+      Math.min(
+        1.3,
+        rect.width / (right - left),
+        downwards ? Infinity : height / (bottom - top)
+      )
     );
-    setView({
+    show({
       k,
       x: (rect.width - (left + right) * k) / 2,
-      y: (rect.height - (top + bottom) * k) / 2,
+      y: under + (downwards ? -top * k : (height - (top + bottom) * k) / 2),
     });
   };
 
-  // Frames the map on arrival, and again when the goal, the filter or the
-  // width changes. Selecting and dragging leave the view alone.
+  // The view eases to a new goal or filter, and otherwise is simply set.
+  const gliding = useRef(0);
+  const framedFor = useRef<string | null>(null);
+  const look = (to: View) => {
+    cancelAnimationFrame(gliding.current);
+    setView(to);
+  };
+  const show = (to: View) => {
+    const framing = `${goal}|${showAll}|${resets}`;
+    const ease =
+      framedFor.current !== null &&
+      framedFor.current !== framing &&
+      !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    framedFor.current = framing;
+    if (!ease) return look(to);
+    cancelAnimationFrame(gliding.current);
+    const from = view;
+    let frames = 0;
+    const tick = () => {
+      const left = (1 - ++frames / VIEW_FRAMES) ** 3;
+      const mix = (a: number, b: number) => b + (a - b) * left;
+      setView({
+        k: mix(from.k, to.k),
+        x: mix(from.x, to.x),
+        y: mix(from.y, to.y),
+      });
+      if (frames < VIEW_FRAMES) gliding.current = requestAnimationFrame(tick);
+    };
+    gliding.current = requestAnimationFrame(tick);
+  };
+  useEffect(() => () => cancelAnimationFrame(gliding.current), []);
+
+  // Frames the map on arrival, and again when the goal, the filter, the view or
+  // the width changes. Selecting and dragging leave the view alone.
   const frame = useRef(() => {});
   useLayoutEffect(() => {
     frame.current = () => {
-      // Arriving on a concept frames what surrounds it.
-      fit(selected && !showAll ? neighbourhood(concepts, selected) : visible);
+      // Arriving on a concept off the path frames what surrounds it.
+      const around = selected && !showAll && !members.has(selected);
+      if (around) fit(neighbourhood(concepts, selected));
+      else if (toGoal && !showAll) fit(members);
+      else fit(visible);
     };
   });
   useLayoutEffect(() => {
     frame.current();
-  }, [goal, showAll]);
+  }, [goal, showAll, narrow, panelOpen, resets]);
   useEffect(() => {
     let width = window.innerWidth;
     const resized = () => {
       // Phones resize as the address bar hides; only a new width matters.
       if (window.innerWidth === width) return;
       width = window.innerWidth;
+      setNarrow(isNarrow());
       frame.current();
     };
     const escape = (event: KeyboardEvent) => {
@@ -192,6 +297,8 @@ function LoadedMap({
   // Looking at a concept adds what surrounds it to the map, for good.
   const select = (slug: string | null) => {
     setSelected(slug);
+    // A concept's details are in the panel, so looking at one brings it back.
+    if (slug) setPanelOpen(true);
     if (!slug) return;
     const around = neighbourhood(concepts, slug);
     setRevealed((current) => [...new Set([...current, ...around])]);
@@ -207,8 +314,12 @@ function LoadedMap({
       return next;
     });
   };
+  // A route that is let go stays on the map, as somewhere already explored.
+  const release = () =>
+    setRevealed((current) => [...new Set([...current, ...members])]);
   const follow = (slug: string | null) => {
     setSelected(null);
+    release();
     if (slug) {
       unhide(
         new Set(
@@ -223,13 +334,16 @@ function LoadedMap({
   };
   const dropGoal = (slug: string) => {
     setGoals(goals.filter((other) => other !== slug));
-    if (slug === goal) setGoal(null);
+    if (slug !== goal) return;
+    release();
+    setGoal(null);
   };
   const open = (slug: string) => {
     select(slug);
     centre(slug);
   };
   const togglePin = (slug: string) => {
+    if (members.has(slug)) return;
     const { x, y } = layout.points[slug];
     setPins((current) => {
       const next = { ...current };
@@ -240,6 +354,7 @@ function LoadedMap({
   };
   // A pinned concept stays pinned where it is dropped.
   const drop = (slug: string) => {
+    if (members.has(slug)) return;
     const { x, y } = layout.points[slug];
     setPins((current) =>
       current[slug] ? { ...current, [slug]: { x, y } } : current
@@ -247,78 +362,115 @@ function LoadedMap({
     layout.wake(0.4);
   };
 
+  const move = (slug: string, to: Point) => {
+    if (members.has(slug)) {
+      setHeld({ key, points: { ...columns, [slug]: to } });
+    }
+    layout.move(slug, to);
+    layout.wake(0.5);
+  };
+
   // The map is the page: as tall as the window leaves it under the navbar.
   return (
     <div className="flex flex-col lg:h-[calc(100dvh-4rem-1px)] lg:min-h-[32rem]">
-      <MapToolbar
-        concepts={concepts}
-        learnedCount={learned.size}
-        goal={goal}
-        showAll={showAll}
-        onFound={open}
-        onGoal={follow}
-        onShowAll={() => setShowAll(!showAll)}
-        onClearExplored={
-          revealed.length || hidden.length
-            ? () => {
-                setSelected(null);
-                setRevealed([]);
-                setHidden([]);
-              }
-            : undefined
-        }
-        onReset={() => {
-          layout.reset();
-          fit(visible);
-        }}
-      />
-      <div className="grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[minmax(0,1fr)]">
-        <div className="h-[70dvh] min-h-[22rem] lg:h-auto lg:min-h-0">
+      <h1 className="sr-only">Your concept map</h1>
+      <div
+        className={`grid lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)] ${
+          panelOpen
+            ? "lg:grid-cols-[minmax(0,1fr)_20rem]"
+            : "lg:grid-cols-[minmax(0,1fr)]"
+        }`}
+      >
+        <div
+          className={`relative min-h-[22rem] lg:h-auto lg:min-h-0 ${
+            panelOpen ? "h-[70dvh]" : "h-[85dvh]"
+          }`}
+        >
+          <MapToolbar
+            concepts={concepts}
+            showAll={showAll}
+            panelOpen={panelOpen}
+            onFound={open}
+            onShowAll={() => setShowAll(!showAll)}
+            onTogglePanel={() => setPanelOpen(!panelOpen)}
+            onUnpinAll={
+              Object.keys(pins).length ? () => setPins({}) : undefined
+            }
+            onClearExplored={
+              revealed.length || hidden.length
+                ? () => {
+                    setSelected(null);
+                    setRevealed([]);
+                    setHidden([]);
+                  }
+                : undefined
+            }
+            onReset={() => {
+              layout.reset();
+              setHeld({ key: "", points: {} });
+              setResets(resets + 1);
+            }}
+          />
+          {/* Out of the controls' way, at the foot of the map. */}
+          <p className="pointer-events-none absolute bottom-3 right-3 !m-0 text-sm text-ink-muted">
+            {learned.size} of {concepts.length} learned
+          </p>
           <MapCanvas
             svgRef={svgRef}
             concepts={concepts}
-            points={layout.points}
+            points={points}
+            path={
+              toGoal && {
+                members,
+                links: toGoal.links,
+                vertical: narrow,
+              }
+            }
             view={view}
             visible={visible}
             learned={learned}
             ready={new Set(ready)}
             pins={pins}
             selected={selected}
-            route={route}
+            goal={goal}
+            faint={faint}
             focus={focus}
-            onView={setView}
+            onView={look}
             onPick={select}
             onTogglePin={togglePin}
             onHold={layout.hold}
-            onDrag={(slug, to) => {
-              layout.move(slug, to);
-              layout.wake(0.5);
-            }}
+            onDrag={move}
             onDrop={drop}
           />
         </div>
-        <aside className="overflow-auto border-t border-rule p-4 lg:border-l lg:border-t-0">
-          <MapPanel
-            concepts={concepts}
-            learned={learned}
-            ready={ready}
-            route={route}
-            goal={goal}
-            goals={goals}
-            selected={selected}
-            pinned={selected !== null && Boolean(pins[selected])}
-            onOpen={open}
-            onClose={() => setSelected(null)}
-            onHide={
-              showAll || selected === goal
-                ? undefined
-                : () => selected && hide(selected)
-            }
-            onTogglePin={() => selected && togglePin(selected)}
-            onGoal={follow}
-            onDropGoal={dropGoal}
-          />
-        </aside>
+        {panelOpen && (
+          <aside className="overflow-auto border-t border-rule p-4 lg:border-l lg:border-t-0">
+            <MapPanel
+              concepts={concepts}
+              learned={learned}
+              ready={ready}
+              route={route}
+              goal={goal}
+              goals={goals}
+              selected={selected}
+              pinned={selected !== null && Boolean(pins[selected])}
+              onOpen={open}
+              onClose={() => setSelected(null)}
+              onHide={
+                showAll || (selected !== null && members.has(selected))
+                  ? undefined
+                  : () => selected && hide(selected)
+              }
+              onTogglePin={
+                selected !== null && members.has(selected)
+                  ? undefined
+                  : () => selected && togglePin(selected)
+              }
+              onGoal={follow}
+              onDropGoal={dropGoal}
+            />
+          </aside>
+        )}
       </div>
     </div>
   );
