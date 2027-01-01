@@ -88,11 +88,11 @@ export async function ConceptPage({ concept, concepts }: ConceptPageProps) {
                   className="!mb-8 !mt-6 !justify-start"
                 />
                 <Link
-                  href={withLocalePath("en", "concepts")}
+                  href={`${withLocalePath("en", "concepts")}?concept=${concept.slug}`}
                   className={buttonVariants()}
                 >
                   <MapIcon aria-hidden="true" />
-                  All concepts
+                  See it on the map
                 </Link>
               </div>
             </div>
