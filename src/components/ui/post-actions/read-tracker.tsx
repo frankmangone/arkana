@@ -7,6 +7,7 @@ import { usePostInfo, useToggleRead } from "@/lib/api/hooks/usePosts";
 import { markGuestRead } from "@/lib/reads/guest-reads";
 import { useDictionary } from "@/lib/hooks/use-dictionary";
 import { CompletionAnimation } from "./completion-animation";
+import { ConceptsLearned, type TaughtConcept } from "./concepts-learned";
 import { FinishedRecap } from "./finished-recap";
 
 interface ReadTrackerProps {
@@ -17,6 +18,8 @@ interface ReadTrackerProps {
    * instead of stacking.
    */
   recapLabel?: string;
+  /** The concepts this article teaches, named once it is finished. */
+  teaches?: TaughtConcept[];
 }
 
 /**
@@ -25,7 +28,11 @@ interface ReadTrackerProps {
  * silently marks the post as read in the background: on the account when
  * logged in (and not already read), in this browser for a guest.
  */
-export function ReadTracker({ path, recapLabel }: ReadTrackerProps) {
+export function ReadTracker({
+  path,
+  recapLabel,
+  teaches = [],
+}: ReadTrackerProps) {
   const sentinelRef = useRef<HTMLDivElement>(null);
   const firedRef = useRef(false);
   const [completed, setCompleted] = useState(false);
@@ -78,6 +85,7 @@ export function ReadTracker({ path, recapLabel }: ReadTrackerProps) {
       ) : (
         completed && <CompletionAnimation label={label} />
       )}
+      {completed && <ConceptsLearned concepts={teaches} lang={lang} />}
     </div>
   );
 }

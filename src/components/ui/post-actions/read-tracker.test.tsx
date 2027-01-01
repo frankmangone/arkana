@@ -71,4 +71,20 @@ describe("ReadTracker", () => {
     expect(mockMutate).toHaveBeenCalledWith({ path: "blog/my-post", read: false });
     expect(readGuestReads()).toEqual([]);
   });
+
+  it("names what was learned only once the end is reached", () => {
+    vi.stubEnv("NEXT_PUBLIC_CONCEPTS_LEARNED", "true");
+    localStorage.setItem("arkana_concept_map", "{}");
+    mockUseAuth.mockReturnValue({ user: null });
+    const { queryByText, getByRole } = render(
+      <ReadTracker
+        path="blog/my-post"
+        teaches={[{ slug: "groups", title: "Groups" }]}
+      />
+    );
+    expect(queryByText("You learned")).toBeNull();
+    act(() => trigger(true));
+    expect(getByRole("link", { name: "Groups" })).toBeTruthy();
+    vi.unstubAllEnvs();
+  });
 });

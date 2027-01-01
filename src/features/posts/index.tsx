@@ -11,6 +11,7 @@ import { ResumeReading } from "@/components/ui/resume-reading";
 import BuyMeCoffeeWidget from "@/components/ui/buy-me-coffee";
 import { CommentSection } from "@/components/ui/comments";
 import { ReadTracker } from "@/components/ui/post-actions/read-tracker";
+import { conceptsTaughtBy } from "@/lib/concepts/data";
 import { keyConceptsRecapLabel } from "@/components/ui/post-content/key-concepts-recap";
 import { SITE_URL, withLocalePath } from "@/lib/site-config";
 import { buildBlogPostingJsonLd } from "@/lib/json-ld";
@@ -121,6 +122,7 @@ export async function PostPage(props: PostPageProps) {
       <ReadTracker
         path={slug}
         recapLabel={keyConceptsRecapLabel(post, dict.keyConcepts.recap)}
+        teaches={conceptsTaughtBy(slug)}
       />
       {writer.walletAddress &&
         writer.walletAddress !==
