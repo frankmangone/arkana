@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { RotateCcw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ArkanaStrip } from "@/components/arkana-strip";
 import { Button } from "@/components/ui/button";
+import { SectionDivider } from "@/components/ui/section-divider";
 import { DEMOS } from "../registry";
 import { isQuestion, replay, type Entry } from "../replay";
 import type { Answer } from "../types";
@@ -88,38 +90,71 @@ export function DemoPlayer({ demo }: { demo: string }) {
     )
   );
 
+  const card = (entry: Entry, index: number) => (
+    <StepCard
+      key={`${seed}-${entry.step.group ?? index}`}
+      step={entry.step}
+      line={index === 0 ? undefined : index === 1 ? "narrow" : "always"}
+    >
+      <EntryContent
+        entry={entry}
+        onAnswer={(answer) => setAnswers([...answers, answer])}
+      />
+      {game?.finished && index === cards.length - 1 && ending}
+    </StepCard>
+  );
+  // The first card states the problem; the rest are the turns.
+  const [problem, ...turns] = cards;
+
   return (
     <div ref={top} className="text-[1.05rem] leading-relaxed text-ink-body">
-      <h1 className="mb-6 text-4xl font-bold text-ink-heading">
-        {exercise.title}
-      </h1>
-      {exercise.story.map((line) => (
-        <p key={line} className="mb-4 [&_strong]:text-(--primary-900)">
-          <RichText text={line} />
-        </p>
-      ))}
-      <div ref={board}>
-        {cards.map((entry, index) => (
-          <StepCard
-            key={`${seed}-${entry.step.group ?? index}`}
-            step={entry.step}
-          >
-            <EntryContent
-              entry={entry}
-              onAnswer={(answer) => setAnswers([...answers, answer])}
-            />
-            {game?.finished && index === cards.length - 1 && ending}
-          </StepCard>
+      <div className="mx-auto max-w-[40rem]">
+        <h1 className="text-4xl font-bold text-ink-heading">
+          {exercise.title}
+        </h1>
+        {/* The title's fingerprint, scaled to stay on one line. */}
+        <ArkanaStrip
+          content={exercise.title}
+          className="mb-9 items-center opacity-70 [&>canvas]:h-auto [&>canvas]:w-[6.25%]"
+        />
+        {exercise.story.map((line) => (
+          <p key={line} className="mb-4 [&_strong]:text-(--primary-900)">
+            <RichText text={line} />
+          </p>
         ))}
+        {exercise.primer && (
+          <p className="mb-4">
+            {exercise.primer.lead}{" "}
+            <Link
+              href={exercise.primer.href}
+              className="text-primary-800 underline underline-offset-4"
+            >
+              {exercise.primer.label}
+            </Link>
+          </p>
+        )}
       </div>
-      {game?.finished && (
-        <div className="mt-6 flex justify-center">
-          <Button type="button" variant="outline" onClick={playAgain}>
-            <RotateCcw aria-hidden />
-            {exercise.replayLabel}
-          </Button>
+      {/* The separator articles use between sections. */}
+      <SectionDivider />
+      {/* On wide screens the problem stays in view beside the turns. */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)] lg:items-start lg:gap-8">
+        <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+          {problem && card(problem, 0)}
         </div>
-      )}
+        <div>
+          <div ref={board}>
+            {turns.map((entry, index) => card(entry, index + 1))}
+          </div>
+          {game?.finished && (
+            <div className="mt-6 flex justify-center">
+              <Button type="button" variant="outline" onClick={playAgain}>
+                <RotateCcw aria-hidden />
+                {exercise.replayLabel}
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

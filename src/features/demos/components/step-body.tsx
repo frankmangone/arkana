@@ -1,9 +1,12 @@
 "use client";
 
-import { Fragment, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Lightbulb } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { Answer, Question, Values } from "../types";
+import { cn } from "@/lib/utils";
+import type { Action, Answer, Question, Values } from "../types";
+import { ModCalculator } from "./mod-calculator";
 import { NoteText, RichText } from "./rich-text";
 
 const FIELD = /\[\[(\w+)\]\]/;
@@ -25,6 +28,11 @@ export function StepBody({ question, onAnswer }: StepBodyProps) {
     names.map((name) => [name, toNumber(inputs[name])])
   );
 
+  // The body while an action's animation runs, otherwise null.
+  const [frame, setFrame] = useState<string[] | null>(null);
+  const timer = useRef<ReturnType<typeof setInterval>>(undefined);
+  useEffect(() => () => clearInterval(timer.current), []);
+
   const submit = (action: string) => {
     const answer = { action, values };
     const problem = question.check?.(answer) ?? null;
@@ -32,19 +40,38 @@ export function StepBody({ question, onAnswer }: StepBodyProps) {
     if (!problem) onAnswer(answer);
   };
 
+  const run = ({ id, animate }: Action) => {
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!animate || still?.matches) return submit(id);
+    const start = Date.now();
+    setFrame(animate.body(0));
+    timer.current = setInterval(() => {
+      const progress = (Date.now() - start) / animate.ms;
+      if (progress < 1) return setFrame(animate.body(progress));
+      clearInterval(timer.current);
+      setFrame(null);
+      submit(id);
+    }, 60);
+  };
+
   // Enter submits the first action.
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    submit(question.actions[0].id);
+    run(question.actions[0]);
   };
+
+  // A form with a single input keeps its buttons beside it.
+  const inline = names.length === 1;
 
   const actions = question.actions.map((action, index) => (
     <Button
       key={action.id}
       type={index === 0 ? "submit" : "button"}
       variant={question.choices || action.quiet ? "outline" : "actor"}
-      onClick={index === 0 ? undefined : () => submit(action.id)}
+      onClick={index === 0 ? undefined : () => run(action)}
+      disabled={frame !== null}
     >
+      {action.hint && <Lightbulb aria-hidden />}
       {action.label}
     </Button>
   ));
@@ -63,12 +90,10 @@ export function StepBody({ question, onAnswer }: StepBodyProps) {
       {helper.label}
     </Button>
   ));
-  // A form with a single input keeps its buttons beside it.
-  const inline = names.length === 1;
 
-  return (
+  const form = (
     <form noValidate onSubmit={onSubmit}>
-      {question.body.map((line) => {
+      {(frame ?? question.body).map((line) => {
         const parts = line.split(FIELD);
         if (parts.length === 1) {
           return (
@@ -79,30 +104,44 @@ export function StepBody({ question, onAnswer }: StepBodyProps) {
         }
         return (
           <div key={line} className="my-3 flex flex-wrap items-center gap-2">
-            {/* split() alternates text and captured field names */}
-            {parts.map((part, index) => (
-              <Fragment key={index}>
-                {index % 2 === 1 ? (
-                  <Input
-                    type="number"
-                    aria-label={question.fields?.[part]}
-                    value={inputs[part] ?? ""}
-                    onChange={(event) =>
-                      setInputs({ ...inputs, [part]: event.target.value })
-                    }
-                    className="h-9 w-28 font-mono font-semibold text-ink-heading focus-visible:border-(--actor)"
-                  />
-                ) : (
-                  part.trim() && (
+            {/* split() alternates text and field names. Each text wraps
+                together with the input that follows it. */}
+            {parts.map((text, index) => {
+              if (index % 2 === 1) return null;
+              const name = parts[index + 1];
+              // The text after the last input is often empty.
+              if (!text.trim() && !name) return null;
+              return (
+                <span key={index} className="inline-flex items-center gap-2">
+                  {text.trim() && (
                     <span>
-                      <RichText text={part.trim()} />
+                      <RichText text={text.trim()} />
                     </span>
-                  )
-                )}
-              </Fragment>
-            ))}
-            {inline && actions}
-            {inline && helpers}
+                  )}
+                  {name && (
+                    <Input
+                      type="number"
+                      aria-label={question.fields?.[name]}
+                      value={inputs[name] ?? ""}
+                      onChange={(event) =>
+                        setInputs({ ...inputs, [name]: event.target.value })
+                      }
+                      className={cn(
+                        "h-9 font-mono font-semibold text-ink-heading focus-visible:border-(--actor)",
+                        inline ? "w-24" : "w-28"
+                      )}
+                    />
+                  )}
+                </span>
+              );
+            })}
+            {/* The buttons wrap together, never one alone. */}
+            {inline && (
+              <span className="inline-flex flex-wrap gap-2">
+                {actions}
+                {helpers}
+              </span>
+            )}
           </div>
         );
       })}
@@ -124,5 +163,13 @@ export function StepBody({ question, onAnswer }: StepBodyProps) {
         </p>
       )}
     </form>
+  );
+
+  // Outside the form, so that Enter in the calculator sends nothing.
+  return (
+    <>
+      {form}
+      {question.calculator && <ModCalculator modulus={question.calculator} />}
+    </>
   );
 }
