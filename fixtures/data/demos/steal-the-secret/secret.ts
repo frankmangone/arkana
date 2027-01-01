@@ -1,8 +1,8 @@
 // Stand-in for the real exercise, which lives in arkana-content.
 import type { Exercise } from "@/features/demos/types";
 
-export const stealTheKey: Exercise = {
-  title: "Steal the key",
+export const stealTheSecret: Exercise = {
+  title: "Steal the secret",
   story: ["A fixture exercise."],
   article: {
     lead: "Read more:",

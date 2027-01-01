@@ -3,14 +3,26 @@
  * All text takes $math$ and **bold**.
  */
 
-/** Who a card belongs to. Decides its colour. */
-export type Tone = "job" | "prover" | "verifier" | "secret" | "good" | "bad";
+/** Decides a card's colour: a role, or plain `neutral` (grey) or `primary`. */
+export type Tone =
+  | "job"
+  | "prover"
+  | "verifier"
+  | "secret"
+  | "neutral"
+  | "primary"
+  | "good"
+  | "bad";
 
 export interface Step {
   tone: Tone;
   label: string;
   /** One entry per line. `[[name]]` places a number input. */
   body: string[];
+  /** Given values of a problem statement, shown large in a row. */
+  facts?: string[];
+  /** Observed values of a problem statement; cells are plain text. */
+  table?: { columns: string[]; rows: { label: string; cells: string[] }[] };
   privateNote?: { label: string; text: string };
   /** Consecutive steps of one group share a card: only the latest shows. */
   group?: string;
@@ -30,14 +42,26 @@ export interface Answer {
   values: Values;
 }
 
+export interface Action {
+  id: string;
+  label: string;
+  /** Plays before the answer is sent: `body` at each point from 0 to 1. */
+  animate?: { ms: number; body: (progress: number) => string[] };
+  quiet?: boolean;
+  /** Marks the button with a light bulb. */
+  hint?: boolean;
+}
+
 /** A step that waits for the player. */
 export interface Question extends Step {
   /** Accessible label of each `[[name]]` input. */
   fields?: Record<string, string>;
   /** A `quiet` action is an outline button, for side requests like a hint. */
-  actions: { id: string; label: string; quiet?: boolean }[];
+  actions: Action[];
   /** The actions are options to pick from, so none is emphasised. */
   choices?: boolean;
+  /** Shows a calculator for arithmetic modulo this prime. */
+  calculator?: number;
   /** Buttons that fill in inputs without submitting. */
   helpers?: { label: string; fill: () => Values }[];
   /** Live feedback on what is typed. */
@@ -59,6 +83,8 @@ export type Script = Generator<Step | Question, void, Answer>;
 export interface Exercise {
   title: string;
   story: string[];
+  /** For newcomers: shown between the story and the first card. */
+  primer?: ArticleLink;
   article: ArticleLink;
   related?: ArticleLink[];
   replayLabel: string;
