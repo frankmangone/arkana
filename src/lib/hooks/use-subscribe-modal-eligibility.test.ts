@@ -50,6 +50,15 @@ describe("useSubscribeModalEligibility", () => {
     expect(result.current.isEligible).toBe(false);
   });
 
+  it.each(["/en/concepts", "/en/concepts/groups"])(
+    "stays out of the way on %s",
+    (pathname) => {
+      mockUsePathname.mockReturnValue(pathname);
+      const { result } = renderHook(() => useSubscribeModalEligibility());
+      expect(result.current.isEligible).toBe(false);
+    }
+  );
+
   it("is not eligible while the subscription status query is loading", () => {
     mockUseAuth.mockReturnValue({
       user: { id: 1 },

@@ -12,6 +12,7 @@ const EXCLUDED_ROUTES = [
   "/unsubscribe",
   "/login",
   "/auth",
+  "/concepts",
 ];
 
 function isExcludedRoute(pathname: string | null): boolean {
