@@ -1,0 +1,80 @@
+{
+  "concepts": [
+    {
+      "slug": "groups",
+      "area": "mathematics",
+      "requires": [],
+      "kindOf": null,
+      "taughtBy": [
+        "fixtures/all-components"
+      ],
+      "translations": {
+        "en": {
+          "title": "Groups",
+          "summary": "A set with one operation you can always undo.",
+          "aliases": [
+            "group theory"
+          ],
+          "body": "A dummy concept with maths: $$g^x$$.\n"
+        }
+      }
+    },
+    {
+      "slug": "discrete-logarithm",
+      "area": "cryptography",
+      "requires": [
+        "groups"
+      ],
+      "kindOf": null,
+      "taughtBy": [
+        "fixtures/all-components"
+      ],
+      "translations": {
+        "en": {
+          "title": "Discrete logarithm",
+          "summary": "Finding the exponent is hard.",
+          "aliases": [],
+          "body": "Dummy text.\n"
+        }
+      }
+    },
+    {
+      "slug": "sigma-protocols",
+      "area": "zero-knowledge",
+      "requires": [
+        "groups"
+      ],
+      "kindOf": null,
+      "taughtBy": [
+        "fixtures/second-article"
+      ],
+      "translations": {
+        "en": {
+          "title": "Sigma protocols",
+          "summary": "Three messages.",
+          "aliases": [],
+          "body": "Dummy text.\n"
+        }
+      }
+    },
+    {
+      "slug": "schnorr-protocol",
+      "area": "zero-knowledge",
+      "requires": [
+        "discrete-logarithm"
+      ],
+      "kindOf": "sigma-protocols",
+      "taughtBy": [
+        "fixtures/second-article"
+      ],
+      "translations": {
+        "en": {
+          "title": "Schnorr protocol",
+          "summary": "Prove you know a discrete logarithm.",
+          "aliases": [],
+          "body": "Dummy text.\n"
+        }
+      }
+    }
+  ]
+}
