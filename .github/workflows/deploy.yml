@@ -85,6 +85,9 @@ jobs:
       - name: Pull tags from API
         run: node scripts/pull-tags.js
 
+      - name: Pull concepts from API
+        run: node scripts/pull-concepts.js
+
       # Embed sources land in src/data/embeds, where `pnpm build` bundles
       # them into public/embeds (see docs/embeds.md). Demo exercises land in
       # src/data/demos and are compiled with the site (see docs/demos.md).

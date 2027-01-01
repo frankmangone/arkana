@@ -119,6 +119,7 @@ button in `components/ui/buy-me-coffee/`, and the quiz answer tiles.
 |---|---|
 | `features/home/components/section-heading.tsx` | Section title with a "see all" link |
 | `features/quiz/components/question-card.tsx` | A quiz question (story: yes) |
+| `features/concepts/components/concept-page.tsx` | A concept page: a plain hero with its links, then its articles and what it opens |
 | `features/quiz/components/glyph-rail.tsx` | The quiz glyph lattice |
 | `features/reading-lists/list/components/reading-list-card.tsx` | Reading list card |
 | `features/writers/list/components/writer-card.tsx` | Writer card (story: yes) |
