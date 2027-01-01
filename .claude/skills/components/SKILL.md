@@ -92,7 +92,7 @@ button in `components/ui/buy-me-coffee/`, and the quiz answer tiles.
 | `components/ui/featured-post-card.tsx` | Large article card |
 | `components/ui/tinted-thumbnail.tsx`, `components/ui/cover-backdrop.tsx` | Purple-tinted covers |
 | `components/ui/masonry-columns.tsx`, `components/ui/infinite-masonry-feed.tsx`, `components/ui/end-of-feed.tsx` | Feeds of cards |
-| `components/ui/post-actions/` | Like, bookmark, comment, mark as read |
+| `components/ui/post-actions/` | Like, bookmark, comment, mark as read; `concepts-learned.tsx` names the concepts under a finished article |
 | `components/ui/comments/` | Comment section |
 | `components/ui/buy-me-coffee/` | Tip widget |
 | `components/ui/subscribe-card.tsx` | Newsletter card: lattice art, title, email field. `split` on the homepage, `stacked` in the popup (story: yes) |

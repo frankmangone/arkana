@@ -28,6 +28,9 @@ jobs:
       NEXT_PUBLIC_API_URL: "https://arkana.blog"
       NEXT_PUBLIC_UMAMI_SCRIPT_URL: "https://stats.arkana.blog/0f81a16a.js"
       NEXT_PUBLIC_UMAMI_WEBSITE_ID: "f566badd-9721-4e87-89c6-7738dd092ac2"
+      # "true" names the concepts learned under finished articles. Set it as a
+      # repository variable; see docs/concepts.md.
+      NEXT_PUBLIC_CONCEPTS_LEARNED: ${{ vars.CONCEPTS_LEARNED }}
       NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ secrets.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
       NEXT_PUBLIC_GOOGLE_REDIRECT_URI: ${{ secrets.NEXT_PUBLIC_GOOGLE_REDIRECT_URI }}
     steps:

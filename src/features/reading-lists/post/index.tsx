@@ -12,6 +12,7 @@ import BuyMeCoffeeWidget from "@/components/ui/buy-me-coffee";
 import { getDictionary } from "@/lib/dictionaries";
 import { CommentSection } from "@/components/ui/comments";
 import { ReadTracker } from "@/components/ui/post-actions/read-tracker";
+import { conceptsTaughtBy } from "@/lib/concepts/data";
 import { keyConceptsRecapLabel } from "@/components/ui/post-content/key-concepts-recap";
 import { withLocalePath } from "@/lib/site-config";
 import { buildBlogPostingJsonLd } from "@/lib/json-ld";
@@ -75,6 +76,7 @@ export async function ReadingListPostPage(props: ReadingListPostPageProps) {
       <ReadTracker
         path={slug}
         recapLabel={keyConceptsRecapLabel(post, dict.keyConcepts.recap)}
+        teaches={conceptsTaughtBy(slug)}
       />
       {readingList && (
         <ListFunnelTracker
