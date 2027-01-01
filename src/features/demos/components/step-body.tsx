@@ -42,7 +42,7 @@ export function StepBody({ question, onAnswer }: StepBodyProps) {
     <Button
       key={action.id}
       type={index === 0 ? "submit" : "button"}
-      variant="actor"
+      variant={question.choices ? "outline" : "actor"}
       onClick={index === 0 ? undefined : () => submit(action.id)}
     >
       {action.label}

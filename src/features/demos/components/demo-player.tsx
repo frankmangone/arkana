@@ -54,6 +54,11 @@ export function DemoPlayer({ demo }: { demo: string }) {
     [exercise, seed, answers]
   );
   const steps = game?.entries.length ?? 0;
+  const cards =
+    game?.entries.filter(
+      ({ step }, index) =>
+        !step.group || game.entries[index + 1]?.step.group !== step.group
+    ) ?? [];
 
   useEffect(() => {
     if (answers.length === 0) return;
@@ -69,16 +74,18 @@ export function DemoPlayer({ demo }: { demo: string }) {
     top.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const ending = (
-    <p className="mt-5">
-      {exercise.article.lead}{" "}
-      <Link
-        href={exercise.article.href}
-        className="text-primary-800 underline underline-offset-4"
-      >
-        {exercise.article.label}
-      </Link>
-    </p>
+  const ending = [exercise.article, ...(exercise.related ?? [])].map(
+    (link, index) => (
+      <p key={link.href} className={index === 0 ? "mt-5" : "mt-2"}>
+        {link.lead}{" "}
+        <Link
+          href={link.href}
+          className="text-primary-800 underline underline-offset-4"
+        >
+          {link.label}
+        </Link>
+      </p>
+    )
   );
 
   return (
@@ -92,13 +99,16 @@ export function DemoPlayer({ demo }: { demo: string }) {
         </p>
       ))}
       <div ref={board}>
-        {game?.entries.map((entry, index) => (
-          <StepCard key={`${seed}-${index}`} step={entry.step}>
+        {cards.map((entry, index) => (
+          <StepCard
+            key={`${seed}-${entry.step.group ?? index}`}
+            step={entry.step}
+          >
             <EntryContent
               entry={entry}
               onAnswer={(answer) => setAnswers([...answers, answer])}
             />
-            {game.finished && index === steps - 1 && ending}
+            {game?.finished && index === cards.length - 1 && ending}
           </StepCard>
         ))}
       </div>
