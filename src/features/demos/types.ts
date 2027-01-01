@@ -34,7 +34,8 @@ export interface Answer {
 export interface Question extends Step {
   /** Accessible label of each `[[name]]` input. */
   fields?: Record<string, string>;
-  actions: { id: string; label: string }[];
+  /** A `quiet` action is an outline button, for side requests like a hint. */
+  actions: { id: string; label: string; quiet?: boolean }[];
   /** The actions are options to pick from, so none is emphasised. */
   choices?: boolean;
   /** Buttons that fill in inputs without submitting. */

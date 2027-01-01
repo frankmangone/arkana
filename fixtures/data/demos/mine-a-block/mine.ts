@@ -1,8 +1,8 @@
 // Stand-in for the real exercise, which lives in arkana-content.
 import type { Exercise } from "@/features/demos/types";
 
-export const twentyQuestions: Exercise = {
-  title: "Twenty questions",
+export const mineABlock: Exercise = {
+  title: "Mine a block",
   story: ["A fixture exercise."],
   article: {
     lead: "Read more:",
