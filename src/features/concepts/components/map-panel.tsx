@@ -1,0 +1,230 @@
+"use client";
+
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { EyeOff, Flag, Pin, X } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { AREAS } from "@/lib/concepts/layout";
+import type { Concept } from "@/lib/concepts/types";
+import { withLocalePath } from "@/lib/site-config";
+
+const heading = "!m-0 text-xl font-semibold text-ink-heading";
+const subheading = "!mb-2 !mt-6 text-sm font-semibold text-ink-muted";
+const list = "!m-0 space-y-1 !p-0";
+const item = "!m-0 !p-0 before:!content-none";
+const link =
+  "cursor-pointer text-left text-sm text-ink-body transition-colors hover:text-primary-800";
+
+interface MapPanelProps {
+  concepts: Concept[];
+  learned: Set<string>;
+  ready: string[];
+  route: string[];
+  goal: string | null;
+  goals: string[];
+  selected: string | null;
+  pinned: boolean;
+  onOpen: (slug: string) => void;
+  onClose: () => void;
+  /** Absent when the concept cannot be taken off the map. */
+  onHide?: () => void;
+  onTogglePin: () => void;
+  onGoal: (slug: string) => void;
+  onDropGoal: (slug: string) => void;
+}
+
+export function MapPanel(props: MapPanelProps) {
+  const { concepts, learned, ready, route, goal, goals, selected } = props;
+  const bySlug = new Map(concepts.map((concept) => [concept.slug, concept]));
+  const title = (slug: string) => bySlug.get(slug)?.title ?? slug;
+
+  const entry = (slug: string, label: ReactNode = title(slug)) => (
+    <button type="button" className={link} onClick={() => props.onOpen(slug)}>
+      {label}
+    </button>
+  );
+  const linkList = (slugs: string[]) =>
+    slugs.length ? (
+      <ul className={list}>
+        {slugs.map((slug) => (
+          <li key={slug} className={item}>
+            {entry(
+              slug,
+              <>
+                <span aria-hidden className="mr-2 text-primary-700">
+                  {learned.has(slug) ? "◆" : "◇"}
+                </span>
+                {title(slug)}
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p className="!m-0 text-sm text-ink-muted">Nothing.</p>
+    );
+
+  const others = goals.filter((slug) => slug !== goal);
+  const otherGoals = others.length > 0 && (
+    <>
+      <h3 className={subheading}>Other goals</h3>
+      <ul className={list}>
+        {others.map((slug) => (
+          <li key={slug} className={`${item} flex items-center gap-2`}>
+            <button
+              type="button"
+              className={`${link} mr-auto`}
+              onClick={() => props.onGoal(slug)}
+            >
+              {title(slug)}
+            </button>
+            <button
+              type="button"
+              aria-label={`Drop the goal ${title(slug)}`}
+              className="cursor-pointer text-ink-faint hover:text-ink-heading"
+              onClick={() => props.onDropGoal(slug)}
+            >
+              <X className="size-4" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+
+  const concept = selected ? bySlug.get(selected) : undefined;
+  if (concept) {
+    const opens = concepts
+      .filter((other) => other.requires.includes(concept.slug))
+      .map((other) => other.slug);
+    const kinds = concepts
+      .filter((other) => other.kindOf === concept.slug)
+      .map((other) => other.slug);
+    const state = learned.has(concept.slug)
+      ? "Learned"
+      : ready.includes(concept.slug)
+        ? "You can learn this next"
+        : "Needs other concepts first";
+    return (
+      <>
+        <div className="flex items-start gap-2">
+          <h2 className={`${heading} mr-auto`}>{concept.title}</h2>
+          <button
+            type="button"
+            aria-label="Close"
+            className="mt-1 cursor-pointer text-ink-faint transition-colors hover:text-ink-heading"
+            onClick={props.onClose}
+          >
+            <X className="size-5" />
+          </button>
+        </div>
+        <p className="!mb-3 !mt-1 text-sm text-ink-muted">
+          {AREAS[concept.area].label}. {state}.
+        </p>
+        <p className="!m-0 text-sm text-ink-body">{concept.summary}</p>
+        {/* Reading is the main thing to do; arranging the map sits below it. */}
+        <Link
+          href={withLocalePath("en", `concepts/${concept.slug}`)}
+          className={buttonVariants({ className: "mt-5 w-full" })}
+        >
+          Read about it
+        </Link>
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          {!learned.has(concept.slug) && concept.slug !== goal && (
+            <Button
+              variant="outline"
+              className="col-span-2"
+              onClick={() => props.onGoal(concept.slug)}
+            >
+              <Flag aria-hidden="true" />
+              Make this my goal
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            aria-pressed={props.pinned}
+            className={props.onHide ? undefined : "col-span-2"}
+            onClick={props.onTogglePin}
+          >
+            <Pin
+              aria-hidden="true"
+              className={props.pinned ? "fill-current" : undefined}
+            />
+            {props.pinned ? "Pinned" : "Pin"}
+          </Button>
+          {props.onHide && (
+            <Button variant="outline" onClick={props.onHide}>
+              <EyeOff aria-hidden="true" />
+              Hide
+            </Button>
+          )}
+        </div>
+        <h3 className={subheading}>You need first</h3>
+        {linkList(concept.requires)}
+        <h3 className={subheading}>This opens up</h3>
+        {linkList(opens)}
+        {concept.kindOf && (
+          <>
+            <h3 className={subheading}>Is a kind of</h3>
+            {linkList([concept.kindOf])}
+          </>
+        )}
+        {kinds.length > 0 && (
+          <>
+            <h3 className={subheading}>Kinds of it</h3>
+            {linkList(kinds)}
+          </>
+        )}
+      </>
+    );
+  }
+
+  if (goal) {
+    return (
+      <>
+        <h2 className={heading}>Route to {title(goal)}</h2>
+        <p className="!mb-3 !mt-1 text-sm text-ink-muted">
+          {route.length
+            ? `${route.length} to go, in this order.`
+            : "You made it."}
+        </p>
+        {route.length > 0 && (
+          <ol className="!m-0 !list-decimal space-y-1 !pl-5 marker:text-ink-faint">
+            {route.map((slug) => (
+              <li key={slug} className={item}>
+                {entry(slug)}
+              </li>
+            ))}
+          </ol>
+        )}
+        <Button
+          size="sm"
+          variant="outline"
+          className="mt-4"
+          onClick={() => props.onDropGoal(goal)}
+        >
+          Drop this goal
+        </Button>
+        {otherGoals}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <h2 className={heading}>What next?</h2>
+      <p className="!mb-0 !mt-1 text-sm text-ink-muted">
+        Click a concept, or choose a goal to see the way there.
+      </p>
+      <h3 className={subheading}>You can learn these now</h3>
+      {linkList(ready)}
+      {otherGoals}
+      <h3 className={subheading}>Reading the map</h3>
+      <p className="!m-0 text-sm text-ink-muted">
+        A filled diamond is learned; a ringed one you can learn next. An arrow
+        means needed first, a dotted line means is a kind of. Drag concepts
+        around, and double-click one to pin it where it is.
+      </p>
+    </>
+  );
+}
