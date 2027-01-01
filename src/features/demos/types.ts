@@ -12,6 +12,8 @@ export interface Step {
   /** One entry per line. `[[name]]` places a number input. */
   body: string[];
   privateNote?: { label: string; text: string };
+  /** Consecutive steps of one group share a card: only the latest shows. */
+  group?: string;
 }
 
 export interface Note {
@@ -33,6 +35,8 @@ export interface Question extends Step {
   /** Accessible label of each `[[name]]` input. */
   fields?: Record<string, string>;
   actions: { id: string; label: string }[];
+  /** The actions are options to pick from, so none is emphasised. */
+  choices?: boolean;
   /** Buttons that fill in inputs without submitting. */
   helpers?: { label: string; fill: () => Values }[];
   /** Live feedback on what is typed. */
@@ -43,12 +47,19 @@ export interface Question extends Step {
   summary?: (answer: Answer) => Note;
 }
 
+export interface ArticleLink {
+  lead: string;
+  label: string;
+  href: string;
+}
+
 export type Script = Generator<Step | Question, void, Answer>;
 
 export interface Exercise {
   title: string;
   story: string[];
-  article: { lead: string; label: string; href: string };
+  article: ArticleLink;
+  related?: ArticleLink[];
   replayLabel: string;
   /** Must be deterministic for a given `random`: it is re-run after every answer. */
   play: (random: () => number) => Script;
