@@ -52,32 +52,9 @@ describe("the path to a goal", () => {
     expect(drawn(pathLayout(concepts, "c").links)).toEqual(["a>b", "b>c"]);
   });
 
-  it("routes an arrow that skips a column around the names there", () => {
-    const { points, links } = pathLayout(FORKED, "goal");
-    const skipping = links.find(
-      (link) => link.from === "base" && link.to === "short"
-    )!;
-    expect(skipping.via).toHaveLength(1);
-    expect(skipping.via[0].x).toBe(points.mid.x);
-    expect(Math.abs(skipping.via[0].y - points.mid.y)).toBeGreaterThan(40);
-    expect(links.find((link) => link.to === "mid")!.via).toEqual([]);
-  });
-
-  it("leaves a passing arrow clear of the name above it", () => {
-    for (const from of ["mid", "short"]) {
-      const concepts = [
-        concept("base"),
-        concept(from, ["base"]),
-        concept("long", [from]),
-        concept("other", ["base"]),
-        concept("goal", ["long", "other"]),
-      ];
-      const { points, links } = pathLayout(concepts, "goal");
-      const stop = links.find((link) => link.to === "other")!.via[0];
-      const below = stop.y - points[from].y;
-      // A name hangs under its concept, so passing below needs more room.
-      expect(below > 0 ? below >= 80 : -below >= 40).toBe(true);
-    }
+  it("joins concepts directly, across the columns an arrow skips", () => {
+    const { links } = pathLayout(FORKED, "goal");
+    expect(links).toContainEqual({ from: "base", to: "short" });
   });
 
   it("orders a column so that arrows do not cross", () => {

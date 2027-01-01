@@ -7,8 +7,6 @@ import type { Concept } from "./types";
 export interface PathLink {
   from: string;
   to: string;
-  /** Free spots in the columns the arrow skips, so it passes between names. */
-  via: Point[];
 }
 
 export interface PathLayout {
@@ -23,7 +21,7 @@ interface Spacing {
   layer: number;
   /** Room a concept takes within its column. */
   node: number;
-  /** Room a passing arrow takes. */
+  /** Room left where an arrow passes a column. */
   gap: number;
   /** Where in its room a concept sits: a name hangs below its diamond. */
   anchor: number;
@@ -101,14 +99,15 @@ export function pathLayout(
   const columns: string[][] = Array.from({ length: last + 1 }, () => []);
   members.forEach((slug) => columns[columnOf(slug)].push(slug));
 
-  // A skipped column gets a stand-in, which the arrow then passes through.
+  // A skipped column gets a stand-in, which leaves room for the arrow passing.
   const steps: [string, string][] = [];
-  const chains: { from: string; to: string; stops: string[] }[] = [];
+  const links: PathLink[] = [];
   for (const to of members) {
     for (const from of needs(to)) {
       // Already implied by a longer way round.
       if (needs(to).some((other) => earlier.get(other)!.has(from))) continue;
       const stops: string[] = [];
+      links.push({ from, to });
       for (let i = columnOf(from) + 1; i < columnOf(to); i++) {
         const stop = `${from}>${to}@${i}`;
         columns[i].push(stop);
@@ -116,7 +115,6 @@ export function pathLayout(
       }
       const chain = [from, ...stops, to];
       chain.slice(1).forEach((next, i) => steps.push([chain[i], next]));
-      chains.push({ from, to, stops });
     }
   }
   untangle(columns, steps);
@@ -140,10 +138,6 @@ export function pathLayout(
   return {
     order,
     points: Object.fromEntries(order.map((slug) => [slug, spots[slug]])),
-    links: chains.map(({ from, to, stops }) => ({
-      from,
-      to,
-      via: stops.map((stop) => spots[stop]),
-    })),
+    links,
   };
 }

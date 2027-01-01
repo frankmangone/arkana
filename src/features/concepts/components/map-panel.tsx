@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowDown, EyeOff, Flag, Pin, X } from "lucide-react";
+import { ArrowDown, EyeOff, Flag, Pin, Trash2, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { AREAS } from "@/lib/concepts/layout";
 import type { Concept } from "@/lib/concepts/types";
@@ -28,7 +28,7 @@ interface MapPanelProps {
   onClose: () => void;
   /** Absent when the concept cannot be taken off the map. */
   onHide?: () => void;
-  /** Absent on the path, where concepts have their places. */
+  /** Absent on the path, which places its own concepts. */
   onTogglePin?: () => void;
   onGoal: (slug: string) => void;
   onDropGoal: (slug: string) => void;
@@ -184,7 +184,8 @@ export function MapPanel(props: MapPanelProps) {
 
   if (goal) {
     return (
-      <>
+      // As tall as the panel, so that dropping the goal sits at its foot.
+      <div className="flex min-h-full flex-col">
         <h2 className={heading}>
           Route to <span className="text-[var(--goal)]">{title(goal)}</span>
         </h2>
@@ -194,7 +195,7 @@ export function MapPanel(props: MapPanelProps) {
             : "You made it."}
         </p>
         {route.length > 0 && (
-          <ol className={`${list} !space-y-0`}>
+          <ol className={`${list} !mb-6 !space-y-0`}>
             {route.map((slug, i) => (
               <li key={slug} className={item}>
                 {i > 0 && (
@@ -221,16 +222,16 @@ export function MapPanel(props: MapPanelProps) {
             ))}
           </ol>
         )}
+        {otherGoals}
         <Button
-          size="sm"
-          variant="outline"
-          className="mt-4"
+          variant="destructive"
+          className="mb-2 mt-auto w-full"
           onClick={() => props.onDropGoal(goal)}
         >
+          <Trash2 aria-hidden="true" />
           Drop this goal
         </Button>
-        {otherGoals}
-      </>
+      </div>
     );
   }
 
@@ -238,7 +239,7 @@ export function MapPanel(props: MapPanelProps) {
     <>
       <h2 className={heading}>What next?</h2>
       <p className="!mb-0 !mt-1 text-sm text-ink-muted">
-        Click a concept, or choose a goal to see the way there.
+        Click a concept, and make it your goal to see the way there.
       </p>
       <h3 className={subheading}>You can learn these now</h3>
       {linkList(ready)}
@@ -246,7 +247,7 @@ export function MapPanel(props: MapPanelProps) {
       <h3 className={subheading}>Reading the map</h3>
       <p className="!m-0 text-sm text-ink-muted">
         A filled diamond is learned, a purple outline you can learn next, and
-        gold is your goal. An arrow means needed first, a dotted line means is a
+        gold is your goal. Faint ones with no arrows are places to head to. An arrow means needed first, a dotted line means is a
         kind of. Drag concepts
         around, and double-click one to pin it where it is.
       </p>

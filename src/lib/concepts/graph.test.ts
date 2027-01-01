@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  destinations,
   learnedSet,
   neighbourhood,
   readyToLearn,
@@ -76,6 +77,19 @@ describe("concept progress and routes", () => {
 
   it("routeTo an unknown goal is []", () => {
     expect(routeTo(CONCEPTS, "gone", new Set())).toEqual([]);
+  });
+
+  it("offers as destinations the far ends of the graph, longest way first", () => {
+    const concepts = [
+      concept("base"),
+      concept("near", { requires: ["base"] }),
+      concept("middle", { requires: ["base"] }),
+      concept("deep", { requires: ["middle"] }),
+      concept("alone"),
+    ];
+    // "middle" leads on, and "alone" has no way to show.
+    expect(destinations(concepts, 5)).toEqual(["deep", "near"]);
+    expect(destinations(concepts, 1)).toEqual(["deep"]);
   });
 
   it("knows what sits around a concept", () => {

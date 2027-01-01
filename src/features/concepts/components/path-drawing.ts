@@ -19,42 +19,14 @@ export function wrapName(name: string): string[] {
   }, []);
 }
 
-// How far each side of a skipped column an arrow stays level, clear of names.
-const ACROSS_LEVEL = { before: 70, after: 70 };
-// Running downwards, names hang further below a column than above it.
-const DOWN_LEVEL = { before: 20, after: 60 };
-
-/** Straight from one concept to the next, level where it passes a column. */
-export function pathLine(
-  from: Point,
-  via: Point[],
-  to: Point,
-  vertical: boolean
-) {
-  const { before, after } = vertical ? DOWN_LEVEL : ACROSS_LEVEL;
-  const points = [
-    from,
-    ...via.flatMap(({ x, y }) =>
-      vertical
-        ? [
-            { x, y: y - before },
-            { x, y: y + after },
-          ]
-        : [
-            { x: x - before, y },
-            { x: x + after, y },
-          ]
-    ),
-    to,
-  ];
-  // The arrowhead sits halfway along the last stretch.
-  const last = points.at(-2)!;
+/** A straight stroke from one concept to another, arrowhead halfway. */
+export function pathLine(from: Point, to: Point) {
   return {
-    d: points.map((p, i) => `${i ? "L" : "M"}${p.x} ${p.y}`).join(""),
+    d: `M${from.x} ${from.y}L${to.x} ${to.y}`,
     head: {
-      x: (last.x + to.x) / 2,
-      y: (last.y + to.y) / 2,
-      angle: (Math.atan2(to.y - last.y, to.x - last.x) * 180) / Math.PI,
+      x: (from.x + to.x) / 2,
+      y: (from.y + to.y) / 2,
+      angle: (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI,
     },
   };
 }
