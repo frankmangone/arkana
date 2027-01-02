@@ -31,6 +31,11 @@ export const AREAS: Record<Area, { label: string; hue: string; centre: Point }> 
       hue: "#3fc7b4",
       centre: { x: -260, y: 680 },
     },
+    computing: {
+      label: "Computing",
+      hue: "#d9b44a",
+      centre: { x: 360, y: 660 },
+    },
   };
 
 interface Link {

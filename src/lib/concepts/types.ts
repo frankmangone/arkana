@@ -2,7 +2,8 @@ export type Area =
   | "mathematics"
   | "cryptography"
   | "zero-knowledge"
-  | "blockchain";
+  | "blockchain"
+  | "computing";
 
 export interface Concept {
   slug: string;

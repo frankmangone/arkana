@@ -19,6 +19,7 @@ const AREA_LABELS: Record<Concept["area"], string> = {
   cryptography: "Cryptography",
   "zero-knowledge": "Zero knowledge",
   blockchain: "Blockchain",
+  computing: "Computing",
 };
 
 interface ConceptPageProps {
