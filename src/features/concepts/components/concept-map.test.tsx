@@ -161,6 +161,23 @@ describe("ConceptMap", () => {
     expect(panel().queryByRole("link", { name: "Fourth" })).toBeNull();
   });
 
+  it("can turn the contour lines off, and remembers it", () => {
+    const first = render(<ConceptMap concepts={CONCEPTS} />);
+    const lines = (within: HTMLElement) =>
+      within.querySelectorAll("[data-contours]").length;
+    const toggle = () => screen.getByRole("button", { name: "Contours" });
+    expect(lines(first.container)).toBeGreaterThan(0);
+    expect(toggle()).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(toggle());
+    expect(lines(first.container)).toBe(0);
+    first.unmount();
+
+    const again = render(<ConceptMap concepts={CONCEPTS} />);
+    expect(toggle()).toHaveAttribute("aria-pressed", "false");
+    expect(lines(again.container)).toBe(0);
+  });
+
   it("pinning is restored on remount", () => {
     const { unmount } = render(<ConceptMap concepts={CONCEPTS} />);
     press(node("Groups"));
@@ -509,12 +526,16 @@ describe("ConceptMap", () => {
         .querySelector(`[data-link="${link}"]`)!
         .getAttribute("stroke");
     const expectColours = () => {
-      expect(colour("groups>dlog")).toBe("var(--primary-700)");
+      // Darkened, so that a map with everything learned does not glare.
+      expect(colour("groups>dlog")).toContain("color-mix");
+      expect(colour("groups>dlog")).toContain("var(--primary-700)");
       expect(colour("dlog>schnorr")).toBe("var(--ink-faint)");
     };
     press(node("Discrete logarithm"));
-    expectColours();
+    // The links of the concept being looked at stay bright.
+    expect(colour("groups>dlog")).toBe("var(--primary-700)");
     closePanel();
+    expectColours();
     chooseGoal("schnorr");
     expectColours();
   });

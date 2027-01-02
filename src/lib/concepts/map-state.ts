@@ -7,6 +7,8 @@ export interface MapState {
   goals: string[];
   revealed: string[];
   hidden: string[];
+  /** Whether the contour lines are drawn: they cost some speed. */
+  contours: boolean;
 }
 
 export const MAP_STATE_KEY = "arkana_concept_map";
@@ -41,6 +43,7 @@ export function readMapState(known: Set<string>): MapState {
     goals: slugs(stored?.goals),
     revealed: slugs(stored?.revealed),
     hidden: slugs(stored?.hidden),
+    contours: stored?.contours !== false,
   };
 }
 

@@ -23,6 +23,8 @@ function findConcept(concepts: Concept[], query: string): Concept | undefined {
 interface MapToolbarProps {
   concepts: Concept[];
   showAll: boolean;
+  contours: boolean;
+  onContours: () => void;
   panelOpen: boolean;
   onFound: (slug: string) => void;
   onShowAll: () => void;
@@ -89,6 +91,15 @@ export function MapToolbar(props: MapToolbarProps) {
         onClick={props.onShowAll}
       >
         {showAll ? "Showing all" : "Show all"}
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        className={`${control} ${props.contours ? "" : "text-ink-faint"}`}
+        aria-pressed={props.contours}
+        onClick={props.onContours}
+      >
+        Contours
       </Button>
       {props.onClearExplored && (
         <Button
