@@ -214,6 +214,56 @@ describe("ConceptMap", () => {
     ).not.toBeInTheDocument();
   });
 
+  const finger = (pointerId: number, x: number) => ({
+    clientX: x,
+    clientY: 100,
+    pointerId,
+    pointerType: "touch",
+  });
+  const drawn = () =>
+    screen.getByLabelText("Concept map").querySelector(":scope > g")!;
+  const viewed = () => {
+    const [x, y, k] = drawn()
+      .getAttribute("transform")!
+      .match(/-?[\d.]+/g)!
+      .map(Number);
+    return { x, y, k };
+  };
+
+  it("zooms around the fingers on a pinch, without picking anything", () => {
+    render(<ConceptMap concepts={CONCEPTS} />);
+    const map = screen.getByLabelText("Concept map");
+    const before = viewed();
+    fireEvent.pointerDown(node("Groups"), finger(1, 100));
+    fireEvent.pointerDown(map, finger(2, 200));
+    fireEvent.pointerMove(map, finger(1, 50));
+    fireEvent.pointerMove(map, finger(2, 250));
+    const after = viewed();
+    expect(after.k).toBeCloseTo(before.k * 2);
+    // What was between the fingers stays between them.
+    expect((150 - after.x) / after.k).toBeCloseTo((150 - before.x) / before.k);
+    expect((100 - after.y) / after.k).toBeCloseTo((100 - before.y) / before.k);
+
+    fireEvent.pointerUp(map, finger(2, 250));
+    fireEvent.pointerMove(map, finger(1, 10));
+    fireEvent.pointerUp(map, finger(1, 10));
+    expect(viewed()).toEqual(after);
+    expect(
+      panel().queryByRole("heading", { name: "Groups" })
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps panning when a finger that began on a concept changes hands", () => {
+    render(<ConceptMap concepts={CONCEPTS} />);
+    const start = viewed();
+    fireEvent.pointerDown(node("Groups"), finger(1, 100));
+    fireEvent.pointerMove(node("Groups"), finger(1, 120));
+    // Capture moves from the concept to the map, and the concept says so.
+    fireEvent.lostPointerCapture(node("Groups"), finger(1, 120));
+    fireEvent.pointerMove(node("Groups"), finger(1, 200));
+    expect(viewed().x - start.x).toBeCloseTo(100);
+  });
+
   const shown = (title: string) =>
     screen.queryByRole("button", { name: new RegExp(`^${title},`) }) !== null;
   const closePanel = () => fireEvent.keyDown(window, { key: "Escape" });
