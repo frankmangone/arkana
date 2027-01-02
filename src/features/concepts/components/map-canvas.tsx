@@ -37,6 +37,27 @@ function heart(members: Point[]): Point[] {
   return members.map(near).reduce((a, b) => (b.length > a.length ? b : a));
 }
 
+/** `view` zoomed to `k`, with what was under `at` moved to `to`. */
+function zoomed(view: View, k: number, at: Point, to: Point = at): View {
+  const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, k));
+  return {
+    x: to.x - ((at.x - view.x) * next) / view.k,
+    y: to.y - ((at.y - view.y) * next) / view.k,
+    k: next,
+  };
+}
+
+/** The point between the first two fingers, and how far apart they are. */
+function spread([a, b]: Point[], origin: DOMRect) {
+  return {
+    mid: {
+      x: (a.x + b.x) / 2 - origin.x,
+      y: (a.y + b.y) / 2 - origin.y,
+    },
+    apart: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+  };
+}
+
 interface MapCanvasProps {
   svgRef: RefObject<SVGSVGElement | null>;
   concepts: Concept[];
@@ -88,6 +109,9 @@ export function MapCanvas(props: MapCanvasProps) {
   // Concepts and names keep a readable size when the map is zoomed out.
   const scale = Math.min(1.4, Math.max(1, 1 / view.k));
   const drag = useRef<Drag | null>(null);
+  const fingers = useRef(new Map<number, Point>());
+  // Where a pinch started from, while two fingers are down.
+  const pinch = useRef<{ view: View; fingers: Point[] } | null>(null);
   const latest = useRef(props);
   useEffect(() => {
     latest.current = props;
@@ -101,24 +125,51 @@ export function MapCanvas(props: MapCanvasProps) {
       event.preventDefault();
       const { view: from, onView } = latest.current;
       const rect = svg.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      const k = Math.max(
-        MIN_ZOOM,
-        Math.min(MAX_ZOOM, from.k * Math.exp(-event.deltaY * 0.0015))
-      );
-      onView({
-        x: x - ((x - from.x) * k) / from.k,
-        y: y - ((y - from.y) * k) / from.k,
-        k,
-      });
+      const at = {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top,
+      };
+      onView(zoomed(from, from.k * Math.exp(-event.deltaY * 0.0015), at));
     };
     svg.addEventListener("wheel", zoom, { passive: false });
     return () => svg.removeEventListener("wheel", zoom);
   }, [svgRef]);
 
+  const end = (clicked: boolean) => {
+    const current = drag.current;
+    if (!current) return;
+    drag.current = null;
+    props.onHold(null);
+    if (current.moved) {
+      if (current.movesNode && current.slug) props.onDrop(current.slug);
+    } else if (clicked) {
+      props.onPick(current.slug);
+    }
+  };
+
+  const trackPinch = () => {
+    pinch.current =
+      fingers.current.size > 1
+        ? { view: props.view, fingers: [...fingers.current.values()] }
+        : null;
+  };
+
   const down = (event: ReactPointerEvent) => {
     if (event.button > 0) return;
+    if (event.pointerType === "touch") {
+      // A new touch: forget any finger whose lifting was never reported.
+      if (event.isPrimary) fingers.current.clear();
+      fingers.current.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY,
+      });
+      trackPinch();
+      if (pinch.current) {
+        // Two fingers zoom: neither of them pans or picks any more.
+        end(false);
+        return;
+      }
+    }
     const slug = slugAt(event.target);
     // On touch a finger pans, even when it starts on a concept.
     const movesNode = slug !== null && event.pointerType !== "touch";
@@ -133,6 +184,21 @@ export function MapCanvas(props: MapCanvasProps) {
   };
 
   const move = (event: ReactPointerEvent) => {
+    if (fingers.current.has(event.pointerId)) {
+      fingers.current.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY,
+      });
+    }
+    if (pinch.current) {
+      const origin = svgRef.current!.getBoundingClientRect();
+      const from = spread(pinch.current.fingers, origin);
+      const to = spread([...fingers.current.values()], origin);
+      const { view: start } = pinch.current;
+      const k = (start.k * to.apart) / from.apart;
+      props.onView(zoomed(start, k, from.mid, to.mid));
+      return;
+    }
     const current = drag.current;
     if (!current) return;
     const dx = event.clientX - current.start.x;
@@ -154,16 +220,9 @@ export function MapCanvas(props: MapCanvasProps) {
     }
   };
 
-  const end = (clicked: boolean) => {
-    const current = drag.current;
-    if (!current) return;
-    drag.current = null;
-    props.onHold(null);
-    if (current.moved) {
-      if (current.movesNode && current.slug) props.onDrop(current.slug);
-    } else if (clicked) {
-      props.onPick(current.slug);
-    }
+  const lift = (pointerId: number, clicked: boolean) => {
+    if (fingers.current.delete(pointerId)) trackPinch();
+    end(clicked);
   };
 
   const shown = concepts.filter((concept) => visible.has(concept.slug));
@@ -211,9 +270,13 @@ export function MapCanvas(props: MapCanvasProps) {
       className="h-full w-full cursor-grab touch-none select-none [-webkit-tap-highlight-color:transparent]"
       onPointerDown={down}
       onPointerMove={move}
-      onPointerUp={() => end(true)}
-      onPointerCancel={() => end(false)}
-      onLostPointerCapture={() => end(false)}
+      onPointerUp={(event) => lift(event.pointerId, true)}
+      onPointerCancel={(event) => lift(event.pointerId, false)}
+      onLostPointerCapture={(event) => {
+        // A concept hands capture to the map once a finger starts panning;
+        // only the map losing it ends the drag.
+        if (event.target === event.currentTarget) lift(event.pointerId, false);
+      }}
       onMouseDown={(event) => event.preventDefault()}
       onDoubleClick={(event) => {
         const slug = slugAt(event.target);
