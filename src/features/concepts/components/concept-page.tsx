@@ -4,13 +4,15 @@ import { Map as MapIcon } from "lucide-react";
 
 import { ArkanaStrip } from "@/components/arkana-strip";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { HeroBand } from "@/components/hero-band";
 import { buttonVariants } from "@/components/ui/button";
-import { PostCard } from "@/components/ui/post-card";
 import { PostMarkdown } from "@/components/ui/post-content/post-markdown";
 import { SectionDivider } from "@/components/ui/section-divider";
+import { AREAS } from "@/lib/concepts/layout";
 import type { Concept } from "@/lib/concepts/types";
 import { getAllPosts } from "@/lib/posts";
 import { withLocalePath } from "@/lib/site-config";
+import { LearnRail } from "./learn-rail";
 
 const AREA_LABELS: Record<Concept["area"], string> = {
   mathematics: "Mathematics",
@@ -41,7 +43,7 @@ export async function ConceptPage({ concept, concepts }: ConceptPageProps) {
     <article className="container mx-auto max-w-3xl pb-8">
       {/* No photo, unlike an article: a concept is a reference page. */}
       <header className="mb-10">
-        <div className="full-bleed border-b border-rule bg-surface-raised">
+        <HeroBand color={AREAS[concept.area].hue}>
           <div className="px-4 pb-10 pt-8 md:px-6 md:pb-16 lg:px-8">
             <Breadcrumbs
               lang="en"
@@ -72,7 +74,7 @@ export async function ConceptPage({ concept, concepts }: ConceptPageProps) {
               </aside>
 
               <div className="order-1 mx-auto w-full max-w-3xl xl:order-2 xl:col-start-2 xl:row-start-1 xl:mx-0 xl:max-w-none">
-                <h1 className="display-title mb-7 !text-[clamp(2.25rem,5vw,3.75rem)] text-primary-750">
+                <h1 className="display-title mb-7 !text-[clamp(2.25rem,5vw,3.75rem)]">
                   {concept.title}
                 </h1>
                 <p className="mb-4 max-w-[58ch] text-xl leading-relaxed text-ink-muted">
@@ -85,6 +87,7 @@ export async function ConceptPage({ concept, concepts }: ConceptPageProps) {
                 )}
                 <ArkanaStrip
                   content={concept.body}
+                  lineColor="#ffffff"
                   className="!mb-8 !mt-6 !justify-start"
                 />
                 <Link
@@ -97,50 +100,56 @@ export async function ConceptPage({ concept, concepts }: ConceptPageProps) {
               </div>
             </div>
           </div>
-        </div>
+        </HeroBand>
       </header>
 
-      <div className="prose prose-gray relative mb-8 max-w-none dark:prose-invert">
+      <div className="relative">
+        <div className="prose prose-gray relative mb-8 max-w-none dark:prose-invert">
+          <SectionDivider />
+          <PostMarkdown content={concept.body} hiddenPostKeys={new Set()} />
+        </div>
+
         <SectionDivider />
-        <PostMarkdown content={concept.body} hiddenPostKeys={new Set()} />
+
+        {/* Where an article has its contents, in view all the way down. After
+            the text on narrow screens, so the explanation comes first. */}
+        {articles.length > 0 && (
+          <aside
+            aria-labelledby="learn-it-in"
+            className="mb-10 xl:absolute xl:bottom-0 xl:left-full xl:top-0 xl:mb-0 xl:ml-10 xl:w-52"
+          >
+            <div className="xl:sticky xl:top-24 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto">
+              <LearnRail
+                articles={articles.map(({ slug, title, readingTime }) => ({
+                  slug,
+                  title,
+                  readingTime,
+                }))}
+              />
+            </div>
+          </aside>
+        )}
+
+        {opens.length > 0 && (
+          <section>
+            <h2 className="mb-4 text-xl font-semibold text-ink-heading">
+              This opens up
+            </h2>
+            <ul className="!m-0 flex flex-wrap gap-3 !p-0">
+              {opens.map((next) => (
+                <li key={next.slug} className="!m-0 before:!content-none">
+                  <Link
+                    href={withLocalePath("en", `concepts/${next.slug}`)}
+                    className={buttonVariants({ variant: "outline" })}
+                  >
+                    {next.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
-
-      <SectionDivider />
-
-      {articles.length > 0 && (
-        <section className="mb-10">
-          <h2 className="mb-4 text-xl font-semibold text-ink-heading">
-            Learn it in
-          </h2>
-          <ul className="!m-0 grid gap-4 !p-0 sm:grid-cols-2">
-            {articles.map((article) => (
-              <li key={article.slug} className="!m-0 before:!content-none">
-                <PostCard post={article} lang="en" />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {opens.length > 0 && (
-        <section>
-          <h2 className="mb-4 text-xl font-semibold text-ink-heading">
-            This opens up
-          </h2>
-          <ul className="!m-0 flex flex-wrap gap-3 !p-0">
-            {opens.map((next) => (
-              <li key={next.slug} className="!m-0 before:!content-none">
-                <Link
-                  href={withLocalePath("en", `concepts/${next.slug}`)}
-                  className={buttonVariants({ variant: "outline" })}
-                >
-                  {next.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </article>
   );
 }

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 interface FooterProps {
   lang: string;
   containerClassName?: string;
+  className?: string;
 }
 
 // Stable seed so the footer glyph band is identical on every render
@@ -17,7 +18,11 @@ const FOOTER_STRIP_SEED = BigInt(
   "0x8041f4a777ffb79cea43fae4fa7b435423b08041f4a777ffb79cea43fae4fa7b"
 );
 
-export async function Footer({ lang, containerClassName }: FooterProps) {
+export async function Footer({
+  lang,
+  containerClassName,
+  className,
+}: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   const dictionary = await getDictionary(lang);
@@ -32,7 +37,12 @@ export async function Footer({ lang, containerClassName }: FooterProps) {
   ];
 
   return (
-    <footer className="mt-24 border-t border-rule bg-[image:var(--grad-fade-up)]">
+    <footer
+      className={cn(
+        "mt-24 border-t border-rule bg-[image:var(--grad-fade-up)]",
+        className
+      )}
+    >
       <div
         className={cn(
           "mx-auto max-w-6xl px-4 py-12 md:px-6 lg:px-8",

@@ -18,6 +18,13 @@ vi.mock("@/lib/reads/use-reads", () => ({
   useAllReads: () => reads.current,
 }));
 
+// What Next says the address holds. On an in-app click it is ahead of
+// window.location, which changes only after the page has rendered.
+const address = vi.hoisted(() => ({ search: "" }));
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(address.search),
+}));
+
 function concept(
   slug: string,
   title: string,
@@ -63,6 +70,7 @@ function press(element: Element, move = 0, end: "up" | "cancel" = "up") {
 describe("ConceptMap", () => {
   beforeEach(() => {
     reads.current = [];
+    address.search = "";
     // Reduced motion: the layout settles at once.
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
   });
@@ -124,11 +132,33 @@ describe("ConceptMap", () => {
   });
 
   it("opens on the concept named in the address", () => {
-    window.history.replaceState(null, "", "/?concept=schnorr");
+    address.search = "concept=schnorr";
     render(<ConceptMap concepts={CONCEPTS} />);
     expect(
       panel().getByRole("heading", { name: "Schnorr protocol" })
     ).toBeInTheDocument();
+  });
+
+  it("offers a few of the articles that teach the selected concept", () => {
+    const taught = [
+      concept("groups", "Groups", {
+        taughtBy: ["a/one", "a/gone", "a/two", "a/three", "a/four"],
+      }),
+    ];
+    const articles = {
+      "a/one": "First",
+      "a/two": "Second",
+      "a/three": "Third",
+      "a/four": "Fourth",
+    };
+    render(<ConceptMap concepts={taught} articles={articles} />);
+    press(node("Groups"));
+    expect(panel().getByRole("link", { name: "First" })).toHaveAttribute(
+      "href",
+      "/en/blog/a/one"
+    );
+    expect(panel().getByRole("link", { name: "Third" })).toBeInTheDocument();
+    expect(panel().queryByRole("link", { name: "Fourth" })).toBeNull();
   });
 
   it("pinning is restored on remount", () => {
@@ -538,7 +568,8 @@ describe("ConceptMap", () => {
     const drop = panel().getByRole("button", { name: "Drop this goal" });
     // Below everything, the other goals included.
     expect(buttons.at(-1)).toBe(drop);
-    expect(drop).toHaveClass("bg-destructive", "mt-auto");
+    expect(drop).toHaveClass("bg-destructive");
+    expect(drop.parentElement).toHaveClass("mt-auto", "pt-8");
     expect(drop.querySelector("svg")).not.toBeNull();
   });
 

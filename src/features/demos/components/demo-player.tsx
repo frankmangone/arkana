@@ -4,8 +4,8 @@ import Link from "next/link";
 import { RotateCcw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArkanaStrip } from "@/components/arkana-strip";
+import { HeroBand } from "@/components/hero-band";
 import { Button } from "@/components/ui/button";
-import { SectionDivider } from "@/components/ui/section-divider";
 import { DEMOS } from "../registry";
 import { isQuestion, replay, type Entry } from "../replay";
 import type { Answer } from "../types";
@@ -108,34 +108,37 @@ export function DemoPlayer({ demo }: { demo: string }) {
 
   return (
     <div ref={top} className="text-[1.05rem] leading-relaxed text-ink-body">
-      <div className="mx-auto max-w-[40rem]">
-        <h1 className="text-4xl font-bold text-ink-heading">
-          {exercise.title}
-        </h1>
-        {/* The title's fingerprint, scaled to stay on one line. */}
-        <ArkanaStrip
-          content={exercise.title}
-          className="mb-9 items-center opacity-70 [&>canvas]:h-auto [&>canvas]:w-[6.25%]"
-        />
-        {exercise.story.map((line) => (
-          <p key={line} className="mb-4 [&_strong]:text-(--primary-900)">
-            <RichText text={line} />
-          </p>
-        ))}
-        {exercise.primer && (
-          <p className="mb-4">
-            {exercise.primer.lead}{" "}
-            <Link
-              href={exercise.primer.href}
-              className="text-primary-800 underline underline-offset-4"
-            >
-              {exercise.primer.label}
-            </Link>
-          </p>
-        )}
-      </div>
-      {/* The separator articles use between sections. */}
-      <SectionDivider />
+      <header className="mb-10">
+        <HeroBand color="var(--primary-800)">
+          <div className="mx-auto max-w-3xl px-4 pb-10 pt-12 md:px-6 md:pb-14 md:pt-16">
+            <h1 className="display-title mb-2 !text-[clamp(2.25rem,5vw,3.75rem)]">
+              {exercise.title}
+            </h1>
+            {/* The title's fingerprint, scaled to stay on one line. */}
+            <ArkanaStrip
+              content={exercise.title}
+              lineColor="#ffffff"
+              className="mb-9 !justify-start items-center [&>canvas]:h-auto [&>canvas]:w-[6.25%]"
+            />
+            {exercise.story.map((line) => (
+              <p key={line} className="mb-4 [&_strong]:text-(--primary-900)">
+                <RichText text={line} />
+              </p>
+            ))}
+            {exercise.primer && (
+              <p className="mb-4">
+                {exercise.primer.lead}{" "}
+                <Link
+                  href={exercise.primer.href}
+                  className="text-primary-800 underline underline-offset-4"
+                >
+                  {exercise.primer.label}
+                </Link>
+              </p>
+            )}
+          </div>
+        </HeroBand>
+      </header>
       {/* On wide screens the problem stays in view beside the turns. */}
       <div className="lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)] lg:items-start lg:gap-8">
         <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">

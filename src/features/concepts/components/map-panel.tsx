@@ -14,9 +14,12 @@ const list = "!m-0 space-y-1 !p-0";
 const item = "!m-0 !p-0 before:!content-none";
 const link =
   "cursor-pointer text-left text-sm text-ink-body transition-colors hover:text-primary-800";
+// The panel offers a way into reading; the concept's page has them all.
+const ARTICLES = 3;
 
 interface MapPanelProps {
   concepts: Concept[];
+  articles: Record<string, string>;
   learned: Set<string>;
   ready: string[];
   route: string[];
@@ -66,23 +69,28 @@ export function MapPanel(props: MapPanelProps) {
     );
 
   const others = goals.filter((slug) => slug !== goal);
+  // Each one is a row to switch to, with its own way out.
   const otherGoals = others.length > 0 && (
     <>
       <h3 className={subheading}>Other goals</h3>
-      <ul className={list}>
+      <ul className="!m-0 space-y-2 !p-0">
         {others.map((slug) => (
-          <li key={slug} className={`${item} flex items-center gap-2`}>
+          <li
+            key={slug}
+            className={`${item} flex items-stretch overflow-hidden rounded-md border border-rule`}
+          >
             <button
               type="button"
-              className={`${link} mr-auto`}
+              className={`${link} flex flex-1 items-center gap-2 px-3 py-2 hover:bg-surface-raised`}
               onClick={() => props.onGoal(slug)}
             >
+              <Flag aria-hidden className="size-3.5 shrink-0 text-ink-faint" />
               {title(slug)}
             </button>
             <button
               type="button"
               aria-label={`Drop the goal ${title(slug)}`}
-              className="cursor-pointer text-ink-faint hover:text-ink-heading"
+              className="cursor-pointer border-l border-rule px-3 text-ink-faint transition-colors hover:bg-surface-raised hover:text-ink-heading"
               onClick={() => props.onDropGoal(slug)}
             >
               <X className="size-4" />
@@ -101,6 +109,9 @@ export function MapPanel(props: MapPanelProps) {
     const kinds = concepts
       .filter((other) => other.kindOf === concept.slug)
       .map((other) => other.slug);
+    const taught = concept.taughtBy
+      .filter((path) => props.articles[path])
+      .slice(0, ARTICLES);
     const state = learned.has(concept.slug)
       ? "Learned"
       : ready.includes(concept.slug)
@@ -162,6 +173,23 @@ export function MapPanel(props: MapPanelProps) {
             </Button>
           )}
         </div>
+        {taught.length > 0 && (
+          <>
+            <h3 className={subheading}>Learn it in</h3>
+            <ul className={list}>
+              {taught.map((path) => (
+                <li key={path} className={item}>
+                  <Link
+                    href={withLocalePath("en", `blog/${path}`)}
+                    className={link}
+                  >
+                    {props.articles[path]}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         <h3 className={subheading}>You need first</h3>
         {linkList(concept.requires)}
         <h3 className={subheading}>This opens up</h3>
@@ -223,14 +251,17 @@ export function MapPanel(props: MapPanelProps) {
           </ol>
         )}
         {otherGoals}
-        <Button
-          variant="destructive"
-          className="mb-2 mt-auto w-full"
-          onClick={() => props.onDropGoal(goal)}
-        >
-          <Trash2 aria-hidden="true" />
-          Drop this goal
-        </Button>
+        {/* At the foot of the panel, and never against what is above it. */}
+        <div className="mt-auto pb-2 pt-8">
+          <Button
+            variant="destructive"
+            className="w-full"
+            onClick={() => props.onDropGoal(goal)}
+          >
+            <Trash2 aria-hidden="true" />
+            Drop this goal
+          </Button>
+        </div>
       </div>
     );
   }
