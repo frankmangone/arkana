@@ -452,7 +452,6 @@ function LoadedMap({
               toGoal && {
                 members,
                 links: toGoal.links,
-                vertical: narrow,
               }
             }
             view={view}

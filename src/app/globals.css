@@ -930,6 +930,22 @@ h6[id] {
   scroll-margin-top: 88px; /* Matches the sticky h-16 navbar + breathing room */
 }
 
+/* Below md an article also has its actions bar stuck under the navbar. */
+@media (max-width: 767.98px) {
+  [data-post-body] :is(h1, h2, h3, h4, h5, h6)[id] {
+    scroll-margin-top: 144px;
+  }
+}
+
+/* iOS zooms the page into a focused field whose text is under 16px. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
 /* Optional: highlight the section that's being linked to. Not the homepage
    reading lists: the hero button scrolls there, and the flash only distracts */
 :target:not(#reading-lists) {

@@ -14,7 +14,7 @@ import { labelSpot } from "@/lib/concepts/label-spot";
 import type { PathLink } from "@/lib/concepts/path-layout";
 import type { Area, Concept } from "@/lib/concepts/types";
 import { MapContours } from "./map-contours";
-import { nameDepth, pathLine, wrapName } from "./path-drawing";
+import { pathLine, wrapName } from "./path-drawing";
 
 export interface View {
   x: number;
@@ -85,7 +85,6 @@ interface MapCanvasProps {
   path: {
     members: Set<string>;
     links: PathLink[];
-    vertical: boolean;
   } | null;
   /** Concepts to keep bright; everything else fades. Null keeps all bright. */
   focus: Set<string> | null;
@@ -393,14 +392,7 @@ export function MapCanvas(props: MapCanvasProps) {
           const lit = !selected || from === selected || to === selected;
           const strong = lit && selected !== null;
           const colour = arrowColour(from, to);
-          // Running downwards, an arrow would cross the name it leaves.
-          const start = path.vertical
-            ? {
-                x: points[from].x,
-                y: points[from].y + nameDepth(lines(from).length) * scale,
-              }
-            : points[from];
-          const { d, head } = pathLine(start, points[to]);
+          const { d, head } = pathLine(points[from], points[to]);
           return (
             <g key={`${from}>${to}`} opacity={lit ? 1 : 0.14}>
               <path
