@@ -3,9 +3,6 @@ import type { Point } from "@/lib/concepts/layout";
 
 const LINE_LENGTH = 16;
 
-/** How far under a concept's centre its name ends, before scaling. */
-export const nameDepth = (lines: number) => 38 + (lines - 1) * 16;
-
 /** A name broken at spaces, so that it fits between two columns. */
 export function wrapName(name: string): string[] {
   return name.split(" ").reduce<string[]>((lines, word) => {

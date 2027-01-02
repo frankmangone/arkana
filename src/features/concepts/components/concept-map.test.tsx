@@ -572,7 +572,7 @@ describe("ConceptMap", () => {
     }
   });
 
-  it("on a phone, starts each arrow below the name it leaves", () => {
+  it("on a phone, starts each arrow at the concept it leaves", () => {
     vi.stubGlobal("innerWidth", 390);
     const { container } = render(<ConceptMap concepts={CONCEPTS} />);
     chooseGoal("schnorr");
@@ -581,7 +581,7 @@ describe("ConceptMap", () => {
       .querySelector("path[data-link]")!
       .getAttribute("d")!
       .match(/^M(\S+) (\S+?)L/)!;
-    expect(Number(start[2])).toBeGreaterThan(spot("Groups").y + 30);
+    expect(Number(start[2])).toBeCloseTo(spot("Groups").y);
   });
 
   it("has its controls on the map, with no goal menu", () => {

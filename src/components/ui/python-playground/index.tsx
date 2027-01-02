@@ -19,8 +19,10 @@ interface OutputChunk {
   text: string;
 }
 
+// 16px on touch screens, as every field there (globals.css): the textarea and
+// the highlighted code under it must match.
 const TEXT_STYLE =
-  "font-mono text-[13px] leading-6 whitespace-pre [tab-size:4]";
+  "font-mono text-[13px] pointer-coarse:text-base leading-6 whitespace-pre [tab-size:4]";
 
 /**
  * Editable, runnable Python cell. All cells on a page share one interpreter,
