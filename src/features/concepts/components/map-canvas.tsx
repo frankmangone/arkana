@@ -1,6 +1,6 @@
 "use client";
 
-// The drawing: topic glows, links and concepts, plus dragging, panning and zoom.
+// The drawing: topic contours, links and concepts, plus dragging, panning and zoom.
 import {
   useEffect,
   useRef,
@@ -9,8 +9,10 @@ import {
 } from "react";
 import { Pin } from "lucide-react";
 import { AREAS, type Point } from "@/lib/concepts/layout";
+import { labelSpot } from "@/lib/concepts/label-spot";
 import type { PathLink } from "@/lib/concepts/path-layout";
 import type { Area, Concept } from "@/lib/concepts/types";
+import { MapContours } from "./map-contours";
 import { nameDepth, pathLine, wrapName } from "./path-drawing";
 
 export interface View {
@@ -25,25 +27,14 @@ const DRAG_THRESHOLD = 5;
 
 const diamond = (r: number) => `M0 ${-r}L${r} 0L0 ${r}L${-r} 0Z`;
 
-// An area's name sits above its concepts, and moves up while it would cover one,
-// or another area's name.
-function labelSpot(
-  members: Point[],
-  all: Point[],
-  width: number,
-  scale: number,
-  labels: Point[]
-): Point {
-  const x = members.reduce((sum, p) => sum + p.x, 0) / members.length;
-  let y = Math.min(...members.map((p) => p.y)) - 44 * scale;
-  const covers = (p: Point) =>
-    Math.abs(p.x - x) < (width / 2 + 50) * scale &&
-    p.y + 36 * scale > y - 22 * scale &&
-    p.y - 22 * scale < y + 6 * scale;
-  const crowds = (p: Point) =>
-    Math.abs(p.x - x) < 160 * scale && Math.abs(p.y - y) < 24 * scale;
-  while (all.some(covers) || labels.some(crowds)) y -= 12;
-  return { x, y };
+// How near two concepts of an area must be to count as crowded together.
+const HEART = 160;
+
+/** The concepts around where an area is most crowded: the top of its hill. */
+function heart(members: Point[]): Point[] {
+  const near = (a: Point) =>
+    members.filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < HEART);
+  return members.map(near).reduce((a, b) => (b.length > a.length ? b : a));
 }
 
 interface MapCanvasProps {
@@ -51,6 +42,8 @@ interface MapCanvasProps {
   concepts: Concept[];
   points: Record<string, Point>;
   view: View;
+  /** Draw the contour lines under the map. */
+  contours: boolean;
   visible: Set<string>;
   learned: Set<string>;
   ready: Set<string>;
@@ -174,10 +167,14 @@ export function MapCanvas(props: MapCanvasProps) {
   };
 
   const shown = concepts.filter((concept) => visible.has(concept.slug));
+  // Learned links are darkened: a whole map of them at full strength glares.
+  // Those of the concept being looked at stay bright.
   const arrowColour = (from: string, to: string) =>
-    learned.has(from) && learned.has(to)
-      ? "var(--primary-700)"
-      : "var(--ink-faint)";
+    !(learned.has(from) && learned.has(to))
+      ? "var(--ink-faint)"
+      : from === selected || to === selected
+        ? "var(--primary-700)"
+        : "color-mix(in srgb, var(--primary-700) 55%, var(--surface-page))";
   const lines = (slug: string) =>
     wrapName(concepts.find((concept) => concept.slug === slug)!.title);
   const byArea = new Map<Area, Point[]>();
@@ -224,16 +221,26 @@ export function MapCanvas(props: MapCanvasProps) {
       }}
     >
       <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
+        {props.contours && (
+          <g className="pointer-events-none" opacity={path ? 0.35 : 1}>
+            <MapContours
+              ground={[...byArea]
+                .map(
+                  ([area, members]) =>
+                    `${area}:${members.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`).join(" ")}`
+                )
+                .join(";")}
+            />
+          </g>
+        )}
         {[...byArea].map(([area, members]) => {
           const { label, hue } = AREAS[area];
-          const cx = members.reduce((sum, p) => sum + p.x, 0) / members.length;
-          const cy = members.reduce((sum, p) => sum + p.y, 0) / members.length;
           const spot = labelSpot(
-            members,
+            heart(members),
             everyPoint,
+            areaLabels,
             label.length * 12,
-            scale,
-            areaLabels
+            scale
           );
           areaLabels.push(spot);
           return (
@@ -242,17 +249,6 @@ export function MapCanvas(props: MapCanvasProps) {
               className="pointer-events-none"
               opacity={path ? 0.35 : 1}
             >
-              <radialGradient id={`glow-${area}`}>
-                <stop offset="0" stopColor={hue} stopOpacity={0.2} />
-                <stop offset="1" stopColor={hue} stopOpacity={0} />
-              </radialGradient>
-              <ellipse
-                cx={cx}
-                cy={cy}
-                rx={Math.max(...members.map((p) => Math.abs(p.x - cx))) + 110}
-                ry={Math.max(...members.map((p) => Math.abs(p.y - cy))) + 95}
-                fill={`url(#glow-${area})`}
-              />
               <text
                 x={spot.x}
                 y={spot.y}
@@ -276,7 +272,10 @@ export function MapCanvas(props: MapCanvasProps) {
           const colour = arrowColour(from, to);
           const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
           return (
-            <g key={`${from}>${to}`} opacity={lit ? (path && !focus ? 0.12 : 1) : 0.08}>
+            <g
+              key={`${from}>${to}`}
+              opacity={lit ? (path && !focus ? 0.12 : 1) : 0.08}
+            >
               <line
                 data-link={`${from}>${to}`}
                 x1={a.x}

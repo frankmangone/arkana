@@ -143,6 +143,7 @@ function LoadedMap({
     saved.hidden.filter((slug) => !arrival.around.includes(slug))
   );
   const [showAll, setShowAll] = useState(false);
+  const [contours, setContours] = useState(saved.contours);
   const [view, setView] = useState<View>({ x: 0, y: 0, k: 1 });
   const [narrow, setNarrow] = useState(isNarrow);
   const [panelOpen, setPanelOpen] = useState(true);
@@ -199,8 +200,8 @@ function LoadedMap({
 
   // Also marks the map as opened, which reveals it elsewhere on the site.
   useEffect(() => {
-    writeMapState({ pins, goals, revealed, hidden });
-  }, [pins, goals, revealed, hidden]);
+    writeMapState({ pins, goals, revealed, hidden, contours });
+  }, [pins, goals, revealed, hidden, contours]);
 
   const centre = (slug: string) => {
     const rect = svgRef.current?.getBoundingClientRect();
@@ -407,6 +408,8 @@ function LoadedMap({
           <MapToolbar
             concepts={concepts}
             showAll={showAll}
+            contours={contours}
+            onContours={() => setContours(!contours)}
             panelOpen={panelOpen}
             onFound={open}
             onShowAll={() => setShowAll(!showAll)}
@@ -435,6 +438,7 @@ function LoadedMap({
           </p>
           <MapCanvas
             svgRef={svgRef}
+            contours={contours}
             concepts={concepts}
             points={points}
             path={

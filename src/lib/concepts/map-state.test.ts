@@ -8,7 +8,7 @@ import {
 } from "./map-state";
 
 const KNOWN = new Set(["a", "b"]);
-const EMPTY = { pins: {}, goals: [], revealed: [], hidden: [] };
+const EMPTY = { pins: {}, goals: [], revealed: [], hidden: [], contours: true };
 
 describe("saved map state", () => {
   afterEach(() => {
@@ -23,6 +23,7 @@ describe("saved map state", () => {
       goals: ["b"],
       revealed: ["a"],
       hidden: ["b"],
+      contours: true,
     };
     writeMapState(state);
     expect(readMapState(KNOWN)).toEqual(state);
@@ -48,6 +49,7 @@ describe("saved map state", () => {
       goals: ["a"],
       revealed: ["b"],
       hidden: [],
+      contours: true,
     });
   });
 
