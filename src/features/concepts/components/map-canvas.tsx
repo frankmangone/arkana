@@ -4,6 +4,7 @@
 import {
   useEffect,
   useRef,
+  useState,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from "react";
@@ -24,6 +25,10 @@ export interface View {
 export const MIN_ZOOM = 0.25;
 export const MAX_ZOOM = 2.5;
 const DRAG_THRESHOLD = 5;
+// A finger on a concept pans, unless it rests there first. It is never quite
+// still, so it is given more room than a mouse.
+const HOLD_MS = 300;
+const TOUCH_SLOP = 10;
 
 const diamond = (r: number) => `M0 ${-r}L${r} 0L0 ${r}L${-r} 0Z`;
 
@@ -116,6 +121,10 @@ export function MapCanvas(props: MapCanvasProps) {
   useEffect(() => {
     latest.current = props;
   });
+  const holding = useRef<number | undefined>(undefined);
+  // The concept a held finger has picked up.
+  const [lifted, setLifted] = useState<string | null>(null);
+  useEffect(() => () => window.clearTimeout(holding.current), []);
 
   // Added by hand: React's wheel listener cannot stop the page scrolling.
   useEffect(() => {
@@ -136,6 +145,8 @@ export function MapCanvas(props: MapCanvasProps) {
   }, [svgRef]);
 
   const end = (clicked: boolean) => {
+    window.clearTimeout(holding.current);
+    setLifted(null);
     const current = drag.current;
     if (!current) return;
     drag.current = null;
@@ -171,7 +182,8 @@ export function MapCanvas(props: MapCanvasProps) {
       }
     }
     const slug = slugAt(event.target);
-    // On touch a finger pans, even when it starts on a concept.
+    // On touch a finger pans, even when it starts on a concept, until it has
+    // rested there.
     const movesNode = slug !== null && event.pointerType !== "touch";
     drag.current = {
       slug,
@@ -181,6 +193,16 @@ export function MapCanvas(props: MapCanvasProps) {
       origin: movesNode ? { ...points[slug] } : { x: view.x, y: view.y },
     };
     if (movesNode) props.onHold(slug);
+    else if (slug) {
+      holding.current = window.setTimeout(() => {
+        const current = drag.current;
+        if (!current || current.moved) return;
+        current.movesNode = true;
+        current.origin = { ...latest.current.points[slug] };
+        latest.current.onHold(slug);
+        setLifted(slug);
+      }, HOLD_MS);
+    }
   };
 
   const move = (event: ReactPointerEvent) => {
@@ -204,8 +226,13 @@ export function MapCanvas(props: MapCanvasProps) {
     const dx = event.clientX - current.start.x;
     const dy = event.clientY - current.start.y;
     if (!current.moved) {
-      if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+      const slop =
+        event.pointerType === "touch" && current.slug
+          ? TOUCH_SLOP
+          : DRAG_THRESHOLD;
+      if (Math.hypot(dx, dy) < slop) return;
       current.moved = true;
+      window.clearTimeout(holding.current);
       // Only once dragging, so that a click still reaches the concept.
       svgRef.current?.setPointerCapture?.(event.pointerId);
     }
@@ -267,7 +294,9 @@ export function MapCanvas(props: MapCanvasProps) {
     <svg
       ref={svgRef}
       aria-label="Concept map"
-      className="h-full w-full cursor-grab touch-none select-none [-webkit-tap-highlight-color:transparent]"
+      className="h-full w-full cursor-grab touch-none select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]"
+      // A held finger is a lift here, not a request for a menu.
+      onContextMenu={(event) => event.preventDefault()}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={(event) => lift(event.pointerId, true)}
@@ -401,6 +430,8 @@ export function MapCanvas(props: MapCanvasProps) {
           const pinned = onPath(slug) || Boolean(pins[slug]);
           // Gold is the goal, purple is what is yours or within reach.
           const colour = aim ? "var(--goal)" : "var(--primary-700)";
+          // Grown while held, to show from under the finger.
+          const up = slug === lifted;
           const state = done
             ? "learned"
             : next
@@ -413,7 +444,7 @@ export function MapCanvas(props: MapCanvasProps) {
               role="button"
               tabIndex={0}
               aria-label={`${title}, ${state}${aim ? ", your goal" : ""}${far ? ", somewhere to head to" : ""}${pinned ? ", pinned" : ""}`}
-              transform={`translate(${points[slug].x} ${points[slug].y}) scale(${scale})`}
+              transform={`translate(${points[slug].x} ${points[slug].y}) scale(${up ? scale * 1.6 : scale})`}
               opacity={
                 focus && !focus.has(slug)
                   ? 0.14
@@ -440,7 +471,9 @@ export function MapCanvas(props: MapCanvasProps) {
                 fill="none"
                 stroke="var(--primary-850)"
                 strokeWidth={2}
-                className="opacity-0 group-focus-visible:opacity-100"
+                className={
+                  up ? undefined : "opacity-0 group-focus-visible:opacity-100"
+                }
               />
               {(active || aim) && (
                 <path

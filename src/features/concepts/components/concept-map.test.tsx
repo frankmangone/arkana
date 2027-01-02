@@ -264,6 +264,57 @@ describe("ConceptMap", () => {
     expect(viewed().x - start.x).toBeCloseTo(100);
   });
 
+  const holding = (test: () => void) => () => {
+    vi.useFakeTimers();
+    try {
+      test();
+    } finally {
+      vi.useRealTimers();
+    }
+  };
+  const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
+  const at = (title: string) => node(title).getAttribute("transform");
+
+  it(
+    "moves a concept by touch after it is held",
+    holding(() => {
+      render(<ConceptMap concepts={CONCEPTS} />);
+      const map = screen.getByLabelText("Concept map");
+      const before = { view: viewed(), node: at("Groups") };
+      fireEvent.pointerDown(node("Groups"), finger(1, 100));
+      // A finger is never quite still.
+      fireEvent.pointerMove(node("Groups"), finger(1, 107));
+      wait(400);
+      fireEvent.pointerMove(map, finger(1, 180));
+      expect(at("Groups")).not.toBe(before.node);
+      expect(viewed()).toEqual(before.view);
+      fireEvent.pointerUp(map, finger(1, 180));
+    })
+  );
+
+  it(
+    "pans on a swipe from a concept, and zooms on a second finger, without lifting it",
+    holding(() => {
+      render(<ConceptMap concepts={CONCEPTS} />);
+      const map = screen.getByLabelText("Concept map");
+      const start = viewed();
+      const where = at("Groups");
+      fireEvent.pointerDown(node("Groups"), finger(1, 100));
+      fireEvent.pointerMove(node("Groups"), finger(1, 140));
+      wait(400);
+      fireEvent.pointerMove(map, finger(1, 200));
+      expect(viewed().x - start.x).toBeCloseTo(100);
+      expect(at("Groups")).toBe(where);
+      fireEvent.pointerUp(map, finger(1, 200));
+
+      fireEvent.pointerDown(node("Groups"), finger(1, 100));
+      fireEvent.pointerDown(map, finger(2, 200));
+      wait(400);
+      fireEvent.pointerMove(map, finger(2, 250));
+      expect(at("Groups")).toBe(where);
+    })
+  );
+
   const shown = (title: string) =>
     screen.queryByRole("button", { name: new RegExp(`^${title},`) }) !== null;
   const closePanel = () => fireEvent.keyDown(window, { key: "Escape" });
@@ -315,6 +366,8 @@ describe("ConceptMap", () => {
   // A goal is picked from the concept's own panel.
   const chooseGoal = (slug: string) => {
     search(CONCEPTS.find((candidate) => candidate.slug === slug)!.title);
+    const shut = screen.queryByRole("button", { name: /^Show panel/ });
+    if (shut) fireEvent.click(shut);
     fireEvent.click(
       panel().getByRole("button", { name: "Make this my goal" })
     );
@@ -537,7 +590,7 @@ describe("ConceptMap", () => {
       screen.queryByRole("combobox", { name: "Choose a goal" })
     ).not.toBeInTheDocument();
     const corner = screen.getByRole("toolbar", { name: "Map controls" });
-    for (const name of ["Show all", "Reset layout", "Hide panel"]) {
+    for (const name of ["Show all", "Reset layout"]) {
       expect(
         within(corner).getByRole("button", { name })
       ).toBeInTheDocument();
@@ -670,20 +723,50 @@ describe("ConceptMap", () => {
     expect(unpin()).not.toBeInTheDocument();
   });
 
-  it("puts the side panel away, and brings it back for a concept", () => {
+  const toggle = (name: string | RegExp) =>
+    fireEvent.click(panel().getByRole("button", { name }));
+  const showing = (heading: string) =>
+    panel().queryByRole("heading", { name: heading }) !== null;
+
+  it("puts the side panel away from its own edge, and brings it back for a concept", () => {
     render(<ConceptMap concepts={CONCEPTS} />);
-    const aside = () => screen.queryByRole("complementary");
-    const toggle = (name: string) =>
-      fireEvent.click(screen.getByRole("button", { name }));
+    expect(showing("What next?")).toBe(true);
     toggle("Hide panel");
-    expect(aside()).not.toBeInTheDocument();
-    toggle("Show panel");
-    expect(aside()).toBeInTheDocument();
+    expect(showing("What next?")).toBe(false);
+    toggle(/^Show panel/);
+    expect(showing("What next?")).toBe(true);
     toggle("Hide panel");
     press(node("Groups"));
+    expect(showing("Groups")).toBe(true);
+  });
+
+  it("on a phone, waits at the foot of the map until opened", () => {
+    vi.stubGlobal("innerWidth", 390);
+    render(<ConceptMap concepts={CONCEPTS} />);
+    const bar = () => panel().getByRole("button", { name: /panel/ });
+    expect(bar()).toHaveTextContent("What next?");
+    expect(bar()).toHaveAttribute("aria-expanded", "false");
+    expect(showing("What next?")).toBe(false);
+
+    // Looking around the map is not covered over: the bar says what is picked.
+    press(node("Groups"));
+    expect(showing("Groups")).toBe(false);
+    expect(bar()).toHaveTextContent("Groups");
+
+    toggle("Show panel: Groups");
+    expect(showing("Groups")).toBe(true);
+    expect(bar()).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("on a phone, gets out of the way of a newly chosen path", () => {
+    vi.stubGlobal("innerWidth", 390);
+    render(<ConceptMap concepts={CONCEPTS} />);
+    press(node("Schnorr protocol"));
+    toggle(/^Show panel/);
+    toggle("Make this my goal");
     expect(
-      panel().getByRole("heading", { name: "Groups" })
-    ).toBeInTheDocument();
+      panel().getByRole("button", { name: /^Show panel/ })
+    ).toHaveTextContent("Route to Schnorr protocol");
   });
 
   it("showing all keeps the path on top", () => {
