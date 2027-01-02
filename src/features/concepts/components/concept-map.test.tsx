@@ -1,15 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  within,
-} from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { initialLayout, type Point } from "@/lib/concepts/layout";
 import { MAP_STATE_KEY } from "@/lib/concepts/map-state";
 import type { Concept } from "@/lib/concepts/types";
-import { ConceptMap } from "./concept-map";
+import { ConceptMap as PlacedMap } from "./concept-map";
 
 const reads = vi.hoisted(() => ({
   current: [] as { path: string }[] | undefined,
@@ -44,6 +39,19 @@ function concept(
   };
 }
 
+/** The map, placed as the page places it unless told otherwise. */
+function ConceptMap({
+  concepts,
+  start = initialLayout(concepts),
+  articles,
+}: {
+  concepts: Concept[];
+  start?: Record<string, Point>;
+  articles?: Record<string, string>;
+}) {
+  return <PlacedMap concepts={concepts} start={start} articles={articles} />;
+}
+
 const CONCEPTS = [
   concept("groups", "Groups", { area: "mathematics" }),
   concept("dlog", "Discrete logarithm", {
@@ -64,7 +72,10 @@ function press(element: Element, move = 0, end: "up" | "cancel" = "up") {
   const at = (x: number) => ({ clientX: x, clientY: 10, pointerId: 1 });
   fireEvent.pointerDown(element, at(10));
   if (move) fireEvent.pointerMove(element, at(10 + move));
-  fireEvent[end === "up" ? "pointerUp" : "pointerCancel"](element, at(10 + move));
+  fireEvent[end === "up" ? "pointerUp" : "pointerCancel"](
+    element,
+    at(10 + move)
+  );
 }
 
 describe("ConceptMap", () => {
@@ -188,9 +199,10 @@ describe("ConceptMap", () => {
     render(<ConceptMap concepts={CONCEPTS} />);
     expect(node("Groups")).toHaveAttribute("transform", where);
     press(node("Groups"));
-    expect(
-      panel().getByRole("button", { name: "Pinned" })
-    ).toHaveAttribute("aria-pressed", "true");
+    expect(panel().getByRole("button", { name: "Pinned" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
   });
 
   it("a drag does not select", () => {
@@ -368,9 +380,7 @@ describe("ConceptMap", () => {
     search(CONCEPTS.find((candidate) => candidate.slug === slug)!.title);
     const shut = screen.queryByRole("button", { name: /^Show panel/ });
     if (shut) fireEvent.click(shut);
-    fireEvent.click(
-      panel().getByRole("button", { name: "Make this my goal" })
-    );
+    fireEvent.click(panel().getByRole("button", { name: "Make this my goal" }));
     closePanel();
   };
   const spot = (title: string) => {
@@ -392,7 +402,9 @@ describe("ConceptMap", () => {
     // Many steps can be taken in any order, so the map numbers none.
     expect(node("Schnorr protocol")).not.toHaveTextContent(/\d/);
     // Long names take two lines, to fit between the columns.
-    expect(node("Discrete logarithm").querySelectorAll("tspan")).toHaveLength(2);
+    expect(node("Discrete logarithm").querySelectorAll("tspan")).toHaveLength(
+      2
+    );
   });
 
   const where = (title: string) => node(title).getAttribute("transform");
@@ -407,9 +419,7 @@ describe("ConceptMap", () => {
     search("Schnorr protocol");
     closePanel();
     press(node("Schnorr protocol"));
-    fireEvent.click(
-      panel().getByRole("button", { name: "Make this my goal" })
-    );
+    fireEvent.click(panel().getByRole("button", { name: "Make this my goal" }));
     closePanel();
     expect(node("Rings")).toHaveAttribute("opacity", "0.18");
     expect(node("Groups")).toHaveAttribute("opacity", "1");
@@ -423,9 +433,7 @@ describe("ConceptMap", () => {
   const frames = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
   const goTo = (title: string) => {
     press(node(title));
-    fireEvent.click(
-      panel().getByRole("button", { name: "Make this my goal" })
-    );
+    fireEvent.click(panel().getByRole("button", { name: "Make this my goal" }));
     closePanel();
   };
   const dropIt = () =>
@@ -590,10 +598,8 @@ describe("ConceptMap", () => {
       screen.queryByRole("combobox", { name: "Choose a goal" })
     ).not.toBeInTheDocument();
     const corner = screen.getByRole("toolbar", { name: "Map controls" });
-    for (const name of ["Show all", "Reset layout"]) {
-      expect(
-        within(corner).getByRole("button", { name })
-      ).toBeInTheDocument();
+    for (const name of ["Contours", "Reset layout"]) {
+      expect(within(corner).getByRole("button", { name })).toBeInTheDocument();
     }
     expect(
       within(corner).getByRole("combobox", { name: "Search a concept" })
@@ -625,9 +631,7 @@ describe("ConceptMap", () => {
     reads.current = [{ path: "series/groups" }, { path: "series/dlog" }];
     const { container } = render(<ConceptMap concepts={CONCEPTS} />);
     const colour = (link: string) =>
-      container
-        .querySelector(`[data-link="${link}"]`)!
-        .getAttribute("stroke");
+      container.querySelector(`[data-link="${link}"]`)!.getAttribute("stroke");
     const expectColours = () => {
       // Darkened, so that a map with everything learned does not glare.
       expect(colour("groups>dlog")).toContain("color-mix");
@@ -769,12 +773,19 @@ describe("ConceptMap", () => {
     ).toHaveTextContent("Route to Schnorr protocol");
   });
 
-  it("showing all keeps the path on top", () => {
-    render(<ConceptMap concepts={CONCEPTS} />);
-    chooseGoal("schnorr");
-    const held = node("Groups").getAttribute("transform");
-    fireEvent.click(screen.getByRole("button", { name: "Show all" }));
-    expect(node("Groups")).toHaveAttribute("transform", held);
+  it("starts from the places it is given", () => {
+    const at = (x: number) =>
+      Object.fromEntries(CONCEPTS.map(({ slug }, i) => [slug, { x, y: i }]));
+    const where = (x: number) => {
+      const { unmount } = render(
+        <ConceptMap concepts={CONCEPTS} start={at(x)} />
+      );
+      const transform = node("Groups").getAttribute("transform")!;
+      unmount();
+      window.localStorage.clear();
+      return Number(transform.match(/translate\((-?[\d.]+)/)![1]);
+    };
+    expect(where(3000)).toBeGreaterThan(where(-3000));
   });
 
   it("selects from the keyboard, and Escape closes", () => {

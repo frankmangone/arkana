@@ -41,7 +41,6 @@ const NOTHING = {
   hidden: [],
   goal: null,
   selected: null,
-  showAll: false,
 };
 
 describe("concept progress and routes", () => {
@@ -107,7 +106,6 @@ describe("concept progress and routes", () => {
     expect([...withGoal].sort()).toEqual(["base", "left", "right", "top"]);
     const pinned = visibleSet(CONCEPTS, { ...NOTHING, pins: ["farther", "x"] });
     expect([...pinned].sort()).toEqual(["base", "farther"]);
-    expect(visibleSet(CONCEPTS, { ...NOTHING, showAll: true }).size).toBe(7);
   });
 
   it("keeps what was explored and leaves out what was hidden", () => {
@@ -116,7 +114,5 @@ describe("concept progress and routes", () => {
     // The concept being looked at is never hidden.
     const looking = visibleSet(CONCEPTS, { ...explored, selected: "base" });
     expect(looking.has("base")).toBe(true);
-    const all = visibleSet(CONCEPTS, { ...explored, showAll: true });
-    expect(all.size).toBe(7);
   });
 });

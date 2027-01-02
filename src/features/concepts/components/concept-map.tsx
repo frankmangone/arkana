@@ -42,11 +42,17 @@ const BAR = 56;
 
 interface ConceptMapProps {
   concepts: Concept[];
+  /** Where every concept sits on the map. */
+  start: Record<string, Point>;
   /** Titles of the articles that teach the concepts, by path. */
   articles?: Record<string, string>;
 }
 
-export function ConceptMap({ concepts, articles = {} }: ConceptMapProps) {
+export function ConceptMap({
+  concepts,
+  start,
+  articles = {},
+}: ConceptMapProps) {
   const reads = useAllReads();
   // Saved pins and goals live in the browser, so the map is drawn only there.
   const inBrowser = useSyncExternalStore(
@@ -77,6 +83,7 @@ export function ConceptMap({ concepts, articles = {} }: ConceptMapProps) {
   return (
     <LoadedMap
       concepts={concepts}
+      start={start}
       articles={articles}
       readPaths={reads.map((read) => read.path)}
     />
@@ -117,10 +124,12 @@ function requestedConcept(
 
 function LoadedMap({
   concepts,
+  start,
   articles,
   readPaths,
 }: {
   concepts: Concept[];
+  start: Record<string, Point>;
   articles: Record<string, string>;
   readPaths: string[];
 }) {
@@ -145,7 +154,6 @@ function LoadedMap({
   const [hidden, setHidden] = useState(() =>
     saved.hidden.filter((slug) => !arrival.around.includes(slug))
   );
-  const [showAll, setShowAll] = useState(false);
   const [contours, setContours] = useState(saved.contours);
   const [view, setView] = useState<View>({ x: 0, y: 0, k: 1 });
   const [narrow, setNarrow] = useState(isNarrow);
@@ -165,17 +173,14 @@ function LoadedMap({
     hidden,
     goal: null,
     selected,
-    showAll,
   });
   const members = new Set(toGoal?.order);
   // A few far ends show where the map can take you.
   const faint = new Set(
-    showAll
-      ? []
-      : destinations(concepts, DESTINATIONS).filter(
-          (slug) =>
-            !explored.has(slug) && !members.has(slug) && !hidden.includes(slug)
-        )
+    destinations(concepts, DESTINATIONS).filter(
+      (slug) =>
+        !explored.has(slug) && !members.has(slug) && !hidden.includes(slug)
+    )
   );
   const visible = new Set([...explored, ...faint, ...members]);
   const focus = selected ? neighbourhood(concepts, selected) : null;
@@ -190,6 +195,7 @@ function LoadedMap({
   // Destinations take no part: they would push the rest out of the frame.
   const layout = useForceLayout(
     concepts,
+    start,
     pins,
     new Set([...explored, ...members]),
     held.points
@@ -232,7 +238,7 @@ function LoadedMap({
     const under = narrow ? CONTROLS.narrow : CONTROLS.wide;
     const height = rect.height - under - (narrow ? BAR : 0);
     // A path running downwards fills the width, and is read by panning.
-    const downwards = toGoal !== null && narrow && !showAll;
+    const downwards = toGoal !== null && narrow;
     const k = Math.max(
       MIN_ZOOM,
       Math.min(
@@ -248,7 +254,7 @@ function LoadedMap({
     });
   };
 
-  // The view eases to a new goal or filter, and otherwise is simply set.
+  // The view eases to a new goal or a reset, and otherwise is simply set.
   const gliding = useRef(0);
   const framedFor = useRef<string | null>(null);
   const look = (to: View) => {
@@ -256,7 +262,7 @@ function LoadedMap({
     setView(to);
   };
   const show = (to: View) => {
-    const framing = `${goal}|${showAll}|${resets}`;
+    const framing = `${goal}|${resets}`;
     const ease =
       framedFor.current !== null &&
       framedFor.current !== framing &&
@@ -282,21 +288,21 @@ function LoadedMap({
 
   // Beside the map the panel takes room from it; over it, it does not.
   const beside = !narrow && panelOpen;
-  // Frames the map on arrival, and again when the goal, the filter, the view or
-  // the width changes. Selecting and dragging leave the view alone.
+  // Frames the map on arrival, and again when the goal, the view or the width
+  // changes. Selecting and dragging leave the view alone.
   const frame = useRef(() => {});
   useLayoutEffect(() => {
     frame.current = () => {
       // Arriving on a concept off the path frames what surrounds it.
-      const around = selected && !showAll && !members.has(selected);
+      const around = selected && !members.has(selected);
       if (around) fit(neighbourhood(concepts, selected));
-      else if (toGoal && !showAll) fit(members);
+      else if (toGoal) fit(members);
       else fit(visible);
     };
   });
   useLayoutEffect(() => {
     frame.current();
-  }, [goal, showAll, narrow, beside, resets]);
+  }, [goal, narrow, beside, resets]);
   useEffect(() => {
     let width = window.innerWidth;
     const resized = () => {
@@ -416,11 +422,9 @@ function LoadedMap({
         <div className="relative min-h-0">
           <MapToolbar
             concepts={concepts}
-            showAll={showAll}
             contours={contours}
             onContours={() => setContours(!contours)}
             onFound={open}
-            onShowAll={() => setShowAll(!showAll)}
             onUnpinAll={
               Object.keys(pins).length ? () => setPins({}) : undefined
             }
@@ -492,7 +496,7 @@ function LoadedMap({
             onOpen={open}
             onClose={() => setSelected(null)}
             onHide={
-              showAll || (selected !== null && members.has(selected))
+              selected !== null && members.has(selected)
                 ? undefined
                 : () => selected && hide(selected)
             }

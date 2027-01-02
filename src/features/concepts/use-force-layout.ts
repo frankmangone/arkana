@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { initialLayout, stepLayout, type Point } from "@/lib/concepts/layout";
+import { stepLayout, type Point } from "@/lib/concepts/layout";
 import type { Concept } from "@/lib/concepts/types";
 
 type Body = Point & { vx: number; vy: number };
@@ -18,18 +18,24 @@ const RESTING_HEAT = 0.02;
 // How much of the way to its target a held concept covers each frame.
 const GLIDE = 0.12;
 
-const still = (point: Point): Body => ({ x: point.x, y: point.y, vx: 0, vy: 0 });
+const still = (point: Point): Body => ({
+  x: point.x,
+  y: point.y,
+  vx: 0,
+  vy: 0,
+});
 const prefersStill = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 export function useForceLayout(
   concepts: Concept[],
+  /** Where every concept sits before anything moves it. */
+  start: Record<string, Point>,
   pins: Record<string, Point>,
   visible: Set<string>,
   /** Concepts to glide to a set place and hold there. */
   targets: Record<string, Point>
 ) {
-  const [start] = useState(() => initialLayout(concepts));
   const [points] = useState<Record<string, Body>>(() =>
     Object.fromEntries(
       concepts.map(({ slug }) => [slug, still(pins[slug] ?? start[slug])])

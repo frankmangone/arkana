@@ -22,11 +22,9 @@ function findConcept(concepts: Concept[], query: string): Concept | undefined {
 
 interface MapToolbarProps {
   concepts: Concept[];
-  showAll: boolean;
   contours: boolean;
   onContours: () => void;
   onFound: (slug: string) => void;
-  onShowAll: () => void;
   /** Absent when nothing is pinned. */
   onUnpinAll?: () => void;
   /** Absent when there is nothing to clear. */
@@ -38,7 +36,7 @@ const control = "pointer-events-auto bg-surface-raised px-2.5 sm:px-3";
 
 /** The map's controls, laid over its top edge. */
 export function MapToolbar(props: MapToolbarProps) {
-  const { concepts, showAll } = props;
+  const { concepts } = props;
   const [query, setQuery] = useState("");
   const [missed, setMissed] = useState(false);
   const byTitle = [...concepts].sort((a, b) => a.title.localeCompare(b.title));
@@ -80,15 +78,6 @@ export function MapToolbar(props: MapToolbarProps) {
           ))}
         </datalist>
       </form>
-      <Button
-        size="sm"
-        variant="outline"
-        className={control}
-        aria-pressed={showAll}
-        onClick={props.onShowAll}
-      >
-        {showAll ? "Showing all" : "Show all"}
-      </Button>
       <Button
         size="sm"
         variant="outline"

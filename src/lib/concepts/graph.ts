@@ -90,12 +90,9 @@ export function visibleSet(
     hidden: string[];
     goal: string | null;
     selected: string | null;
-    showAll: boolean;
   }
 ): Set<string> {
   const known = new Map(concepts.map((concept) => [concept.slug, concept]));
-  if (state.showAll) return new Set(known.keys());
-
   const wanted = [
     ...state.learned,
     ...readyToLearn(concepts, state.learned),
