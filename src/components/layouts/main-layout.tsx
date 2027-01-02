@@ -27,7 +27,7 @@ export const MainLayout = async (props: MainLayoutProps) => {
       >
         {children}
       </main>
-      {footer && <Footer lang={lang} />}
+      {footer && <Footer lang={lang} className={wide ? "mt-0" : undefined} />}
     </div>
   );
 };

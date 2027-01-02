@@ -19,7 +19,7 @@ export function StatementSheet({
 }) {
   const { label, facts, table } = step;
   return (
-    <section className="mt-8 rounded-md border border-rule-strong px-6 py-5 min-[52rem]:max-lg:-mx-12 [&_strong]:text-(--primary-900)">
+    <section className="mt-8 py-5 [&_strong]:text-(--primary-900)">
       <h2 className="mb-5 flex items-center gap-2.5 text-2xl font-bold tracking-tight text-(--primary-900)">
         <ScrollText aria-hidden className="size-6 shrink-0" />
         {label}

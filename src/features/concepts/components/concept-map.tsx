@@ -8,6 +8,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { useSearchParams } from "next/navigation";
 import { EmptyState } from "@/components/empty-state";
 import { ArkanaSpinner } from "@/components/ui/arkana-spinner";
 import {
@@ -36,7 +37,13 @@ const isNarrow = () => window.innerWidth < 1024;
 // How much of the top of the map the controls cover.
 const CONTROLS = { wide: 52, narrow: 92 };
 
-export function ConceptMap({ concepts }: { concepts: Concept[] }) {
+interface ConceptMapProps {
+  concepts: Concept[];
+  /** Titles of the articles that teach the concepts, by path. */
+  articles?: Record<string, string>;
+}
+
+export function ConceptMap({ concepts, articles = {} }: ConceptMapProps) {
   const reads = useAllReads();
   // Saved pins and goals live in the browser, so the map is drawn only there.
   const inBrowser = useSyncExternalStore(
@@ -65,7 +72,11 @@ export function ConceptMap({ concepts }: { concepts: Concept[] }) {
     );
   }
   return (
-    <LoadedMap concepts={concepts} readPaths={reads.map((read) => read.path)} />
+    <LoadedMap
+      concepts={concepts}
+      articles={articles}
+      readPaths={reads.map((read) => read.path)}
+    />
   );
 }
 
@@ -93,25 +104,32 @@ function over(
 }
 
 /** The concept named in the address, as when coming from a concept's page. */
-function requestedConcept(known: Set<string>): string | null {
-  const slug = new URLSearchParams(window.location.search).get("concept");
+function requestedConcept(
+  address: URLSearchParams,
+  known: Set<string>
+): string | null {
+  const slug = address.get("concept");
   return slug && known.has(slug) ? slug : null;
 }
 
 function LoadedMap({
   concepts,
+  articles,
   readPaths,
 }: {
   concepts: Concept[];
+  articles: Record<string, string>;
   readPaths: string[];
 }) {
+  // Not window.location: on an in-app click it changes only after this renders.
+  const address = useSearchParams();
   const known = new Set(concepts.map((concept) => concept.slug));
   const [saved] = useState(() => readMapState(known));
   const [pins, setPins] = useState(saved.pins);
   const [goals, setGoals] = useState(saved.goals);
   const [goal, setGoal] = useState<string | null>(saved.goals[0] ?? null);
   const [arrival] = useState(() => {
-    const slug = requestedConcept(known);
+    const slug = requestedConcept(address, known);
     return {
       slug,
       around: slug ? [...neighbourhood(concepts, slug)] : [],
@@ -447,6 +465,7 @@ function LoadedMap({
           <aside className="overflow-auto border-t border-rule p-4 lg:border-l lg:border-t-0">
             <MapPanel
               concepts={concepts}
+              articles={articles}
               learned={learned}
               ready={ready}
               route={route}

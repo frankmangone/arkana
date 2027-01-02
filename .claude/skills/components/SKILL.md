@@ -107,6 +107,7 @@ button in `components/ui/buy-me-coffee/`, and the quiz answer tiles.
 | `components/auth-button.tsx`, `components/language-switcher.tsx`, `components/notification-bell.tsx`, `components/notification-row.tsx`, `components/subscribe-menu-item.tsx` | Navbar and account controls |
 | `components/social-links.tsx` | A writer's social icons |
 | `components/not-found-in-language.tsx`, `components/not-found-reading-list.tsx` | Not-found pages |
+| `components/hero-band.tsx` | Full-width band opening a page with no photo: lit in a colour, faint lattice (concept pages, demos) |
 | `components/arkana-strip.tsx`, `components/decoder-sigil.tsx`, `components/glyph-rain.tsx`, `components/decrypted-text.tsx` | Arkana glyphs and decode effects |
 | `components/ui/key-sigils.tsx` | Glyph sigils for key concepts |
 | `components/ui/glyph-mosaic.tsx` | Diamond lattice art (`coffee`, `brand`, `brandStacked`) |

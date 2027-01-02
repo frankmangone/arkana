@@ -37,7 +37,7 @@ export default async function Page({ params }: PageProps) {
   return (
     <MainLayout lang={lang}>
       {/* The negative margin trims the layout's and footer's space below. */}
-      <div className="container mx-auto -mb-14 max-w-2xl px-4 pt-12 lg:max-w-6xl">
+      <div className="container mx-auto -mb-14 max-w-2xl px-4 lg:max-w-6xl">
         <DemoPlayer demo={demo} />
       </div>
     </MainLayout>
