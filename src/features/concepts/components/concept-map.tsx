@@ -26,16 +26,19 @@ import type { Concept } from "@/lib/concepts/types";
 import { useAllReads } from "@/lib/reads/use-reads";
 import { useForceLayout } from "../use-force-layout";
 import { MapCanvas, MIN_ZOOM, type View } from "./map-canvas";
+import { MapDrawer } from "./map-drawer";
 import { MapPanel } from "./map-panel";
 import { MapToolbar } from "./map-toolbar";
 
 const DESTINATIONS = 5;
 const VIEW_FRAMES = 30;
 const noSubscribe = () => () => {};
-// Below this the panel sits under the map, which is then taller than wide.
+// Below this the panel opens over the map, which is then taller than wide.
 const isNarrow = () => window.innerWidth < 1024;
 // How much of the top of the map the controls cover.
 const CONTROLS = { wide: 52, narrow: 92 };
+// And how much of the foot, on a phone, the shut panel covers.
+const BAR = 56;
 
 interface ConceptMapProps {
   concepts: Concept[];
@@ -146,7 +149,8 @@ function LoadedMap({
   const [contours, setContours] = useState(saved.contours);
   const [view, setView] = useState<View>({ x: 0, y: 0, k: 1 });
   const [narrow, setNarrow] = useState(isNarrow);
-  const [panelOpen, setPanelOpen] = useState(true);
+  // On a phone the panel covers the map, so it waits to be asked for.
+  const [panelOpen, setPanelOpen] = useState(() => !isNarrow());
   const svgRef = useRef<SVGSVGElement>(null);
 
   const learned = learnedSet(concepts, readPaths);
@@ -226,7 +230,7 @@ function LoadedMap({
     const bottom = Math.max(...shown.map((p) => p.y)) + 60;
     // The controls lie over the top of the map.
     const under = narrow ? CONTROLS.narrow : CONTROLS.wide;
-    const height = rect.height - under;
+    const height = rect.height - under - (narrow ? BAR : 0);
     // A path running downwards fills the width, and is read by panning.
     const downwards = toGoal !== null && narrow && !showAll;
     const k = Math.max(
@@ -276,6 +280,8 @@ function LoadedMap({
   };
   useEffect(() => () => cancelAnimationFrame(gliding.current), []);
 
+  // Beside the map the panel takes room from it; over it, it does not.
+  const beside = !narrow && panelOpen;
   // Frames the map on arrival, and again when the goal, the filter, the view or
   // the width changes. Selecting and dragging leave the view alone.
   const frame = useRef(() => {});
@@ -290,12 +296,14 @@ function LoadedMap({
   });
   useLayoutEffect(() => {
     frame.current();
-  }, [goal, showAll, narrow, panelOpen, resets]);
+  }, [goal, showAll, narrow, beside, resets]);
   useEffect(() => {
     let width = window.innerWidth;
     const resized = () => {
       // Phones resize as the address bar hides; only a new width matters.
       if (window.innerWidth === width) return;
+      // Crossing between the two shapes puts the panel as each one starts.
+      if (isNarrow() !== width < 1024) setPanelOpen(!isNarrow());
       width = window.innerWidth;
       setNarrow(isNarrow());
       frame.current();
@@ -316,8 +324,9 @@ function LoadedMap({
   // Looking at a concept adds what surrounds it to the map, for good.
   const select = (slug: string | null) => {
     setSelected(slug);
-    // A concept's details are in the panel, so looking at one brings it back.
-    if (slug) setPanelOpen(true);
+    // A concept's details are in the panel, so looking at one brings it back,
+    // except on a phone, where it would cover what is being looked around.
+    if (slug && !narrow) setPanelOpen(true);
     if (!slug) return;
     const around = neighbourhood(concepts, slug);
     setRevealed((current) => [...new Set([...current, ...around])]);
@@ -350,6 +359,8 @@ function LoadedMap({
     }
     setGoal(slug);
     if (slug && !goals.includes(slug)) setGoals([...goals, slug]);
+    // Out of the way of the path just drawn.
+    if (narrow) setPanelOpen(false);
   };
   const dropGoal = (slug: string) => {
     setGoals(goals.filter((other) => other !== slug));
@@ -389,31 +400,27 @@ function LoadedMap({
     layout.wake(0.5);
   };
 
+  const title = (slug: string) =>
+    concepts.find((concept) => concept.slug === slug)?.title;
   // The map is the page: as tall as the window leaves it under the navbar.
   return (
-    <div className="flex flex-col lg:h-[calc(100dvh-4rem-1px)] lg:min-h-[32rem]">
+    <div className="flex h-[calc(100dvh-4rem-1px)] min-h-[32rem] flex-col">
       <h1 className="sr-only">Your concept map</h1>
       <div
-        className={`grid lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)] ${
+        className={`relative grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] ${
           panelOpen
             ? "lg:grid-cols-[minmax(0,1fr)_20rem]"
-            : "lg:grid-cols-[minmax(0,1fr)]"
+            : "lg:grid-cols-[minmax(0,1fr)_0px]"
         }`}
       >
-        <div
-          className={`relative min-h-[22rem] lg:h-auto lg:min-h-0 ${
-            panelOpen ? "h-[70dvh]" : "h-[85dvh]"
-          }`}
-        >
+        <div className="relative min-h-0">
           <MapToolbar
             concepts={concepts}
             showAll={showAll}
             contours={contours}
             onContours={() => setContours(!contours)}
-            panelOpen={panelOpen}
             onFound={open}
             onShowAll={() => setShowAll(!showAll)}
-            onTogglePanel={() => setPanelOpen(!panelOpen)}
             onUnpinAll={
               Object.keys(pins).length ? () => setPins({}) : undefined
             }
@@ -433,7 +440,7 @@ function LoadedMap({
             }}
           />
           {/* Out of the controls' way, at the foot of the map. */}
-          <p className="pointer-events-none absolute bottom-3 right-3 !m-0 text-sm text-ink-muted">
+          <p className="pointer-events-none absolute bottom-[4.25rem] right-3 !m-0 text-sm text-ink-muted lg:bottom-3">
             {learned.size} of {concepts.length} learned
           </p>
           <MapCanvas
@@ -465,35 +472,40 @@ function LoadedMap({
             onDrop={drop}
           />
         </div>
-        {panelOpen && (
-          <aside className="overflow-auto border-t border-rule p-4 lg:border-l lg:border-t-0">
-            <MapPanel
-              concepts={concepts}
-              articles={articles}
-              learned={learned}
-              ready={ready}
-              route={route}
-              goal={goal}
-              goals={goals}
-              selected={selected}
-              pinned={selected !== null && Boolean(pins[selected])}
-              onOpen={open}
-              onClose={() => setSelected(null)}
-              onHide={
-                showAll || (selected !== null && members.has(selected))
-                  ? undefined
-                  : () => selected && hide(selected)
-              }
-              onTogglePin={
-                selected !== null && members.has(selected)
-                  ? undefined
-                  : () => selected && togglePin(selected)
-              }
-              onGoal={follow}
-              onDropGoal={dropGoal}
-            />
-          </aside>
-        )}
+        <MapDrawer
+          open={panelOpen}
+          label={
+            (selected && title(selected)) ||
+            (goal ? `Route to ${title(goal)}` : "What next?")
+          }
+          onToggle={() => setPanelOpen(!panelOpen)}
+        >
+          <MapPanel
+            concepts={concepts}
+            articles={articles}
+            learned={learned}
+            ready={ready}
+            route={route}
+            goal={goal}
+            goals={goals}
+            selected={selected}
+            pinned={selected !== null && Boolean(pins[selected])}
+            onOpen={open}
+            onClose={() => setSelected(null)}
+            onHide={
+              showAll || (selected !== null && members.has(selected))
+                ? undefined
+                : () => selected && hide(selected)
+            }
+            onTogglePin={
+              selected !== null && members.has(selected)
+                ? undefined
+                : () => selected && togglePin(selected)
+            }
+            onGoal={follow}
+            onDropGoal={dropGoal}
+          />
+        </MapDrawer>
       </div>
     </div>
   );

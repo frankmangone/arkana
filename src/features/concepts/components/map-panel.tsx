@@ -278,9 +278,10 @@ export function MapPanel(props: MapPanelProps) {
       <h3 className={subheading}>Reading the map</h3>
       <p className="!m-0 text-sm text-ink-muted">
         A filled diamond is learned, a purple outline you can learn next, and
-        gold is your goal. Faint ones with no arrows are places to head to. An arrow means needed first, a dotted line means is a
-        kind of. Drag concepts
-        around, and double-click one to pin it where it is.
+        gold is your goal. Faint ones with no arrows are places to head to. An
+        arrow means needed first, a dotted line means is a kind of. Drag
+        concepts around (on a phone, press and hold one first), and double-click
+        one to pin it where it is.
       </p>
     </>
   );

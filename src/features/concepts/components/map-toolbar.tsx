@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { PanelRightClose, PanelRightOpen, PinOff } from "lucide-react";
+import { PinOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Concept } from "@/lib/concepts/types";
@@ -25,10 +25,8 @@ interface MapToolbarProps {
   showAll: boolean;
   contours: boolean;
   onContours: () => void;
-  panelOpen: boolean;
   onFound: (slug: string) => void;
   onShowAll: () => void;
-  onTogglePanel: () => void;
   /** Absent when nothing is pinned. */
   onUnpinAll?: () => void;
   /** Absent when there is nothing to clear. */
@@ -40,11 +38,10 @@ const control = "pointer-events-auto bg-surface-raised px-2.5 sm:px-3";
 
 /** The map's controls, laid over its top edge. */
 export function MapToolbar(props: MapToolbarProps) {
-  const { concepts, showAll, panelOpen } = props;
+  const { concepts, showAll } = props;
   const [query, setQuery] = useState("");
   const [missed, setMissed] = useState(false);
   const byTitle = [...concepts].sort((a, b) => a.title.localeCompare(b.title));
-  const Panel = panelOpen ? PanelRightClose : PanelRightOpen;
 
   const search = (event: FormEvent) => {
     event.preventDefault();
@@ -130,15 +127,6 @@ export function MapToolbar(props: MapToolbarProps) {
           Unpin all
         </Button>
       )}
-      <Button
-        size="sm"
-        variant="outline"
-        className={control}
-        aria-label={panelOpen ? "Hide panel" : "Show panel"}
-        onClick={props.onTogglePanel}
-      >
-        <Panel aria-hidden="true" className="rotate-90 lg:rotate-0" />
-      </Button>
       <p
         role="alert"
         className="!m-0 w-full text-sm text-ink-muted empty:hidden"
